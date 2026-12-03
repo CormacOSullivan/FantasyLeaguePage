@@ -20,7 +20,19 @@ Any page can be linked directly with a hash, such as `#standings`, `#playoffs` o
 
 - `index.html`: the whole app (HTML, CSS and JavaScript in one file)
 - `manifest.webmanifest` and the `icon-*.png` / `favicon-48.png` files: let phones install it as an app
+- `config.json`: settings the site reads when it loads (currently the GIPHY key)
 - `.nojekyll`: tells GitHub Pages to serve the files as-is
+
+## GIFs in the Meme review
+
+The This week page can caption reaction GIFs from GIPHY. Get a free API key at developers.giphy.com
+(Create an App, choose API), then edit `config.json` here on GitHub and paste it in:
+
+```json
+{ "giphyKey": "your-key-here" }
+```
+
+The key is visible to anyone who opens the site, which is normal for GIPHY web keys.
 
 ## Install it on a phone
 

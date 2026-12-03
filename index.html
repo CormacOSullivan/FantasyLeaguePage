@@ -72,6 +72,14 @@ small,.sm{font-size:13px;color:var(--ink-2)}
 .meme{margin:0}
 .meme-img{position:relative;aspect-ratio:1;border-radius:4px;overflow:hidden;container-type:inline-size;border:2px solid var(--line);background:var(--panel)}
 .meme-img svg{display:block;width:100%;height:100%}
+.meme-img:not(.has-gif){background:radial-gradient(circle at 50% 40%,#3a3a3a,#111)}
+.meme-img .gifm{display:block;width:100%;height:100%;object-fit:cover}
+.meme-acts{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin-top:6px}
+.gifnext{min-height:32px;padding:0 10px;border:2px solid var(--line);border-radius:3px;background:var(--surface);color:var(--turf);font:14px var(--disp);letter-spacing:.03em;cursor:pointer}
+.memes:not(.live) .gifnext{display:none}
+.gif-src{font-size:12.5px;color:var(--ink-2)}
+.giphy-attr{margin:12px 0 0;font:13px var(--disp);letter-spacing:.06em;text-transform:uppercase}
+.giphy-attr a{color:var(--ink-2);text-decoration:none}
 .mq-t,.mq-b{position:absolute;left:3%;right:3%;text-align:center;font:10.5cqw/1.02 Anton,Impact,"Arial Black",sans-serif;text-transform:uppercase;letter-spacing:.01em;color:#fff;overflow-wrap:anywhere;
  text-shadow:0 .06em 0 #000,.06em 0 0 #000,0 -.06em 0 #000,-.06em 0 0 #000,.045em .045em 0 #000,-.045em .045em 0 #000,.045em -.045em 0 #000,-.045em -.045em 0 #000}
 .mq-t{top:3%}.mq-b{bottom:3%}
@@ -1035,6 +1043,7 @@ function render(){
  document.querySelectorAll('#view .fig').forEach(el=>figRO.observe(el));
  lineBreaks($('#view'));
  zoomify($('#view'));
+ fillGifs($('#view'));
 }
 /* "One sentence per line": break paragraphs after each full stop, but not after initials
    (D.J. Moore), abbreviations (vs., No. 1) or decimals. */
@@ -1177,6 +1186,47 @@ function weaselSVG(mood){
  }
  return `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">${back}<g transform="translate(0 10)">${tail}${body}${head}${whisk}${eyes}${nose}${mouth}${extra}</g>${hole}</svg>`;
 }
+/* ---------------- GIFs from GIPHY ---------------- */
+/* The key lives in config.json beside index.html ({"giphyKey":"..."}). Each meme searches GIPHY once a week per device;
+   the pick is seeded by league, week and slot so everyone in the league sees the same GIF. */
+let GIPHY_KEY='';
+async function loadConfig(){
+ const o=LS.get('giphy_key');if(o)GIPHY_KEY=String(o).trim();
+ if(!GIPHY_KEY&&/^https?:$/.test(location.protocol)){try{const r=await fetch('config.json',{cache:'no-store'});if(r.ok){const c=await r.json();GIPHY_KEY=String((c&&c.giphyKey)||'').trim()}}catch(e){}}
+ if(GIPHY_KEY&&S&&UI.tab==='week')render();
+}
+const memesOn=()=>!!GIPHY_KEY||THEME==='weasel';
+const hashStr=t=>{let h=2166136261;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0};
+function memeSlot(w,slot,terms,top,bottom,cap){
+ return `<figure class="meme" data-gs="${slot}" data-w="${w}" data-terms="${esc(terms.join('|'))}"><div class="meme-img" role="img" aria-label="${esc(`Reaction GIF captioned “${top}” and “${bottom}”`)}"><span class="mq-t" aria-hidden="true">${esc(top)}</span><span class="mq-b" aria-hidden="true">${esc(bottom)}</span></div><figcaption>${cap}<span class="meme-acts"><button type="button" class="gifnext" data-gifnext>Another GIF</button><a class="gif-src" hidden target="_blank" rel="noopener">View on GIPHY</a></span></figcaption></figure>`;
+}
+function fillGifs(root){if(GIPHY_KEY&&S)root.querySelectorAll('figure.meme[data-gs]:not([data-done])').forEach(f=>{f.dataset.done='';gifInto(f)})}
+async function gifInto(f){
+ const lg=S.league.league_id,w=f.dataset.w,slot=f.dataset.gs,n=+(LS.get(`gifroll_${lg}_${w}_${slot}`)||0),ck=`gif_${lg}_${w}_${slot}_${n}`;
+ let g=LS.get(ck);
+ if(!g){
+  const terms=f.dataset.terms.split('|'),hh=hashStr(`${lg}|${w}|${slot}|${n}`),q=terms[hh%terms.length];
+  try{
+   const r=await fetch(`https://api.giphy.com/v1/gifs/search?api_key=${encodeURIComponent(GIPHY_KEY)}&q=${encodeURIComponent(q)}&limit=25&rating=r&lang=en`);
+   if(!r.ok)throw new Error('GIPHY '+r.status);
+   const list=((await r.json())||{}).data||[];if(!list.length)return;
+   const it=list[Math.floor(hh/7)%list.length],im=(it.images&&(it.images.fixed_width||it.images.downsized))||{};
+   g={mp4:im.mp4||'',img:im.webp||im.url||'',w:+im.width||200,h:+im.height||150,url:it.url||'https://giphy.com',title:it.title||q};
+   LS.set(ck,g);
+  }catch(e){console.warn(e);return}
+ }
+ if(!f.isConnected)return;
+ const box=f.querySelector('.meme-img');
+ box.querySelectorAll('.gifm').forEach(x=>x.remove());
+ box.style.aspectRatio=`${g.w} / ${g.h}`;box.classList.add('has-gif');
+ const img=()=>{const i=document.createElement('img');i.className='gifm';i.alt='';i.src=g.img;return i};
+ if(g.mp4){const v=document.createElement('video');v.className='gifm';v.muted=true;v.loop=true;v.autoplay=true;v.playsInline=true;v.setAttribute('playsinline','');v.src=g.mp4;
+  v.addEventListener('error',()=>{if(g.img)v.replaceWith(img())},{once:true});box.prepend(v)}
+ else if(g.img)box.prepend(img());
+ const a=f.querySelector('.gif-src');if(a){a.href=g.url;a.hidden=false}
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-gifnext]');if(!b||!S)return;const f=b.closest('figure.meme');
+ const k=`gifroll_${S.league.league_id}_${f.dataset.w}_${f.dataset.gs}`;LS.set(k,(+(LS.get(k)||0))+1);gifInto(f)});
 const MOOD_SAYS={smug:'looking smug in sunglasses',sad:'crying',sleep:'asleep',sneaky:'grinning sneakily and rubbing its paws',shock:'shocked',pop:'popping out of a hole, startled'};
 function memeCard(mood,top,bottom,cap){
  return `<figure class="meme"><div class="meme-img" role="img" aria-label="${esc(`Cartoon weasel ${MOOD_SAYS[mood]||''}, captioned “${top}” and “${bottom}”`)}">${weaselSVG(mood)}<span class="mq-t" aria-hidden="true">${esc(top)}</span><span class="mq-b" aria-hidden="true">${esc(bottom)}</span></div><figcaption>${cap}</figcaption></figure>`;
@@ -1725,21 +1775,21 @@ function vWeek(){
  const left=S.regEnd-w;if(!d.isPO&&left>0&&S.nPO)s.push(`${left} regular-season week${left>1?'s':''} left.`);
  HERO={kicker:`${S.league.name} · Week ${w}${d.isPO?' · Playoffs':''} · ${S.league.season} Season · ${S.N}-Team ${scoringLabel()}`,title,intro:s.join(' '),
   links:weeks.map(v=>`<a class="hlink" href="#week-${v}" ${v===w?'aria-current="page"':''}>Week ${v}</a>`).join('')+(S.curWeek&&!S.complete?`<a class="hlink" href="#next">Week ${S.curWeek} preview →</a>`:''),linksLabel:'Review weeks'};
- let h=jump([THEME==='weasel'?['s-meme-review','Memes']:null,['s-the-team-sheet','Awards'],['s-the-big-stories','Stories'],['s-the-results','Results'],['s-the-table','Table'],['s-what-the-bench-cost','Bench'],['s-the-wire','Pickups'],['s-trade-talk','Trade talk'],['s-also-this-week','Also this week'],latest?['s-the-medical-bay','Medical bay']:null]);
+ let h=jump([memesOn()?['s-meme-review','Memes']:null,['s-the-team-sheet','Awards'],['s-the-big-stories','Stories'],['s-the-results','Results'],['s-the-table','Table'],['s-what-the-bench-cost','Bench'],['s-the-wire','Pickups'],['s-trade-talk','Trade talk'],['s-also-this-week','Also this week'],latest?['s-the-medical-bay','Medical bay']:null]);
  const bv2=[...bv].sort((a,b)=>b-a),bRank=bv2.indexOf(d.benchTot)+1;
  h+=`<div class="kpis">${bestS?kpi(fx(bestS.s,2),`${esc(shortName(bestS.p))}, for ${esc(n(bestS.r))}`,`the best start of the week${d.sheet.find(x=>x.best===bestS&&x.seasonHigh)?', a season high at the position':''}`):''}
  ${kpi(fx(topT.sc,2),esc(n(top)),'the top score'+(d.highBefore>0&&topT.sc>d.highBefore?', a new season high':''))}
  ${close?kpi(fx(close.m,2),'Closest game',`${esc(n(close.win))} over ${esc(n(close.los))}`):''}
  ${kpi(fx(d.benchTot,2),'The leftovers',`left on benches, ${bv.length>1?`${ordn(bRank)}-most of ${bv.length} weeks`:'league-wide'}`)}</div>`;
- if(THEME==='weasel'){
-  const M=[],R=d.R;
-  M.push(memeCard('smug',`${fx(topT.sc,1)} points`,'Top weasel',`<b>${esc(n(top))}</b> had the top score of week ${w}.`));
-  M.push(memeCard('pop',`Scored ${fx(lowT.sc,1)}`,'Pop goes the weasel',`<b>${esc(n(low))}</b> had the lowest score.`));
+ if(memesOn()){
+  const M=[],R=d.R,wz=THEME==='weasel';
+  M.push(memeSlot(w,'top',['mic drop','flex','too easy','victory dance','built different','i am the best'],`${fx(topT.sc,1)} points`,wz?'Top weasel':'Built different',`<b>${esc(n(top))}</b> had the top score of week ${w}.`));
+  M.push(memeSlot(w,'low',['dumpster fire','fail','facepalm','embarrassing','trash','disappointed'],`Scored ${fx(lowT.sc,1)}`,wz?'Pop goes the weasel':'Absolute stinker',`<b>${esc(n(low))}</b> had the lowest score.`));
   const nap=[...R].sort((a,b)=>d.team[b].bench-d.team[a].bench)[0];
-  if(nap!=null&&d.team[nap].bench>=1)M.push(memeCard('sleep',`Left ${fx(d.team[nap].bench,1)} on the bench`,'Weasel was napping',`<b>${esc(n(nap))}</b> left the most points on the bench.`));
-  if(close)M.push(memeCard('sneaky',`Won by ${fx(close.m,2)}`,'Weaselled it',`<b>${esc(n(close.win))}</b> edged ${esc(n(close.los))}.`));
-  if(blow&&blow!==close)M.push(memeCard('shock',`Lost by ${fx(blow.m,1)}`,'Did not see that coming',`<b>${esc(n(blow.los))}</b> got flattened by ${esc(n(blow.win))}.`));
-  h+=sec('Meme review',`Week ${w}, as told by weasels.`,`<div class="memes">${M.join('')}</div>`);
+  if(nap!=null&&d.team[nap].bench>=1)M.push(memeSlot(w,'nap',['asleep at the wheel','sleeping on the job','wake up','snoring','fell asleep'],`Left ${fx(d.team[nap].bench,1)} on the bench`,wz?'Weasel was napping':'Asleep at the wheel',`<b>${esc(n(nap))}</b> left the most points on the bench.`));
+  if(close)M.push(memeSlot(w,'close',['phew','close call','sweating','nervous sweat','that was close'],`Won by ${fx(close.m,2)}`,wz?'Weaselled it':'Survived',`<b>${esc(n(close.win))}</b> edged ${esc(n(close.los))}.`));
+  if(blow&&blow!==close)M.push(memeSlot(w,'blow',['destroyed','obliterated','rekt','knocked out','brutal','bodied'],`Lost by ${fx(blow.m,1)}`,wz?'Did not see that coming':'Got absolutely bodied',`<b>${esc(n(blow.los))}</b> got flattened by ${esc(n(blow.win))}.`));
+  h+=sec('Meme review',`Week ${w} in GIFs.`,`<div class="memes${GIPHY_KEY?' live':''}">${M.join('')}</div>${GIPHY_KEY?'<p class="giphy-attr"><a href="https://giphy.com" target="_blank" rel="noopener">Powered by GIPHY</a></p>':''}`);
  }
  // team sheet
  h+=sec('The team sheet',`The best starter at every position in week ${w}.`,`<div class="sheet">${d.sheet.map(x=>{const b=x.best,i=pinfo(b.p),g=gameOf(b.r);
@@ -2189,6 +2239,7 @@ $('#idform').addEventListener('submit',e=>{e.preventDefault();const v=$('#lid').
 
 /* ---------------- start ---------------- */
 (async()=>{
+ loadConfig();
  $('#uname').value=QS.get('user')||LS.get('user')||DEFAULT_USER;
  try{STATE=await j(API+'/state/nfl')}catch(e){fail(e);STATE={season:String(new Date().getFullYear())};return}
  const cur=+(STATE.league_season||STATE.season)||new Date().getFullYear();
