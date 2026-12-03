@@ -152,10 +152,28 @@ main.wrap{padding-top:26px;padding-bottom:56px}
 .dv.neg{--dc:var(--dv-neg)}.dv.hi{color:#fff}
 .heat{border-collapse:separate;border-spacing:2px}
 .heat th{border-bottom:0}
-.heat td.hv,.heat td.dv{text-align:center;font:15px var(--disp);min-width:54px;padding:9px 2px 7px;border-radius:3px;border-bottom:3px solid transparent}
+.heat td.hv,.heat td.dv{text-align:center;font:15px var(--disp);min-width:44px;padding:9px 2px 7px;border-radius:3px;border-bottom:3px solid transparent}
 .heat td.won{border-bottom-color:var(--flag)}
 .heat th.wk{text-align:center;cursor:pointer}
 .heat th.wk:hover{color:var(--turf)}
+.heat td.c,.tbl td:has(>.wl){white-space:nowrap}
+.heat th.hc{padding:4px 1px 6px;text-align:center;vertical-align:bottom;cursor:default}
+.hc-in{display:inline-flex;flex-direction:column;align-items:center;gap:3px;font:12.5px var(--disp);letter-spacing:.02em}
+.hc-in .av{width:22px;height:22px}.hc-in .av.ini{font-size:10px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+.zbar{display:none;align-items:center;justify-content:flex-end;gap:6px;margin:0 0 6px}
+.zbox.zon>.zbar{display:flex}
+.zh{margin-right:auto;font-size:12.5px;font-style:italic;color:var(--ink-2)}
+.zbar button{min-width:40px;height:36px;padding:0 10px;border:2px solid var(--line);border-radius:3px;background:var(--surface);color:var(--turf);font:16px var(--disp);letter-spacing:.03em;cursor:pointer;font-variant-numeric:tabular-nums}
+.zbar button:hover:not(:disabled){border-color:var(--turf)}
+.zbar button:disabled{opacity:.35;cursor:default}
+.zbar .zpct{min-width:64px}
+.cb .zbar button{color:var(--cb-gold)}.cb .zbar button:hover:not(:disabled){border-color:var(--cb-gold)}
+.zpan{overflow-x:auto;overscroll-behavior-x:contain}
+.zbox.zon>.zpan{touch-action:pan-x pan-y}
+.zbox.zon>.zpan>.scroll,.zbox.zon>.zpan>.brk{overflow:visible;width:min-content;max-width:none}
+.zbox.zin>.zpan>[data-st="1"] tr>:nth-child(1),.zbox.zin>.zpan>[data-st="2"] tr>:nth-child(2){position:sticky;left:0;z-index:2;background:var(--surface)}
+.zbox.zin>.zpan>[data-st="1"] tr.me>:nth-child(1),.zbox.zin>.zpan>[data-st="2"] tr.me>:nth-child(2){background:var(--me-bg)}
 .heat-key{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:.6rem;font-size:12px;color:var(--ink-2)}
 .heat-ramp{display:inline-block;width:120px;height:10px;border-radius:2px;background:linear-gradient(90deg,color-mix(in srgb,var(--bar) 12%,var(--surface)),var(--bar))}
 .heat-u{display:inline-block;width:18px;height:3px;background:var(--flag);margin-left:10px}
@@ -395,7 +413,7 @@ details.how div{color:var(--ink-2);max-width:75ch;font-size:15px}
  .star{grid-template-columns:48px minmax(0,1fr) auto;gap:4px 10px}
  .badge-pos{width:40px;height:48px;font-size:13px}
  .settings input{width:140px}
- .heat td.hv{min-width:44px;font-size:13.5px}
+ .heat td.hv,.heat td.dv{min-width:36px;font-size:13.5px}
 }
 </style>
 </head>
@@ -968,7 +986,70 @@ function render(){
  setHero(HERO||(d?{title:d[0],intro:typeof d[1]==='function'?d[1]():d[1]}:null));
  $('#view').innerHTML=h;
  document.querySelectorAll('#view .fig').forEach(el=>figRO.observe(el));
+ zoomify($('#view'));
 }
+function abbrs(R){
+ const out={},used={},clean=r=>String(tname(r)).replace(/[^\p{L}\p{N}\s]/gu,'').trim();
+ for(const r of R){
+  const w=clean(r).split(/\s+/).filter(Boolean);
+  let a=(w.length>1?w.map(x=>x[0]).join(''):(w[0]||'?')).slice(0,3).toUpperCase();
+  if(used[a]){const f=clean(r).replace(/\s+/g,'').toUpperCase();a=f.slice(0,3);let i=2;while(used[a])a=f.slice(0,2)+i++}
+  used[a]=1;out[r]=a}
+ return out}
+/* Wide tables: shrink to fit the screen; pinch or − / + zooms one table at a time */
+const ZM={},ZMAX=1.6,zof=el=>parseFloat(el.style.zoom)||1;
+function zoomify(root){
+ const cnt={},hint=matchMedia('(pointer:coarse)').matches?'Squinting? Pinch to zoom':'Squinting? Zoom in';
+ for(const el of [...root.querySelectorAll('.scroll,.brk')]){
+  if(el.parentElement.classList.contains('zpan'))continue;
+  const sec=el.closest('section'),sid=(sec&&sec.id)||UI.tab;cnt[sid]=(cnt[sid]||0)+1;
+  const box=document.createElement('div');box.className='zbox';box.dataset.zk=sid+'.'+cnt[sid];
+  box.innerHTML=`<div class="zbar" role="group" aria-label="Table zoom"><span class="zh">${hint}</span><button type="button" data-zm="out" aria-label="Zoom out">−</button><button type="button" data-zm="fit" class="zpct"></button><button type="button" data-zm="in" aria-label="Zoom in">+</button></div><div class="zpan"></div>`;
+  el.before(box);box.lastElementChild.append(el);zpinch(box);
+ }
+ root.querySelectorAll('.zbox').forEach(zfit);
+}
+function zfit(box){
+ const pan=box.lastElementChild,el=pan.firstElementChild;if(!el)return;
+ box.classList.add('zon');el.style.zoom='';
+ const nat=el.getBoundingClientRect().width,avail=pan.clientWidth;
+ if(!avail||nat<=avail+1){box.classList.remove('zon','zin');box.zf=1;return}
+ box.zf=Math.floor(avail/nat*1000)/1000;zset(box,ZM[box.dataset.zk]);
+}
+function zset(box,z){
+ const el=box.lastElementChild.firstElementChild,f=box.zf,k=box.dataset.zk;
+ let v=z==null?f:Math.min(ZMAX,Math.max(f,z));
+ if(v<=f+.005){v=f;delete ZM[k]}else ZM[k]=v;
+ el.style.zoom=v;
+ const zin=v>f+.005;box.classList.toggle('zin',zin);
+ if(zin){const r=el.querySelector('tbody tr');el.dataset.st=r&&r.children.length>2&&!r.children[0].querySelector('.tm')&&r.children[1].querySelector('.tm')?2:1}
+ const [o,p,i]=box.querySelectorAll('.zbar button');o.disabled=!zin;i.disabled=v>=ZMAX-.005;
+ p.textContent=Math.round(v*100)+'%';p.setAttribute('aria-label',zin?'Fit to screen':'Actual size');p.title=zin?'Fit to screen':'Actual size';
+}
+function zstep(box,m){
+ const pan=box.lastElementChild,el=pan.firstElementChild,cur=zof(el),f=box.zf;
+ let z=m==='in'?cur*1.25:m==='out'?cur/1.25:(cur>f+.005?null:1);
+ if(z!=null&&((cur<.995&&z>1)||(cur>1.005&&z<1)))z=1;
+ if(z!=null&&z<=f+.005)z=null;
+ const cx=(pan.scrollLeft+pan.clientWidth/2)/cur;
+ zset(box,z);pan.scrollLeft=cx*zof(el)-pan.clientWidth/2;
+}
+function zpinch(box){
+ const pan=box.lastElementChild;let P=null;
+ const d=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY)||1;
+ pan.addEventListener('touchstart',e=>{P=e.touches.length===2&&box.classList.contains('zon')?{d:d(e.touches),z:zof(pan.firstElementChild)}:null},{passive:true});
+ pan.addEventListener('touchmove',e=>{
+  if(!P||e.touches.length!==2)return;e.preventDefault();
+  const t=e.touches,el=pan.firstElementChild,cur=zof(el),mx=(t[0].clientX+t[1].clientX)/2,my=(t[0].clientY+t[1].clientY)/2,pr=pan.getBoundingClientRect(),er=el.getBoundingClientRect(),cx=(pan.scrollLeft+mx-pr.left)/cur,cy=(my-er.top)/cur;
+  zset(box,P.z*d(t)/P.d);const nv=zof(el);pan.scrollLeft=cx*nv-(mx-pr.left);window.scrollBy(0,cy*nv-(my-er.top));
+ },{passive:false});
+ const end=e=>{if(e.touches.length<2)P=null};pan.addEventListener('touchend',end);pan.addEventListener('touchcancel',end);
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-zm]');if(b)zstep(b.closest('.zbox'),b.dataset.zm)});
+document.addEventListener('toggle',e=>{if(e.target.open)e.target.querySelectorAll('.zbox').forEach(zfit)},true);
+{let zW=innerWidth,zT;const all=()=>document.querySelectorAll('#view .zbox').forEach(zfit);
+ addEventListener('resize',()=>{if(innerWidth===zW)return;zW=innerWidth;clearTimeout(zT);zT=setTimeout(all,150)});
+ if(document.fonts){document.fonts.ready.then(all);document.fonts.addEventListener('loadingdone',()=>{clearTimeout(zT);zT=setTimeout(all,100)})}}
 const PAGE_HERO={
  season:['The season so far',()=>`After week ${S.doneAll.at(-1)||0}. Everything here is computed from the weekly matchups, the rosters and the transaction log. Hover or tap any bar or square for its numbers.`],
  standings:['The table','Seeded the way Sleeper does it, with power rankings, luck, and every team’s record on everyone else’s schedule.'],
@@ -1083,13 +1164,13 @@ function vSchedule(){
  const rec=(r,c)=>{let w=0,l=0,t=0;for(const w0 of S.doneReg){let o=S.OPP[w0][c];if(o==null)continue;if(o===r)o=c;if(o===r)continue;const a=S.SC[r][w0],b=S.SC[o][w0];if(a>b)w++;else if(a<b)l++;else t++}return {w,l,t}};
  const M={};for(const r of R){M[r]={};for(const c of R)M[r][c]=rec(r,c)}
  const mx=Math.max(1,...R.flatMap(r=>R.map(c=>Math.abs(M[r][c].w-M[r][r].w))));
- const short=n=>n.length>12?n.slice(0,11)+'…':n;
- let h=`<div class="scroll"><table class="tbl heat"><thead><tr><th>Team ↓ / schedule →</th>${R.map(c=>`<th class="c" data-tip="${esc(tname(c))}’s schedule">${esc(short(tname(c)))}</th>`).join('')}<th class="n">Avg W</th></tr></thead><tbody>${R.map(r=>`<tr class="${r===S.my?'me':''}"><td>${tcell(r,false)}</td>${R.map(c=>{const x=M[r][c],d=x.w-M[r][r].w;return r===c?`<td class="c" style="font-weight:700;border:2px solid var(--ink)">${x.w}-${x.l}${x.t?'-'+x.t:''}</td>`:dv(d/mx,`${x.w}-${x.l}${x.t?'-'+x.t:''}`,`${tname(r)} with ${tname(c)}’s schedule: ${x.w}-${x.l}${x.t?'-'+x.t:''} (${sg(d,0)} wins vs actual)`)}).join('')}<td class="n">${fx(mean(R.map(c=>M[r][c].w)))}</td></tr>`).join('')}</tbody></table></div>`;
+ const AB=abbrs(R),hc=(c,tip)=>`<th class="c hc" data-tip="${esc(tip)}"><span class="hc-in" aria-hidden="true">${av(S.T[c])}<span>${esc(AB[c])}</span></span><span class="vh">${esc(tname(c))}</span></th>`;
+ let h=`<div class="scroll"><table class="tbl heat"><thead><tr><th>Team ↓ / schedule →</th>${R.map(c=>hc(c,tname(c)+'’s schedule')).join('')}<th class="n">Avg W</th></tr></thead><tbody>${R.map(r=>`<tr class="${r===S.my?'me':''}"><td>${tcell(r,false)}</td>${R.map(c=>{const x=M[r][c],d=x.w-M[r][r].w;return r===c?`<td class="c" style="font-weight:700;border:2px solid var(--ink)">${x.w}-${x.l}${x.t?'-'+x.t:''}</td>`:dv(d/mx,`${x.w}-${x.l}${x.t?'-'+x.t:''}`,`${tname(r)} with ${tname(c)}’s schedule: ${x.w}-${x.l}${x.t?'-'+x.t:''} (${sg(d,0)} wins vs actual)`)}).join('')}<td class="n">${fx(mean(R.map(c=>M[r][c].w)))}</td></tr>`).join('')}</tbody></table></div>`;
  const best=R.map(r=>{const alt=R.filter(c=>c!==r).map(c=>M[r][c].w);return {r,act:M[r][r].w,avg:mean(alt),best:Math.max(...alt),worst:Math.min(...alt)}});
  h=sec('Schedule luck','Each row is a team’s real weekly scores played against another team’s schedule. Blue = more wins than they really have, red = fewer. The outlined cell is reality.',h+(S.median?'<p class="sm">Median-game wins are left out here since they don’t depend on the schedule.</p>':''));
  h+=sec('Schedule verdict','Actual wins against the average across every other schedule',`<div class="bars">${best.sort((a,b)=>(b.act-b.avg)-(a.act-a.avg)).map(x=>dbar(esc(tname(x.r)),x.act-x.avg,Math.max(1,...best.map(y=>Math.abs(y.act-y.avg))),sg(x.act-x.avg),`${tname(x.r)}\nActual ${x.act} wins · ${fx(x.avg)} on an average schedule\nRange ${x.worst}–${x.best}`)).join('')}</div>`);
  const H={};for(const w of S.doneReg)for(const g of S.SCHED[w]||[]){const a=S.SC[g.a][w],b=S.SC[g.b][w];for(const [x,y,s1,s2] of [[g.a,g.b,a,b],[g.b,g.a,b,a]]){H[x]=H[x]||{};const z=H[x][y]=H[x][y]||{w:0,l:0};if(s1>s2)z.w++;else if(s1<s2)z.l++}}
- h+=sec('Head-to-head grid','Actual results between every pair this season (row team’s record)',`<div class="scroll"><table class="tbl heat"><thead><tr><th></th>${R.map(c=>`<th class="c" data-tip="${esc(tname(c))}">${esc(short(tname(c)))}</th>`).join('')}</tr></thead><tbody>${R.map(r=>`<tr><td>${tcell(r,false)}</td>${R.map(c=>{const z=H[r]&&H[r][c];return r===c?'<td></td>':z?dv((z.w-z.l)/2,`${z.w}-${z.l}`):'<td class="c sm">–</td>'}).join('')}</tr>`).join('')}</tbody></table></div>`);
+ h+=sec('Head-to-head grid','Actual results between every pair this season (row team’s record)',`<div class="scroll"><table class="tbl heat"><thead><tr><th></th>${R.map(c=>hc(c,tname(c))).join('')}</tr></thead><tbody>${R.map(r=>`<tr><td>${tcell(r,false)}</td>${R.map(c=>{const z=H[r]&&H[r][c];return r===c?'<td></td>':z?dv((z.w-z.l)/2,`${z.w}-${z.l}`):'<td class="c sm">–</td>'}).join('')}</tr>`).join('')}</tbody></table></div>`);
  return h;
 }
 function vPlayers(){
@@ -1903,7 +1984,7 @@ window.addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&t.
 window.addEventListener('hashchange',()=>{if(!S)return;const before=UI.tab;route();if(UI.tab!==before||UI.tab==='week')window.scrollTo({top:0});else{const v=$('#view');if(scrollY>v.offsetTop)window.scrollTo({top:Math.max(0,v.offsetTop-60)})}});
 window.addEventListener('scroll',()=>{const b=$('#topBtn');if(b)b.hidden=scrollY<900},{passive:true});
 document.addEventListener('click',e=>{
- const th=e.target.closest('th[data-tb]');if(th){const t=TB[th.dataset.tb],k=th.dataset.k;const c=t.cols.find(c=>c.k===k);t.sort={k,d:t.sort&&t.sort.k===k?-t.sort.d:(c&&c.num?-1:1)};UI.sort[th.dataset.tb]=t.sort;$('#tb_'+th.dataset.tb).innerHTML=tblHTML(th.dataset.tb);return}
+ const th=e.target.closest('th[data-tb]');if(th){const t=TB[th.dataset.tb],k=th.dataset.k;const c=t.cols.find(c=>c.k===k);t.sort={k,d:t.sort&&t.sort.k===k?-t.sort.d:(c&&c.num?-1:1)};UI.sort[th.dataset.tb]=t.sort;const tb=$('#tb_'+th.dataset.tb);tb.innerHTML=tblHTML(th.dataset.tb);const zb=tb.closest('.zbox');if(zb)zfit(zb);return}
  const b=e.target.closest('[data-league],[data-week],[data-pos],[data-tx],[data-dcol],[data-lock],[data-mode],[data-rm],[data-act],[data-replay],[data-rgwho],[data-rgwin],[data-rgpick],[data-jump],[data-gowk]');if(!b||b.disabled)return;
  const d=b.dataset;
  if(d.jump){const x=document.getElementById(d.jump);if(x)x.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});return}
