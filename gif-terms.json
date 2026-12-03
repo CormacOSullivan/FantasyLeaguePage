@@ -1,0 +1,14 @@
+{
+  "top": ["mic drop", "flex", "too easy", "victory dance", "built different", "i am the best"],
+  "low": ["dumpster fire", "fail", "facepalm", "embarrassing", "trash", "disappointed"],
+  "nap": ["asleep at the wheel", "sleeping on the job", "wake up", "snoring", "fell asleep"],
+  "ghost": ["ghost", "nobody home", "where is he", "empty room", "crickets"],
+  "close": ["phew", "close call", "sweating", "nervous sweat", "that was close"],
+  "heart": ["heartbroken", "so close", "nooo", "devastated", "crying"],
+  "blow": ["destroyed", "obliterated", "rekt", "knocked out", "brutal", "bodied"],
+  "robbed": ["robbed", "unfair", "why me", "outrage", "this is rigged"],
+  "thief": ["lucky", "got away with it", "sneaky", "phew lucky", "nailed it"],
+  "carried": ["carry", "one man army", "carrying the team", "hero", "doing everything"],
+  "brain": ["big brain", "genius", "smart", "galaxy brain", "calculated"],
+  "wire": ["found it", "jackpot", "treasure", "money", "gold"]
+}

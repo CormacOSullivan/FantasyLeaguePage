@@ -76,7 +76,6 @@ small,.sm{font-size:13px;color:var(--ink-2)}
 .meme-img .gifm{display:block;width:100%;height:100%;object-fit:cover}
 .meme-acts{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin-top:6px}
 .gifnext{min-height:32px;padding:0 10px;border:2px solid var(--line);border-radius:3px;background:var(--surface);color:var(--turf);font:14px var(--disp);letter-spacing:.03em;cursor:pointer}
-.memes:not(.live) .gifnext{display:none}
 .gif-src{font-size:12.5px;color:var(--ink-2)}
 .giphy-attr{margin:12px 0 0;font:13px var(--disp);letter-spacing:.06em;text-transform:uppercase}
 .giphy-attr a{color:var(--ink-2);text-decoration:none}
@@ -1248,35 +1247,30 @@ function prizeBoard(upTo){
   `<p class="prize-key">${PRIZES.map(p=>`<span>${p.e} ${esc(p.name)}${p.g>0?'':p.g<0?' <small>(shame)</small>':''}</span>`).join('')}</p>`;
 }
 /* ---------------- GIFs from GIPHY ---------------- */
-/* The key lives in config.json beside index.html ({"giphyKey":"..."}). Each meme searches GIPHY once a week per device;
-   the pick is seeded by league, week and slot so everyone in the league sees the same GIF. */
-let GIPHY_KEY='';
-async function loadConfig(){
- const o=LS.get('giphy_key');if(o)GIPHY_KEY=String(o).trim();
- if(!GIPHY_KEY&&/^https?:$/.test(location.protocol)){try{const r=await fetch('config.json',{cache:'no-store'});if(r.ok){const c=await r.json();GIPHY_KEY=String((c&&c.giphyKey)||'').trim()}}catch(e){}}
- if(GIPHY_KEY&&S&&UI.tab==='week')render();
+/* gifs.json is written by a GitHub Action (scripts/fetch-gifs.mjs) that searches GIPHY with a secret key,
+   so phones never search GIPHY. A week's GIFs are picked once that week's NFL games are over. */
+let GIFS=null;
+const gifsOn=()=>!!(GIFS&&GIFS.pool&&Object.keys(GIFS.pool).length);
+async function loadGifs(){
+ if(window.__GIFS__)GIFS=window.__GIFS__;
+ else if(/^https?:$/.test(location.protocol)){try{const r=await fetch('gifs.json',{cache:'no-cache'});if(r.ok)GIFS=await r.json()}catch(e){}}
+ if(gifsOn()&&S&&UI.tab==='week')render();
 }
-const memesOn=()=>!!GIPHY_KEY||THEME==='weasel';
 const hashStr=t=>{let h=2166136261;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0};
-function memeSlot(w,slot,terms,top,bottom,cap,emo){
- return `<figure class="meme" data-gs="${slot}" data-w="${w}" data-terms="${esc(terms.join('|'))}"><div class="meme-img" role="img" aria-label="${esc(`Reaction GIF captioned “${top}” and “${bottom}”`)}">${emo?`<span class="mq-e" aria-hidden="true">${emo}</span>`:''}<span class="mq-t" aria-hidden="true">${esc(top)}</span><span class="mq-b" aria-hidden="true">${esc(bottom)}</span></div><figcaption>${cap}<span class="meme-acts"><button type="button" class="gifnext" data-gifnext>Another GIF</button><a class="gif-src" hidden target="_blank" rel="noopener">View on GIPHY</a></span></figcaption></figure>`;
+function gifOptions(w,id){
+ const P=GIFS&&GIFS.pool&&GIFS.pool[id];if(!P)return [];
+ const s=String(S.league.season),SP=GIFS.picks&&GIFS.picks[s];
+ if(SP)return ((SP[w]&&SP[w][id])||[]).filter(x=>P[x]);            // this season: nothing until the week is over
+ const ids=Object.keys(P).sort();if(!ids.length)return [];          // a season the job never covered: a fixed pick from the pool
+ const hh=hashStr(`${s}|${w}|${id}`);return [0,1,2,3].map(i=>ids[(hh+i*7919)%ids.length]);
 }
-function fillGifs(root){if(GIPHY_KEY&&S)root.querySelectorAll('figure.meme[data-gs]:not([data-done])').forEach(f=>{f.dataset.done='';gifInto(f)})}
-async function gifInto(f){
- const lg=S.league.league_id,w=f.dataset.w,slot=f.dataset.gs,n=+(LS.get(`gifroll_${lg}_${w}_${slot}`)||0),ck=`gif_${lg}_${w}_${slot}_${n}`;
- let g=LS.get(ck);
- if(!g){
-  const terms=f.dataset.terms.split('|'),hh=hashStr(`${lg}|${w}|${slot}|${n}`),q=terms[hh%terms.length];
-  try{
-   const r=await fetch(`https://api.giphy.com/v1/gifs/search?api_key=${encodeURIComponent(GIPHY_KEY)}&q=${encodeURIComponent(q)}&limit=25&rating=r&lang=en`);
-   if(!r.ok)throw new Error('GIPHY '+r.status);
-   const list=((await r.json())||{}).data||[];if(!list.length)return;
-   const it=list[Math.floor(hh/7)%list.length],im=(it.images&&(it.images.fixed_width||it.images.downsized))||{};
-   g={mp4:im.mp4||'',img:im.webp||im.url||'',w:+im.width||200,h:+im.height||150,url:it.url||'https://giphy.com',title:it.title||q};
-   LS.set(ck,g);
-  }catch(e){console.warn(e);return}
- }
- if(!f.isConnected)return;
+function memeSlot(w,slot,terms,top,bottom,cap,emo){
+ return `<figure class="meme" data-gs="${slot}" data-w="${w}"><div class="meme-img" role="img" aria-label="${esc(`Reaction GIF captioned “${top}” and “${bottom}”`)}">${emo?`<span class="mq-e" aria-hidden="true">${emo}</span>`:''}<span class="mq-t" aria-hidden="true">${esc(top)}</span><span class="mq-b" aria-hidden="true">${esc(bottom)}</span></div><figcaption>${cap}<span class="meme-acts"><button type="button" class="gifnext" data-gifnext hidden>Another GIF</button><a class="gif-src" hidden target="_blank" rel="noopener">View on GIPHY</a></span></figcaption></figure>`;
+}
+function fillGifs(root){if(gifsOn()&&S)root.querySelectorAll('figure.meme[data-gs]').forEach(gifInto)}
+function gifInto(f){
+ const w=f.dataset.w,id=f.dataset.gs,L=gifOptions(w,id);if(!L.length)return;
+ const n=+(LS.get(`gifroll_${S.league.season}_${w}_${id}`)||0),g=GIFS.pool[id][L[n%L.length]];if(!g)return;
  const box=f.querySelector('.meme-img');
  box.querySelectorAll('.gifm').forEach(x=>x.remove());
  box.style.aspectRatio=`${g.w} / ${g.h}`;box.classList.add('has-gif');
@@ -1285,9 +1279,10 @@ async function gifInto(f){
   v.addEventListener('error',()=>{if(g.img)v.replaceWith(img())},{once:true});box.prepend(v)}
  else if(g.img)box.prepend(img());
  const a=f.querySelector('.gif-src');if(a){a.href=g.url;a.hidden=false}
+ const b=f.querySelector('.gifnext');if(b)b.hidden=L.length<2;
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-gifnext]');if(!b||!S)return;const f=b.closest('figure.meme');
- const k=`gifroll_${S.league.league_id}_${f.dataset.w}_${f.dataset.gs}`;LS.set(k,(+(LS.get(k)||0))+1);gifInto(f)});
+ const k=`gifroll_${S.league.season}_${f.dataset.w}_${f.dataset.gs}`;LS.set(k,(+(LS.get(k)||0))+1);gifInto(f)});
 const MOOD_SAYS={smug:'looking smug in sunglasses',sad:'crying',sleep:'asleep',sneaky:'grinning sneakily and rubbing its paws',shock:'shocked',pop:'popping out of a hole, startled'};
 function memeCard(mood,top,bottom,cap){
  return `<figure class="meme"><div class="meme-img" role="img" aria-label="${esc(`Cartoon weasel ${MOOD_SAYS[mood]||''}, captioned “${top}” and “${bottom}”`)}">${weaselSVG(mood)}<span class="mq-t" aria-hidden="true">${esc(top)}</span><span class="mq-b" aria-hidden="true">${esc(bottom)}</span></div><figcaption>${cap}</figcaption></figure>`;
@@ -1844,7 +1839,7 @@ function vWeek(){
  ${kpi(fx(d.benchTot,2),'The leftovers',`left on benches, ${bv.length>1?`${ordn(bRank)}-most of ${bv.length} weeks`:'league-wide'}`)}</div>`;
  {const P=weekPrizes(w);
   if(P.length){
-   h+=sec('Meme review',`Week ${w}’s prizes${GIPHY_KEY?', in GIFs':''}.`,`<div class="memes${GIPHY_KEY?' live':''}">${P.map(z=>{const D=PRIZE[z.id];return memeSlot(w,z.id,D.terms,z.top,D.bottom,`<span class="prize-tag">${D.e} ${esc(D.name)}</span>${z.cap}`,D.e)}).join('')}</div>${GIPHY_KEY?'<p class="giphy-attr"><a href="https://giphy.com" target="_blank" rel="noopener">Powered by GIPHY</a></p>':''}`);
+   h+=sec('Meme review',`Week ${w}’s prizes.`,`<div class="memes${gifsOn()?' live':''}">${P.map(z=>{const D=PRIZE[z.id];return memeSlot(w,z.id,D.terms,z.top,D.bottom,`<span class="prize-tag">${D.e} ${esc(D.name)}</span>${z.cap}`,D.e)}).join('')}</div>${gifsOn()?'<p class="giphy-attr"><a href="https://giphy.com" target="_blank" rel="noopener">Powered by GIPHY</a></p>':''}`);
    h+=sec('Meme leaderboard',`Every prize won this season, through week ${w}. Sorted by shame; tap a column to re-sort.`,prizeBoard(w));
   }}
  // team sheet
@@ -2295,7 +2290,7 @@ $('#idform').addEventListener('submit',e=>{e.preventDefault();const v=$('#lid').
 
 /* ---------------- start ---------------- */
 (async()=>{
- loadConfig();
+ loadGifs();
  $('#uname').value=QS.get('user')||LS.get('user')||DEFAULT_USER;
  try{STATE=await j(API+'/state/nfl')}catch(e){fail(e);STATE={season:String(new Date().getFullYear())};return}
  const cur=+(STATE.league_season||STATE.season)||new Date().getFullYear();

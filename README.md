@@ -20,25 +20,23 @@ Any page can be linked directly with a hash, such as `#standings`, `#playoffs` o
 
 - `index.html`: the whole app (HTML, CSS and JavaScript in one file)
 - `manifest.webmanifest` and the `icon-*.png` / `favicon-48.png` files: let phones install it as an app
-- `config.json`: settings the site reads when it loads (currently the GIPHY key)
+- `gifs.json`: the Meme review's GIFs, written by the GitHub Action below (don't edit by hand)
+- `gif-terms.json`: the GIPHY search terms for each prize; edit these to change the GIFs
+- `scripts/fetch-gifs.mjs` and `.github/workflows/gifs.yml`: the job that builds `gifs.json`
 - `.nojekyll`: tells GitHub Pages to serve the files as-is
 
 ## GIFs in the Meme review
 
-The This week page can caption reaction GIFs from GIPHY. Get a free API key at developers.giphy.com
-(Create an App, choose API), then edit `config.json` here on GitHub and paste it in:
+Phones never search GIPHY. A GitHub Action does it with a secret key and saves the results in
+`gifs.json`, which the site reads:
 
-```json
-{ "giphyKey": "your-key-here" }
-```
+- It checks every hour. Once every NFL game in a week is final on ESPN's scoreboard, it picks that
+  week's GIFs (one per prize plus three rerolls) and republishes the site. Earlier weeks keep their GIFs.
+- It searches GIPHY only when a prize's terms in `gif-terms.json` change, or when you run it by hand
+  with **rebuild** ticked.
 
-The key is visible to anyone who opens the site, which is normal for GIPHY web keys.
+Setup, once:
 
-## Install it on a phone
-
-- **Android (Chrome):** open the site, tap ⋮ then **Install app** (or **Add to Home screen**).
-- **iPhone (Safari):** tap Share then **Add to Home Screen**.
-
-## Updating
-
-Replace `index.html` and push. GitHub Pages republishes within a minute or two.
+1. In the repo, go to **Settings > Secrets and variables > Actions > New repository secret**.
+   Name it `GIPHY_KEY` and paste your GIPHY API key.
+2. Go to **Actions > Fetch meme GIFs > Run workflow** to fill in the weeks already played.
