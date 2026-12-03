@@ -19,7 +19,13 @@ Any page can be linked directly with a hash, such as `#standings`, `#playoffs` o
 ## Files
 
 - `index.html`: the whole app (HTML, CSS and JavaScript in one file)
-- `.nojekyll`: tells GitHub Pages to serve the file as-is
+- `manifest.webmanifest` and the `icon-*.png` / `favicon-48.png` files: let phones install it as an app
+- `.nojekyll`: tells GitHub Pages to serve the files as-is
+
+## Install it on a phone
+
+- **Android (Chrome):** open the site, tap ⋮ then **Install app** (or **Add to Home screen**).
+- **iPhone (Safari):** tap Share then **Add to Home Screen**.
 
 ## Updating
 

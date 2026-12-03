@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sleeper League Lab</title>
 <meta name="theme-color" content="#0E3B24">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="favicon-48.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-title" content="League Lab">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -483,7 +486,7 @@ const POSC=p=>['QB','RB','WR','TE','K','DEF'].includes(p)?p:'IDP';
 const psChip=p=>`<span class="ps ${POSC(p)}">${esc(p||'?')}</span>`;
 
 let STATE=null, ME=null, S=null;
-const UI={names:LS.get('names')==='user'?'user':'team',lines:LS.get('lines')!==false,tab:'week',wk:null,team:null,week:null,pos:'ALL',own:'ALL',q:'',tx:'all',dcol:'pos',sort:{},rg:{who:'me',win:'next',pick:null},
+const UI={names:LS.get('names')==='team'?'team':'user',lines:LS.get('lines')!==false,tab:'week',wk:null,team:null,week:null,pos:'ALL',own:'ALL',q:'',tx:'all',dcol:'pos',sort:{},rg:{who:'me',win:'next',pick:null},
  sim:{n:10000,rec:.35,ros:.35,locks:{},focus:null,proj:true},
  wi:{team:null,pick:null,rep:null,q:'',mode:'start',all:false,mirror:false,fill:true,pos:true,swaps:[]}};
 /* ---------------- fetching ---------------- */
