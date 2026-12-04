@@ -1859,13 +1859,13 @@ async function loadLive(){
   if(S!==s0||!Object.keys(T).length)return;S.live={w,T};S.liveAt=Date.now();S.espnAt=Date.now();if(liveTab())rerenderKeep()}catch(e){}
 }
 // Re-fetch this week's scores from Sleeper every 30 seconds while games are on and the page is open;
-// ESPN's game clocks at most once a minute, and Sleeper's player projections every 15 minutes until the
-// week's last game has kicked off
+// ESPN's game clocks at most once a minute, and Sleeper's pre-game player projections once an hour until
+// the week's last game has kicked off (in-game projections are worked out here from the live points and clocks)
 async function refreshLive(){
  const s0=S,w=S&&S.curWeek;if(!w)return;
   // only while some NFL game this week hasn't kicked off: once a game starts, its players' projections stop mattering
  const L=S.live&&S.live.w===w?S.live.T:null,pending=!L||Object.values(L).some(g=>g.st==='pre');
- if(pending&&Date.now()-(S.projAt||0)>15*60e3){S.projAt=Date.now();const ab=await projWeek(S,w).catch(()=>null);if(S!==s0)return;if(ab){S.projA=S.projA||{};S.projB=S.projB||{};S.projA[w]=ab.A;S.projB[w]=ab.B;finalizeProj();S._tp={}}}
+ if(pending&&Date.now()-(S.projAt||0)>60*60e3){S.projAt=Date.now();const ab=await projWeek(S,w).catch(()=>null);if(S!==s0)return;if(ab){S.projA=S.projA||{};S.projB=S.projB||{};S.projA[w]=ab.A;S.projB[w]=ab.B;finalizeProj();S._tp={}}}
  try{const ms=await j(`${API}/league/${S.league.league_id}/matchups/${w}`);if(S!==s0||!Array.isArray(ms))return;
   for(const m of ms){const x=S.MP[w]&&S.MP[w][m.roster_id];if(!x)continue;x.pts=m.custom_points!=null?+m.custom_points:+(m.points||0);x.sp=m.starters_points||x.sp;x.pp=m.players_points||x.pp;x.starters=m.starters||x.starters;x.players=m.players||x.players}
   S._tp={};S.liveAt=Date.now()}catch(e){}
