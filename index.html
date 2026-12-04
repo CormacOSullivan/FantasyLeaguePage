@@ -1120,7 +1120,7 @@ function scoringLabel(){const s=S.scoring,rec=s.rec||0;let t=rec===1?'PPR':rec==
 const NAV=[
  ['week','This week','The latest week, reviewed: prizes, awards, stories, results, the table'],
  ['next','Next week','Matchups, projections and playoff stakes'],
- ['standings','Standings','The table, power rankings, form, every score, luck, lineups and the prize leaderboard'],
+ ['standings','Season','The table, power rankings, form, every score, luck, lineups and the prize leaderboard'],
  ['playoffs','Playoffs','Odds, the playoff machine and the bracket'],
  ['teams','Teams','One team at a time: roster, form, head to head'],
  ['whatif','Crystal ball','The prophecy and what-ifs: other schedules, perfect lineups, redraft, undone trades'],
@@ -1294,7 +1294,7 @@ document.addEventListener('toggle',e=>{if(e.target.open)e.target.querySelectorAl
  addEventListener('resize',()=>{if(innerWidth===zW)return;zW=innerWidth;clearTimeout(zT);zT=setTimeout(all,150)});
  if(document.fonts){document.fonts.ready.then(all);document.fonts.addEventListener('loadingdone',()=>{clearTimeout(zT);zT=setTimeout(all,100)})}}
 const PAGE_HERO={
- standings:['The table',()=>`Seeded the way Sleeper does it, then everything else about the season so far: power rankings, form, every score, luck and lineups. After week ${S.doneAll.at(-1)||0}; tap any bar or square for its numbers.`],
+ standings:['The season',()=>`The table, seeded the way Sleeper does it, then everything else about the season so far: power rankings, form, every score, luck and lineups. After week ${S.doneAll.at(-1)||0}; tap any bar or square for its numbers.`],
  teams:['The teams','Pick a team for its form, its roster, where its points come from and how it has done against everyone.'],
  players:['The players','Every player’s points in your league’s scoring, rostered or not.'],
  draft:['The draft','Every pick, what it returned, and who you could have had instead.'],
