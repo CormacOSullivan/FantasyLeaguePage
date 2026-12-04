@@ -1182,6 +1182,7 @@ function header(){
  <div class="seg"><span class="lbl" id="linesLbl">Paragraphs</span><div class="chips" role="group" aria-labelledby="linesLbl"><button class="chip" type="button" data-lines="1" aria-pressed="${UI.lines}">Bullet points</button><button class="chip" type="button" data-lines="0" aria-pressed="${!UI.lines}">Normal</button></div></div>
  <div class="seg"><span class="lbl" id="ltLbl">Theme for this league</span><div class="chips" role="group" aria-labelledby="ltLbl">${[['auto','Auto'],['classic','Classic'],...Object.entries(THEMES).map(([k,v])=>[k,v.label])].map(([k,l])=>`<button class="chip" type="button" data-ltheme="${k}" aria-pressed="${themePick()===k}">${l}</button>`).join('')}</div></div>
  <div class="seg"><span class="lbl" id="rsLbl">Roasts for this league</span><div class="chips" role="group" aria-labelledby="rsLbl">${[['std','Standard'],['harsh','Irish harsh']].map(([k,l])=>`<button class="chip" type="button" data-roast="${k}" aria-pressed="${(roastHarsh()?'harsh':'std')===k}">${l}</button>`).join('')}</div><span class="sm">Irish harsh swears. It’s the default in Weasels leagues; this only changes it on this device.</span></div>
+ ${THEME==='weasel'?`<div class="seg"><span class="lbl" id="wtLbl">Weekly themes</span><div class="chips" role="group" aria-labelledby="wtLbl">${[['on','On'],['off','Off']].map(([k,l])=>`<button class="chip" type="button" data-wkton="${k}" aria-pressed="${(wktOn()?'on':'off')===k}">${l}</button>`).join('')}</div><span class="sm">Each week’s news theme: colours, header and lines. Off brings back the normal look on this device.</span></div>`:''}
  ${web?'<button class="btn ghost" id="share" type="button">Copy league link</button>':''}`;
  $('#tabs').innerHTML=NAV.map(([k,l])=>`<a href="#${k}" data-tab="${k}">${navLabel(k,l)}</a>`).join('');
  $('#menuGrid').innerHTML=NAV.map(([k,l,d])=>`<a href="#${k}" data-tab="${k}"><b>${navLabel(k,l)}</b><span>${d}</span></a>`).join('');
@@ -1551,7 +1552,9 @@ async function loadWeekThemes(){
  else if(/^https?:$/.test(location.protocol)){try{const r=await fetch('week-themes.json',{cache:'no-cache'});if(r.ok)WKT=await r.json()}catch(e){}}
  if(WKT&&S&&UI.tab==='week')rerenderKeep();
 }
-const wkTheme=w=>THEME==='weasel'&&WKT&&S&&w?((WKT[S.league.league_id]||{})[w]||null):null;
+// weekly themes can be switched off per league (on this device) in League & settings
+const wktOn=()=>!(S&&LS.get('wkt_'+S.league.league_id)==='off');
+const wkTheme=w=>THEME==='weasel'&&wktOn()&&WKT&&S&&w?((WKT[S.league.league_id]||{})[w]||null):null;
 const heroWeek=()=>!S?null:UI.tab==='week'?(S.doneAll.length?(UI.wk&&S.hasW[UI.wk]?UI.wk:S.doneAll.at(-1)):null):!S.complete?S.curWeek||null:null;
 function wkTok(t,w){if(!t)return '';if(!S.hasW[w]&&!(S.MP[w]&&S.rids.some(r=>S.SC[r][w]!=null)))return t;const d=wkData(w);if(!d||!d.R.length)return t;
  const top=d.order[0],low=d.order.at(-1),real=d.games.filter(g=>!g.tie),cl=[...real].sort((a,b)=>a.m-b.m)[0],bw=[...d.R].sort((a,b)=>d.team[b].bench-d.team[a].bench)[0];
@@ -1563,7 +1566,7 @@ const svgUrl=x=>`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http:
 const WKT_BG={
  snow:[svgUrl(`width='70' height='70'><g fill='#fff' fill-opacity='.55'><circle cx='8' cy='10' r='2'/><circle cx='40' cy='26' r='1.5'/><circle cx='22' cy='50' r='2.4'/><circle cx='58' cy='58' r='1.6'/><circle cx='60' cy='8' r='1.2'/><circle cx='34' cy='64' r='1'/></g>`),'70px 70px'],
  bolts:[svgUrl(`width='150' height='130'><g fill='none' stroke='#f2c14e' stroke-width='2' stroke-linejoin='round' stroke-opacity='.3'><path d='M30 14l-7 14h8l-7 14'/><path d='M118 72l-7 14h8l-7 14'/></g>`),'150px 130px'],
- confetti:[svgUrl(`width='80' height='80'><g fill-opacity='.7'><rect x='8' y='10' width='6' height='3' fill='#f2c14e' transform='rotate(25 11 11)'/><rect x='50' y='22' width='6' height='3' fill='#e0565b' transform='rotate(-30 53 23)'/><rect x='28' y='54' width='6' height='3' fill='#5bc0eb' transform='rotate(60 31 55)'/><rect x='64' y='64' width='6' height='3' fill='#7bd389'/></g>`),'80px 80px'],
+ confetti:[svgUrl(`width='80' height='80'><g fill-opacity='.45'><rect x='8' y='10' width='6' height='3' fill='#f2c14e' transform='rotate(25 11 11)'/><rect x='50' y='22' width='6' height='3' fill='#e0565b' transform='rotate(-30 53 23)'/><rect x='28' y='54' width='6' height='3' fill='#5bc0eb' transform='rotate(60 31 55)'/><rect x='64' y='64' width='6' height='3' fill='#7bd389'/></g>`),'80px 80px'],
  stars:[svgUrl(`width='90' height='90'><g fill='#fff' fill-opacity='.7'><path d='M15 10l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5z'/><path d='M65 50l1 3 3 1-3 1-1 3-1-3-3-1 3-1z'/></g>`),'90px 90px'],
  rain:[svgUrl(`width='40' height='40'><g stroke='#bfe3ff' stroke-opacity='.45' stroke-width='1.5'><path d='M8 4l-4 10M30 20l-4 10'/></g>`),'40px 40px'],
  hearts:[svgUrl(`width='90' height='90'><g fill='#ff8fa3' fill-opacity='.5'><path d='M20 26c-6-5-10-8-10-12a5 5 0 0 1 10-1 5 5 0 0 1 10 1c0 4-4 7-10 12z'/></g>`),'90px 90px']};
@@ -2824,7 +2827,8 @@ document.addEventListener('input',e=>{const t=e.target;
 $('#settings').addEventListener('click',async e=>{
  const nb=e.target.closest('[data-names]');if(nb&&S){UI.names=nb.dataset.names;LS.set('names',UI.names);header();render();return}
  const tp=e.target.closest('[data-ltheme]');if(tp&&S){LS.set('theme_'+S.league.league_id,tp.dataset.ltheme);header();render();return}
- const rp=e.target.closest('[data-roast]');if(rp&&S){LS.set('roast_'+S.league.league_id,rp.dataset.roast);S._pz={};header();render();return}
+ const wt=e.target.closest('[data-wkton]');if(wt&&S){LS.set('wkt_'+S.league.league_id,wt.dataset.wkton);header();render();openSettings(true);return}
+ const rp=e.target.closest('[data-roast]');if(rp&&S){LS.set('roast_'+S.league.league_id,rp.dataset.roast);S._pz={};header();render();openSettings(true);return}
  const lb=e.target.closest('[data-lines]');if(lb&&S){UI.lines=lb.dataset.lines==='1';LS.set('lines',UI.lines);header();render();return}
  if(!e.target.closest('#share')||!S)return;
  const url=location.origin+location.pathname+'?league='+S.league.league_id;

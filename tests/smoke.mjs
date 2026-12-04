@@ -136,6 +136,11 @@ try {
     check(await r.pg.locator('.wkt-tag').count() === 1 && await r.pg.evaluate(() => document.documentElement.hasAttribute('data-wkt')), 'weekly theme: every other tab wears it too, page colours included');
     await r.pg.evaluate(() => { location.hash = 'week' }); await wait(900);
     check(await r.pg.locator('.wkt-tag').count() === 0 && !(await r.pg.evaluate(() => document.documentElement.hasAttribute('data-wkt'))), 'weekly theme: not on a finished week without its own theme');
+    await r.pg.evaluate(() => { location.hash = 'standings' }); await wait(700);
+    await r.pg.click('#setBtn'); await r.pg.click('[data-wkton="off"]'); await wait(700);
+    check(await r.pg.locator('.wkt-tag').count() === 0 && !(await r.pg.evaluate(() => document.documentElement.hasAttribute('data-wkt'))), 'weekly theme: the setting turns it off');
+    await r.pg.click('[data-wkton="on"]'); await wait(700);
+    check(await r.pg.locator('.wkt-tag').count() === 1, 'weekly theme: and back on');
     check(r.errs.length === 0, `no page errors ${r.errs.slice(0, 2)}`); await r.ctx.close();
     r = await open(browser, clone(F0), `http://lab.test/?league=${LID}#next`, { files });
     check(await r.pg.locator('.wkt-tag').count() === 0, 'weekly theme: other leagues never get it');

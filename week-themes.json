@@ -1,5 +1,1177 @@
 {
  "1392463090439696384": {
+  "1": {
+   "name": "The Final Bell",
+   "made": "2026-12-04",
+   "final": true,
+   "title": "{top} lands {topScore} and rings the final bell on the rest of ye",
+   "palette": {
+    "a": "#3b0d0d",
+    "b": "#5a1616",
+    "accent": "#f2c14e"
+   },
+   "bg": [
+    "stars"
+   ],
+   "jersey": {
+    "N": "#1f7a3e",
+    "n": "#2e9b55",
+    "d": "#14522a",
+    "O": "#f6f6f0",
+    "o": "#c9ccd2"
+   },
+   "news": [
+    {
+     "kind": "general",
+     "line": "Katie Taylor’s final fight was a unanimous-decision win over Flora Pili at Croke Park.",
+     "url": "https://en.wikipedia.org/wiki/2026_in_Ireland"
+    },
+    {
+     "kind": "nfl",
+     "line": "The NFL had its highest-scoring opening weekend ever, including a 56-39 Bears-Panthers shootout.",
+     "url": "https://www.cbssports.com/nfl/news/six-lessons-learned-from-nfl-week-1/"
+    }
+   ],
+   "lines": {
+    "prize": {
+     "top": [
+      "Undisputed, ya smug bastard",
+      "Won on all three cards"
+     ],
+     "low": [
+      "Out on your feet",
+      "Throw in the towel, ya gobshite"
+     ],
+     "nap": [
+      "Left the knockout punch on the stool",
+      "Fought one-handed, ya clown"
+     ],
+     "ghost": [
+      "Never answered the bell",
+      "Hit the canvas before kickoff"
+     ],
+     "close": [
+      "Split decision, ya chancer",
+      "Saved by the bell"
+     ],
+     "heart": [
+      "Lost on the judges’ cards",
+      "Robbed on points, still a loser"
+     ],
+     "blow": [
+      "Counted out in round one",
+      "Carried out of the ring"
+     ],
+     "robbed": [
+      "Daylight robbery on the scorecards",
+      "Should’ve been a draw, ya muppet"
+     ],
+     "thief": [
+      "Home-town decision",
+      "Nicked it on points"
+     ],
+     "carried": [
+      "One fighter, a corner full of muppets"
+     ],
+     "brain": [
+      "Perfect game plan. Undisputed."
+     ],
+     "wire": [
+      "Found a contender in the bargain bin"
+     ]
+    },
+    "story": {
+     "top": [
+      "Undisputed",
+      "Champion of the world, briefly"
+     ],
+     "low": [
+      "Out cold",
+      "Threw in the towel"
+     ],
+     "close": [
+      "Split decision",
+      "Saved by the bell"
+     ],
+     "self": [
+      "Knocked out by their own bench",
+      "The knockout punch was on the bench"
+     ],
+     "bench": [
+      "points left on the stool",
+      "points never thrown"
+     ]
+    }
+   }
+  },
+  "2": {
+   "name": "Golf Week in Doonbeg",
+   "made": "2026-12-04",
+   "final": true,
+   "title": "{top} cards a {topScore} and the rest are still in the bunker",
+   "palette": {
+    "a": "#0f3d2e",
+    "b": "#165a43",
+    "accent": "#9be15d"
+   },
+   "bg": [
+    "rain"
+   ],
+   "news": [
+    {
+     "kind": "general",
+     "line": "Donald Trump spent two days in Ireland for the Irish Open at Doonbeg, with protests along the way.",
+     "url": "https://en.wikipedia.org/wiki/2026_in_Ireland"
+    },
+    {
+     "kind": "nfl",
+     "line": "After that record Week 1, offences fell off a cliff in Week 2 as defences struck back.",
+     "url": "https://www.nfl.com/news/nfl-week-2-sunday-aftermath-top-5-storylines"
+    }
+   ],
+   "lines": {
+    "prize": {
+     "top": [
+      "Hole in one, ya smug bastard",
+      "Leading the clubhouse"
+     ],
+     "low": [
+      "Lost in the dunes",
+      "Shanked it into the Atlantic"
+     ],
+     "nap": [
+      "Left the driver in the bag, ya clown",
+      "Played the whole round with a putter"
+     ],
+     "ghost": [
+      "Didn’t make the cut",
+      "Withdrew before teeing off"
+     ],
+     "close": [
+      "Holed one from off the green",
+      "Won it on the 18th, ya chancer"
+     ],
+     "heart": [
+      "Lipped out on the 18th",
+      "Missed a tiddler to lose"
+     ],
+     "blow": [
+      "Ten over after the front nine",
+      "A proper Atlantic battering"
+     ],
+     "robbed": [
+      "Great round, wrong playing partner",
+      "Bad bounce. Life’s a bastard."
+     ],
+     "thief": [
+      "Took a mulligan nobody saw",
+      "Hacked round and still won"
+     ],
+     "carried": [
+      "One good club, the rest are rusty"
+     ],
+     "brain": [
+      "Course management, finally"
+     ],
+     "wire": [
+      "Picked a winner off the range"
+     ]
+    },
+    "story": {
+     "top": [
+      "Hole in one",
+      "Leading the clubhouse"
+     ],
+     "low": [
+      "Lost in the dunes",
+      "Shanked it"
+     ],
+     "close": [
+      "Won on the 18th",
+      "Lipped out"
+     ],
+     "self": [
+      "Left the driver in the bag",
+      "The winning club was in the bag"
+     ],
+     "bench": [
+      "points left in the golf bag",
+      "points never teed up"
+     ]
+    }
+   }
+  },
+  "3": {
+   "name": "Nul Points",
+   "made": "2026-12-04",
+   "final": true,
+   "title": "{top} gets douze points; {low} gets nul",
+   "palette": {
+    "a": "#2a1660",
+    "b": "#3b2085",
+    "accent": "#ff8fd8"
+   },
+   "bg": [
+    "stars",
+    "confetti"
+   ],
+   "news": [
+    {
+     "kind": "general",
+     "line": "RTÉ confirmed Ireland will boycott the 2027 Eurovision, so it’s nul points all round.",
+     "url": "https://en.wikipedia.org/wiki/2026_in_Ireland"
+    },
+    {
+     "kind": "nfl",
+     "line": "The Cowboys and Ravens played in Rio de Janeiro, and 12 of 16 games were decided by one score.",
+     "url": "https://www.commanders.com/news/nfc-east-roundup-commanders-looking-for-international-win-vs-colts"
+    }
+   ],
+   "lines": {
+    "prize": {
+     "top": [
+      "Douze points, ya smug bastard",
+      "Winner of the whole contest"
+     ],
+     "low": [
+      "Nul points",
+      "Booed off the stage, ya gobshite"
+     ],
+     "nap": [
+      "Best act stayed in the green room",
+      "Benched the banger, ya clown"
+     ],
+     "ghost": [
+      "Didn’t even make the semi-final",
+      "Mimed and still got nothing"
+     ],
+     "close": [
+      "Won on the jury vote",
+      "Scraped it on the televote, ya chancer"
+     ],
+     "heart": [
+      "Second place, the worst place",
+      "Robbed by the televote"
+     ],
+     "blow": [
+      "Nul points from every jury",
+      "Out in the semi-final"
+     ],
+     "robbed": [
+      "Great song, wrong year",
+      "Bloc voting, clearly"
+     ],
+     "thief": [
+      "Won with a novelty act",
+      "The jury owed you a favour"
+     ],
+     "carried": [
+      "One banger, the rest are filler"
+     ],
+     "brain": [
+      "Perfect running order"
+     ],
+     "wire": [
+      "Found a hit nobody else heard"
+     ]
+    },
+    "story": {
+     "top": [
+      "Douze points",
+      "Wins the whole contest"
+     ],
+     "low": [
+      "Nul points",
+      "Booed off the stage"
+     ],
+     "close": [
+      "Decided by the televote",
+      "The jury did it"
+     ],
+     "self": [
+      "The banger stayed in the green room",
+      "Benched the winning song"
+     ],
+     "bench": [
+      "points stuck in the green room",
+      "points nobody voted for"
+     ]
+    }
+   }
+  },
+  "4": {
+   "name": "The Dark Evenings",
+   "made": "2026-12-04",
+   "final": true,
+   "title": "{top} lights up {topScore} as the evenings close in",
+   "palette": {
+    "a": "#14213d",
+    "b": "#1d2f55",
+    "accent": "#ffb347"
+   },
+   "bg": [
+    "stars"
+   ],
+   "news": [
+    {
+     "kind": "general",
+     "line": "The autumn equinox came and went, so the evenings are dark and so are half these lineups.",
+     "url": "https://en.wikipedia.org/wiki/2026_in_Ireland"
+    },
+    {
+     "kind": "nfl",
+     "line": "Referees became the story of Week 4, throwing 238 flags for 1,830 penalty yards across 14 games.",
+     "url": "https://www.si.com/nfl/nfl-week-4-2026-winners-and-losers-cowboys-make-statement-texans-defense-falters"
+    }
+   ],
+   "lines": {
+    "prize": {
+     "top": [
+      "The only light in a dark week",
+      "Shining, ya smug bastard"
+     ],
+     "low": [
+      "Lights out",
+      "Dark evenings, darker lineup"
+     ],
+     "nap": [
+      "Left the good ones in the dark",
+      "Couldn’t see the bench in the gloom, ya clown"
+     ],
+     "ghost": [
+      "Gone dark",
+      "Nobody home, lights off"
+     ],
+     "close": [
+      "Won it by torchlight",
+      "Squeaked it before sunset, ya chancer"
+     ],
+     "heart": [
+      "Lost it in the dark",
+      "Flagged for being shite"
+     ],
+     "blow": [
+      "Swallowed by the gloom",
+      "More flags than points"
+     ],
+     "robbed": [
+      "Robbed by the refs. Throw a flag."
+     ],
+     "thief": [
+      "Snuck one in the dark",
+      "Won it with the lights off"
+     ],
+     "carried": [
+      "One torch in a dark roster"
+     ],
+     "brain": [
+      "Saw clearly in the dark"
+     ],
+     "wire": [
+      "Found a gem by torchlight"
+     ]
+    },
+    "story": {
+     "top": [
+      "The only light",
+      "Bright spark"
+     ],
+     "low": [
+      "Lights out",
+      "Pitch black"
+     ],
+     "close": [
+      "Won by torchlight",
+      "Lost in the dark"
+     ],
+     "self": [
+      "Left the win in the dark",
+      "The answer was on the bench, in the dark"
+     ],
+     "bench": [
+      "points left in the dark",
+      "points sat in the gloom"
+     ]
+    }
+   }
+  },
+  "5": {
+   "name": "Budget Day",
+   "made": "2026-12-04",
+   "final": true,
+   "title": "{top} posts a {topScore} budget surplus",
+   "palette": {
+    "a": "#0b3a33",
+    "b": "#10524a",
+    "accent": "#7ddc9f"
+   },
+   "bg": [
+    "confetti"
+   ],
+   "news": [
+    {
+     "kind": "general",
+     "line": "Simon Harris and Jack Chambers delivered Budget 2027, and nobody in this league got a bonus.",
+     "url": "https://en.wikipedia.org/wiki/2026_in_Ireland"
+    },
+    {
+     "kind": "nfl",
+     "line": "Mike Evans went viral for checking the name on the back of an opponent’s jersey.",
+     "url": "https://www.theringer.com/2026/10/12/nfl/winners-losers-nfl-week-5-jayden-daniels-meltdown-nick-sirianni-mike-evans-sean-payton-play-calling-2"
+    }
+   ],
+   "lines": {
+    "prize": {
+     "top": [
+      "Budget surplus, ya smug bastard",
+      "Minister for Points"
+     ],
+     "low": [
+      "Bankrupt",
+      "A deficit of a lineup, ya gobshite"
+     ],
+     "nap": [
+      "Left the surplus in the drawer",
+      "Underspent, ya clown"
+     ],
+     "ghost": [
+      "Not a cent from that one",
+      "Line item: zero"
+     ],
+     "close": [
+      "Balanced the books by a whisker",
+      "Scraped through the Dáil vote"
+     ],
+     "heart": [
+      "Missed by a rounding error",
+      "Short by the price of a pint"
+     ],
+     "blow": [
+      "Fiscal disaster",
+      "Bailout needed"
+     ],
+     "robbed": [
+      "Did everything right, still got taxed"
+     ],
+     "thief": [
+      "Creative accounting, ya chancer",
+      "Won on a fiddled spreadsheet"
+     ],
+     "carried": [
+      "One earner and a house full of dependants"
+     ],
+     "brain": [
+      "Every cent spent right"
+     ],
+     "wire": [
+      "Found money down the back of the sofa"
+     ]
+    },
+    "story": {
+     "top": [
+      "Budget surplus",
+      "Minister for Points"
+     ],
+     "low": [
+      "Bankrupt",
+      "Bailout needed"
+     ],
+     "close": [
+      "Balanced the books",
+      "Short by a rounding error"
+     ],
+     "self": [
+      "The surplus was on the bench",
+      "Underspent and lost"
+     ],
+     "bench": [
+      "points left unspent",
+      "points sat in the reserve fund"
+     ]
+    }
+   }
+  },
+  "6": {
+   "name": "Everyone’s on Strike",
+   "made": "2026-12-04",
+   "final": true,
+   "title": "{top} crosses the picket line for {topScore}",
+   "palette": {
+    "a": "#3a0d2e",
+    "b": "#521340",
+    "accent": "#ffd166"
+   },
+   "bg": [
+    "rain"
+   ],
+   "news": [
+    {
+     "kind": "general",
+     "line": "Over 300,000 public sector workers went on a 24-hour strike, the biggest in nearly 20 years.",
+     "url": "https://en.wikipedia.org/wiki/2026_in_Ireland"
+    },
+    {
+     "kind": "nfl",
+     "line": "The Browns beat the Ravens 13-10 in a week full of divisional upsets.",
+     "url": "https://www.si.com/nfl-week-6-winners-losers-ravens-bad-habits-haunt-them"
+    }
+   ],
+   "lines": {
+    "prize": {
+     "top": [
+      "Crossed the picket line and scored",
+      "The only one who showed up to work"
+     ],
+     "low": [
+      "The whole lineup went on strike",
+      "Downed tools, ya gobshite"
+     ],
+     "nap": [
+      "Left the workers at home, ya clown",
+      "Best players on a work-to-rule"
+     ],
+     "ghost": [
+      "On strike, no notice given",
+      "Didn’t clock in"
+     ],
+     "close": [
+      "Won it on skeleton staff",
+      "Scraped through, ya chancer"
+     ],
+     "heart": [
+      "Lost on a technicality",
+      "So close, still on the dole"
+     ],
+     "blow": [
+      "Total shutdown",
+      "A 24-hour stoppage, all game"
+     ],
+     "robbed": [
+      "Worked hard, got nothing. Classic."
+     ],
+     "thief": [
+      "Won it with agency staff, ya chancer"
+     ],
+     "carried": [
+      "One worker, the rest on the picket line"
+     ],
+     "brain": [
+      "Full staff, perfect shift"
+     ],
+     "wire": [
+      "Hired a temp who saved the day"
+     ]
+    },
+    "story": {
+     "top": [
+      "The only one who showed up",
+      "Crossed the picket line"
+     ],
+     "low": [
+      "Everyone downed tools",
+      "Total shutdown"
+     ],
+     "close": [
+      "Skeleton staff win",
+      "Lost on a technicality"
+     ],
+     "self": [
+      "The workers were on the bench",
+      "Left the staff at home"
+     ],
+     "bench": [
+      "points on strike",
+      "points that never clocked in"
+     ]
+    }
+   }
+  },
+  "7": {
+   "name": "The Long Weekend",
+   "made": "2026-12-04",
+   "final": true,
+   "title": "{top} works the bank holiday for {topScore}",
+   "palette": {
+    "a": "#123b5e",
+    "b": "#1a5080",
+    "accent": "#8fd3ff"
+   },
+   "bg": [
+    "rain"
+   ],
+   "news": [
+    {
+     "kind": "general",
+     "line": "The October bank holiday weekend arrived, and some managers clearly took the whole week off.",
+     "url": "https://en.wikipedia.org/wiki/2026_in_Ireland"
+    },
+    {
+     "kind": "nfl",
+     "line": "The NFL went to Paris, with the Saints playing the Steelers.",
+     "url": "https://abc7ny.com/post/nfl-week-7-big-takeaways-questions-fantasy-spin-sundays-games/19978935/"
+    }
+   ],
+   "lines": {
+    "prize": {
+     "top": [
+      "Worked the bank holiday, ya smug bastard",
+      "Only one in on the Monday"
+     ],
+     "low": [
+      "Took the whole week off",
+      "Still in the pub, ya gobshite"
+     ],
+     "nap": [
+      "Gave the good ones the long weekend off",
+      "Gave the starters the Monday off, ya clown"
+     ],
+     "ghost": [
+      "Gone to Paris for the weekend",
+      "Out of office"
+     ],
+     "close": [
+      "Got it done before the Monday",
+      "Scraped it, ya chancer"
+     ],
+     "heart": [
+      "Lost it on the Monday",
+      "Bank holiday blues"
+     ],
+     "blow": [
+      "Rained off",
+      "A washout weekend"
+     ],
+     "robbed": [
+      "Good weekend, wrong opponent"
+     ],
+     "thief": [
+      "Won it hungover, ya chancer"
+     ],
+     "carried": [
+      "One worker, the rest on holiday"
+     ],
+     "brain": [
+      "Planned the long weekend perfectly"
+     ],
+     "wire": [
+      "Found a gem at the bank holiday sales"
+     ]
+    },
+    "story": {
+     "top": [
+      "Worked the bank holiday",
+      "Only one in on the Monday"
+     ],
+     "low": [
+      "Rained off",
+      "A washout"
+     ],
+     "close": [
+      "Done before the Monday",
+      "Bank holiday blues"
+     ],
+     "self": [
+      "Gave the starters the day off",
+      "The win took the long weekend off"
+     ],
+     "bench": [
+      "points off for the long weekend",
+      "points out of office"
+     ]
+    }
+   }
+  },
+  "8": {
+   "name": "Samhain",
+   "made": "2026-12-04",
+   "final": true,
+   "title": "{top} haunts the league for {topScore}",
+   "palette": {
+    "a": "#2b0f3d",
+    "b": "#3f1659",
+    "accent": "#ff8c1a"
+   },
+   "bg": [
+    "stars",
+    "bolts"
+   ],
+   "jersey": {
+    "N": "#1a1a1a",
+    "n": "#333333",
+    "d": "#0d0d0d",
+    "O": "#ff8c1a",
+    "o": "#c0650f"
+   },
+   "news": [
+    {
+     "kind": "general",
+     "line": "Hallowe’en came round, the old Irish festival of Samhain, and half these rosters are ghosts.",
+     "url": "https://en.wikipedia.org/wiki/2026_in_Ireland"
+    },
+    {
+     "kind": "nfl",
+     "line": "The Buccaneers shut out the Falcons without completing a single pass.",
+     "url": "https://abc7news.com/post/nfl-week-8-big-takeaways-questions-fantasy-spin-sundays-games/20006541/"
+    }
+   ],
+   "lines": {
+    "prize": {
+     "top": [
+      "Scariest team in the league",
+      "Haunting the lot of ye"
+     ],
+     "low": [
+      "Dead and buried",
+      "A horror show, ya gobshite"
+     ],
+     "nap": [
+      "Left the monsters in the cupboard, ya clown",
+      "Buried the good ones"
+     ],
+     "ghost": [
+      "An actual ghost",
+      "Started the púca"
+     ],
+     "close": [
+      "Escaped the haunted house",
+      "Survived the night, ya chancer"
+     ],
+     "heart": [
+      "Caught at the last door",
+      "So close, now a ghost"
+     ],
+     "blow": [
+      "Burnt on the bonfire",
+      "Zero completions would’ve done better"
+     ],
+     "robbed": [
+      "Cursed. Properly cursed."
+     ],
+     "thief": [
+      "Trick, not treat, ya chancer",
+      "Won without completing a pass"
+     ],
+     "carried": [
+      "One monster, the rest are bedsheets"
+     ],
+     "brain": [
+      "A perfect spell"
+     ],
+     "wire": [
+      "Found a treat in the bag"
+     ]
+    },
+    "story": {
+     "top": [
+      "Scariest team in the league",
+      "A proper fright"
+     ],
+     "low": [
+      "Dead and buried",
+      "A horror show"
+     ],
+     "close": [
+      "Survived the night",
+      "Caught at the last door"
+     ],
+     "self": [
+      "Buried the win on the bench",
+      "The monster was on the bench"
+     ],
+     "bench": [
+      "points buried in the graveyard",
+      "points haunting the bench"
+     ]
+    }
+   }
+  },
+  "9": {
+   "name": "Midterms",
+   "made": "2026-12-04",
+   "final": true,
+   "title": "{top} wins the count with {topScore}",
+   "palette": {
+    "a": "#1b2a4a",
+    "b": "#24365f",
+    "accent": "#ff6b6b"
+   },
+   "bg": [
+    "stars"
+   ],
+   "news": [
+    {
+     "kind": "general",
+     "line": "America voted in the midterm elections, and this league’s counts were just as grim.",
+     "url": "https://en.wikipedia.org/wiki/2026_United_States_elections"
+    },
+    {
+     "kind": "nfl",
+     "line": "The NFL went to Madrid, and Ja’Marr Chase put up a career-best first half there.",
+     "url": "https://cbssports.com/nfl/news/nfl-week-9-winners-and-losers-jamarr-chase-bengals-commanders"
+    }
+   ],
+   "lines": {
+    "prize": {
+     "top": [
+      "Elected on the first count",
+      "Landslide, ya smug bastard"
+     ],
+     "low": [
+      "Lost the deposit",
+      "Eliminated on the first count, ya gobshite"
+     ],
+     "nap": [
+      "Left the votes in the ballot box, ya clown",
+      "Never canvassed the bench"
+     ],
+     "ghost": [
+      "Didn’t turn up to vote",
+      "Spoiled ballot"
+     ],
+     "close": [
+      "Elected on the last count",
+      "Squeaked in on transfers, ya chancer"
+     ],
+     "heart": [
+      "Lost on the recount",
+      "Short of the quota"
+     ],
+     "blow": [
+      "Landslide defeat",
+      "Wiped out at the polls"
+     ],
+     "robbed": [
+      "Won the popular vote, lost anyway"
+     ],
+     "thief": [
+      "Elected on transfers nobody expected"
+     ],
+     "carried": [
+      "One candidate dragging the whole ticket"
+     ],
+     "brain": [
+      "Perfect vote management"
+     ],
+     "wire": [
+      "Found a candidate off the street"
+     ]
+    },
+    "story": {
+     "top": [
+      "Elected on the first count",
+      "Landslide"
+     ],
+     "low": [
+      "Lost the deposit",
+      "Eliminated first"
+     ],
+     "close": [
+      "Elected on transfers",
+      "Lost on the recount"
+     ],
+     "self": [
+      "The votes were on the bench",
+      "Never canvassed the bench"
+     ],
+     "bench": [
+      "votes left in the box",
+      "points left uncounted"
+     ]
+    }
+   }
+  },
+  "10": {
+   "name": "Summit Week",
+   "made": "2026-12-04",
+   "final": true,
+   "title": "{top} chairs the summit with {topScore}",
+   "palette": {
+    "a": "#0b2e6b",
+    "b": "#10408f",
+    "accent": "#ffd500"
+   },
+   "bg": [
+    "stars"
+   ],
+   "news": [
+    {
+     "kind": "general",
+     "line": "Dublin hosted the European Political Community summit, with leaders from all over Europe in town.",
+     "url": "https://en.wikipedia.org/wiki/2026_in_Ireland"
+    },
+    {
+     "kind": "nfl",
+     "line": "The Lions hammered the Patriots 35-10 in Germany.",
+     "url": "https://www.si.com/nfl/nfl-week-10-winners-and-losers-cowboys-defense-hits-new-low"
+    }
+   ],
+   "lines": {
+    "prize": {
+     "top": [
+      "Chair of the summit",
+      "Leader of the free league, ya smug bastard"
+     ],
+     "low": [
+      "Left out of the group photo",
+      "Not even invited, ya gobshite"
+     ],
+     "nap": [
+      "Left the heavy hitters at the hotel, ya clown",
+      "Sent the junior minister instead"
+     ],
+     "ghost": [
+      "Skipped the summit",
+      "Empty chair at the table"
+     ],
+     "close": [
+      "Agreed a deal at 3am",
+      "Scraped a communiqué, ya chancer"
+     ],
+     "heart": [
+      "Talks collapsed at the last minute",
+      "No deal, by a whisker"
+     ],
+     "blow": [
+      "Walked out of the talks",
+      "Patriots-in-Germany levels of hammered"
+     ],
+     "robbed": [
+      "Did all the work, got no credit"
+     ],
+     "thief": [
+      "Won it in the corridors"
+     ],
+     "carried": [
+      "One diplomat, a room full of hangers-on"
+     ],
+     "brain": [
+      "Perfect negotiation"
+     ],
+     "wire": [
+      "Found an ally nobody wanted"
+     ]
+    },
+    "story": {
+     "top": [
+      "Chair of the summit",
+      "Leader of the league"
+     ],
+     "low": [
+      "Left out of the group photo",
+      "Not invited"
+     ],
+     "close": [
+      "A deal at 3am",
+      "Talks collapsed"
+     ],
+     "self": [
+      "The deal was on the bench",
+      "Sent the junior minister"
+     ],
+     "bench": [
+      "points left at the hotel",
+      "points stuck in committee"
+     ]
+    }
+   }
+  },
+  "11": {
+   "name": "Beaten by Austria",
+   "made": "2026-12-04",
+   "final": true,
+   "title": "{top} wins with {topScore} while Ireland lose to Austria",
+   "palette": {
+    "a": "#5a0b12",
+    "b": "#7a1018",
+    "accent": "#f6f6f0"
+   },
+   "bg": [
+    "rain"
+   ],
+   "jersey": {
+    "N": "#1f7a3e",
+    "n": "#2e9b55",
+    "d": "#14522a",
+    "O": "#f6f6f0",
+    "o": "#f28c28"
+   },
+   "news": [
+    {
+     "kind": "general",
+     "line": "Ireland lost 1-0 to Austria, so at least someone in this league has company.",
+     "url": "https://en.wikipedia.org/wiki/2026_in_Ireland"
+    },
+    {
+     "kind": "nfl",
+     "line": "The 49ers crushed the Vikings in Mexico.",
+     "url": "https://theringer.com/2026/11/23/nfl/winners-losers-nfl-week-11-49ers-vikings-trevor-lawrence-panthers"
+    }
+   ],
+   "lines": {
+    "prize": {
+     "top": [
+      "Better than the national team",
+      "Qualified, ya smug bastard"
+     ],
+     "low": [
+      "Beaten by Austria",
+      "Out of the group, ya gobshite"
+     ],
+     "nap": [
+      "Left the strikers on the bench, ya clown",
+      "Played without a striker"
+     ],
+     "ghost": [
+      "Never left the dressing room",
+      "Zero shots on target"
+     ],
+     "close": [
+      "A 1-0 grinder",
+      "Nicked it late, ya chancer"
+     ],
+     "heart": [
+      "Lost 1-0. Sound familiar?",
+      "One goal short. Again."
+     ],
+     "blow": [
+      "Hammered, no excuses",
+      "Sack the manager"
+     ],
+     "robbed": [
+      "Played well, lost anyway. Very Irish."
+     ],
+     "thief": [
+      "Parked the bus and won"
+     ],
+     "carried": [
+      "One player, ten passengers"
+     ],
+     "brain": [
+      "Tactical masterclass"
+     ],
+     "wire": [
+      "Called up a debutant who delivered"
+     ]
+    },
+    "story": {
+     "top": [
+      "Better than the national team",
+      "Qualified"
+     ],
+     "low": [
+      "Beaten by Austria",
+      "Out of the group"
+     ],
+     "close": [
+      "A 1-0 grinder",
+      "Lost 1-0, sound familiar"
+     ],
+     "self": [
+      "The striker was on the bench",
+      "Played without a striker"
+     ],
+     "bench": [
+      "points that never came off the bench",
+      "points warming the subs’ bench"
+     ]
+    }
+   }
+  },
+  "12": {
+   "name": "The Omnishambles",
+   "made": "2026-12-04",
+   "final": true,
+   "title": "{top} runs the only working service in the country: {topScore}",
+   "palette": {
+    "a": "#0c3b3a",
+    "b": "#0f4f4d",
+    "accent": "#ff9f1c"
+   },
+   "bg": [
+    "bolts"
+   ],
+   "news": [
+    {
+     "kind": "general",
+     "line": "The HSE sacked its chief executive and the opposition called it an omnishambles.",
+     "url": "https://www.irishexaminer.com/news/politics/arid-41942049.html"
+    },
+    {
+     "kind": "nfl",
+     "line": "Tom Brady squeaked calling the Eagles’ Thanksgiving winner over the Cowboys, and the clip went everywhere.",
+     "url": "https://www.thebiglead.com/tom-brady-reaction-viral-video-cowboys-eagles-call-nfl/"
+    }
+   ],
+   "lines": {
+    "prize": {
+     "top": [
+      "The only thing working in the country",
+      "Fully staffed, ya smug bastard"
+     ],
+     "low": [
+      "A proper omnishambles",
+      "Sacked, no reason given"
+     ],
+     "nap": [
+      "Left the staff in the waiting room, ya clown",
+      "Best players on a trolley"
+     ],
+     "ghost": [
+      "On the waiting list since September",
+      "Seen by nobody"
+     ],
+     "close": [
+      "A Brady squeak of a win",
+      "Scraped through triage, ya chancer"
+     ],
+     "heart": [
+      "So close the board apologised",
+      "Heard the Brady squeak. Wrong team."
+     ],
+     "blow": [
+      "Full system failure",
+      "An omnishambles, as the opposition would say"
+     ],
+     "robbed": [
+      "Did the job, got sacked anyway"
+     ],
+     "thief": [
+      "Won it while nobody was looking"
+     ],
+     "carried": [
+      "One doctor, a ward full of patients"
+     ],
+     "brain": [
+      "Performance targets: met"
+     ],
+     "wire": [
+      "Found staff when nobody else could"
+     ]
+    },
+    "story": {
+     "top": [
+      "The only thing working",
+      "Fully staffed"
+     ],
+     "low": [
+      "A proper omnishambles",
+      "Sacked, no reason given"
+     ],
+     "close": [
+      "Cue the Brady squeak",
+      "Lost it on the waiting list"
+     ],
+     "self": [
+      "The staff were in the waiting room",
+      "Left the doctors on the bench"
+     ],
+     "bench": [
+      "points stuck on a trolley",
+      "points on the waiting list"
+     ]
+    }
+   }
+  },
   "13": {
    "name": "Back to the Toy Show",
    "made": "2026-12-04",
