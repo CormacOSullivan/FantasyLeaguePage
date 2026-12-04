@@ -96,7 +96,7 @@ try {
   // 3a. Season is part of Standings now: old links land there, deep dives start folded
   { const { ctx, pg, errs } = await open(browser, clone(F0), `http://lab.test/?league=${LID}#season`);
     check(await pg.locator('#s-every-score-every-week').count() === 1 && await pg.locator('#s-standings').count() === 1, 'old Season link opens Standings with every score');
-    check(await pg.locator('#view section.fold').count() >= 6 && await pg.locator('#tabs a[href="#season"]').count() === 0, 'Standings: deep dives folded, no Season tab');
+    check(await pg.locator('#view section.fold').count() === 4 && await pg.locator('#s-prize-leaderboard').count() === 0 && await pg.locator('.bm-ax').count() > 0, 'Season: four folded sections, prizes on Awards only, chart axes');
     check(errs.length === 0, `no page errors ${errs.slice(0, 2)}`); await ctx.close(); }
   // 3b. Weasels league, live week: the reporter wears the LIVE tag; before games it doesn't
   { const F = clone(F0); F[L].name = 'Weasels';
