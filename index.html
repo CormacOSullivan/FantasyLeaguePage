@@ -1157,6 +1157,7 @@ function header(){
  <div class="seg"><span class="lbl" id="namesLbl">Show names as</span><div class="chips" role="group" aria-labelledby="namesLbl"><button class="chip" type="button" data-names="team" aria-pressed="${UI.names!=='user'}">Team names</button><button class="chip" type="button" data-names="user" aria-pressed="${UI.names==='user'}">Usernames</button></div></div>
  <div class="seg"><span class="lbl" id="linesLbl">Paragraphs</span><div class="chips" role="group" aria-labelledby="linesLbl"><button class="chip" type="button" data-lines="1" aria-pressed="${UI.lines}">Bullet points</button><button class="chip" type="button" data-lines="0" aria-pressed="${!UI.lines}">Normal</button></div></div>
  <div class="seg"><span class="lbl" id="ltLbl">Theme for this league</span><div class="chips" role="group" aria-labelledby="ltLbl">${[['auto','Auto'],['classic','Classic'],...Object.entries(THEMES).map(([k,v])=>[k,v.label])].map(([k,l])=>`<button class="chip" type="button" data-ltheme="${k}" aria-pressed="${themePick()===k}">${l}</button>`).join('')}</div></div>
+ <div class="seg"><span class="lbl" id="rsLbl">Roasts for this league</span><div class="chips" role="group" aria-labelledby="rsLbl">${[['std','Standard'],['harsh','Irish harsh']].map(([k,l])=>`<button class="chip" type="button" data-roast="${k}" aria-pressed="${(roastHarsh()?'harsh':'std')===k}">${l}</button>`).join('')}</div><span class="sm">Irish harsh swears. It’s the default in Weasels leagues; this only changes it on this device.</span></div>
  ${web?'<button class="btn ghost" id="share" type="button">Copy league link</button>':''}`;
  $('#tabs').innerHTML=NAV.map(([k,l])=>`<a href="#${k}" data-tab="${k}">${navLabel(k,l)}</a>`).join('');
  $('#menuGrid').innerHTML=NAV.map(([k,l,d])=>`<a href="#${k}" data-tab="${k}"><b>${navLabel(k,l)}</b><span>${d}</span></a>`).join('');
@@ -1426,6 +1427,92 @@ async function loadGifs(){
  if(gifsOn()&&S&&(UI.tab==='week'||UI.tab==='next'))rerenderKeep();
 }
 const hashStr=t=>{let h=2166136261;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0};
+/* ---------------- roast lines ---------------- */
+/* Two sets: std (no swearing) and harsh (Irish harsh). Harsh is the default in Weasels leagues;
+   anyone can switch per league in League & settings. A line is a fixed pick, so a week always reads the same. */
+const PRIZE_LINES={
+ std:{
+  top:['Bow down, peasants','Enjoy it, it won’t last','The gloating starts now','Somebody humble this one','Insufferable, but fair play'],
+  low:['Delete the app','Retire. Today.','The state of it','Genuinely embarrassing','Your lineup should be reported to the police'],
+  nap:['Managed from the grave','The points were right there','Asleep at the wheel','Your bench is better than you are','Did you set that lineup in your sleep?'],
+  ghost:['Started a corpse','Free points for the other side','Nobody home','Even the ghost was embarrassed','A starter in name only'],
+  close:['Didn’t deserve it','Won by a whisker','Ugly win. Still ugly.','Sweated buckets to beat that?','Got away with it'],
+  heart:['Pathetic, but close','So close, still a loss','That one’ll haunt you','Lost a coin flip','Close only counts in horseshoes'],
+  blow:['Call the coroner','Humiliated in front of the whole league','Pack it in','Somebody check for a pulse','Over by halftime'],
+  robbed:['The universe hates you','Good score, wrong week','Fate is laughing at you','Robbed blind','Unlucky, but still a loser'],
+  thief:['Fraud alert','Won with that? Fraud.','Don’t you dare celebrate','Daylight robbery','Chancer of the week'],
+  carried:['Carrying dead weight','One player and a bus full of passengers','Give that player your share of the prize','Dragged over the line'],
+  brain:['Even a broken clock','Perfect lineup? Who are you?','Don’t get used to it','Blind luck in a lab coat'],
+  wire:['Saved from yourself','Dumpster-dived and found gold','Found treasure in the bin','Fixing your own draft, one week at a time']},
+ harsh:{
+  top:['Bow down, peasants','Don’t be a smug wanker about it','Insufferable bastard, but fair play','The rest of ye are bollocks','Enjoy it, it won’t last','Top of the pile. Still a bellend.','The gloating starts now','Somebody humble this clown'],
+  low:['Delete the app, ya gobshite','Absolute shite','A pure shambles','Lower than a snake’s arse','Your lineup should be reported to the guards','The state of ya','Retire. Today, ya bellend.','Managed by a clown, for a clown'],
+  nap:['Managed from the grave','Set your lineup, you bellend','The points were right there, ya clown','Asleep at the wheel, ya muppet','Benched the good ones. Bollocks move.','Did you set that lineup drunk?','Your bench is better than you are','Pure clown behaviour'],
+  ghost:['Started a corpse, ya gobshite','Started a player on a bye. Clown show.','Zero points. Check your lineup, ya bellend.','Nobody home, much like upstairs','A starter in name only. Shite.','Free points for the other side, ya muppet','Even the ghost was embarrassed','Bollocksed the one easy job'],
+  close:['Didn’t deserve it','Lucky bastard','Won by a whisker, ya chancer','Stole it. Shameless.','Ugly win. Still shite.','Sweated buckets to beat that?','Got away with it, ya lucky bastard'],
+  heart:['Pathetic, but close','Gutted, ya bellend','Bollocksed it at the death','So close, still shite','One more point, you absolute clown','Lost a coin flip, ya muppet','That one’ll haunt you','Close only counts in horseshoes, ya clown'],
+  blow:['Call the coroner','Battered. Absolutely battered.','A pure shambles from kickoff','Took a hiding, ya muppet','Somebody check this clown’s pulse','Humiliated in front of the whole league','Embarrassing. Genuinely shite.','Pack it in, ya gobshite'],
+  robbed:['The universe hates you','Robbed blind. Life’s a bastard.','Scored big, lost anyway. Bollocks.','The schedule’s a bastard','Unlucky, but still a loser','Good score, wrong week, ya muppet','Fate’s taking the piss'],
+  thief:['Fraud alert','Lucky bastard','Chancer of the week','Won with that? Absolute fraud.','Shite score, still won. Disgusting.','Daylight robbery. Shameless chancer.','Don’t you dare celebrate, ya fraud'],
+  carried:['Carrying dead weight','One player and a bus full of passengers','The rest of that roster is shite','Give that player your share of the prize','Piggybacked, ya freeloader','Dragged over the line, ya passenger'],
+  brain:['Even a broken clock','Perfect lineup? Who are you?','Smug, but correct. Unbearable.','Don’t get used to it','Blind luck in a lab coat','The one week you weren’t a clown'],
+  wire:['Saved from yourself','Dumpster-dived and found gold','Lucky waiver grab, ya chancer','Your draft is still shite though','Found treasure in the bin','Fixing your own shite draft, one week at a time']}};
+// week review headlines: the number comes first, then one of these
+const STORY_LINES={
+ std:{top:['Insufferable now','Brace for the gloating','The group chat will never hear the end of it','Enjoy it, it won’t last'],
+  low:['Genuinely embarrassing','A pure shambles','Delete the app','The state of it'],
+  close:['Brutal','Gutted','Someone’s crying','A coin flip, decided'],
+  self:['Beaten by their own bench','The win was sitting on the bench','Own goal, bench edition'],
+  bench:['left rotting on the bench','points on the bench','points wasted']},
+ harsh:{top:['Insufferable now','Smug bastard incoming','Don’t be a wanker about it','Brace for the gloating','The group chat will never hear the end of it','Somebody humble this clown'],
+  low:['Absolute shite','A pure shambles','Delete the app, ya gobshite','The state of it','Lower than a snake’s arse','Bollocks from start to finish'],
+  close:['Brutal','Bollocks','Gutted','Ah here','Coin-flip shite','Someone’s crying','Robbery, pure robbery'],
+  self:['Beaten by their own bench, the clowns','The win was sitting on the bench','Own goal, bench edition','Lineups set by clowns','Benched the win. Bellends.'],
+  bench:['left rotting on the bench','points on the bench, ya bellend','points sat on their arse','points binned by a clown','points benched. Bollocks management.']}};
+const LIVE_QUIPS={
+ std:{lead:['Already measuring the trophy cabinet.','Running up the score. Classy.','The rest of you are playing for second.','Battering them.','Somebody call off the dogs.','Cruising. Don’t blow it.'],
+  close:['Pacemakers at the ready.','Nobody breathe.','This comes down to a kicker. Pray.','Sweating bullets.','Nails gone, dignity next.'],
+  blow:['Call it. Time of death: now.','Mercy rule, please.','Somebody start drafting the apology.','A hiding for the history books.','Abandon ship.'],
+  boom:['Single-handedly ruining someone’s weekend.','Carrying a roster full of passengers.','Start them every week. Oh wait.','Ruining weekends for fun.','Somebody give that player a raise.'],
+  bust:['Bench them. Forever.','Projected like a star, played like a traffic cone.','Started with confidence. Mistakes were made.','Useless. Absolutely useless.','Whoever started that should explain themselves.']},
+ harsh:{lead:['Already measuring the trophy cabinet.','Running up the score, ya smug bastard.','The rest of you are playing for second.','Battering them. Lovely stuff.','Somebody call off the dogs.','Already writing the victory speech. Bellend.','Cruising. Don’t bollocks it.','Up big. Still a chance to choke, mind.'],
+  close:['Sweating bullets.','Nobody breathe.','This comes down to a kicker. Pray.','Arses twitching all over the league.','One bad kicker and it’s all shite.','A coin flip between two clowns.','Whoever loses this is a gobshite.','Ah here, this is tense.'],
+  blow:['Call it. Time of death: now.','Mercy rule, please.','Battered. A pure shambles.','Somebody check the pulse on that roster.','A hiding for the history books.','Pack it in, ya muppet.','Abandon ship. The captain’s a clown.'],
+  boom:['Single-handedly ruining someone’s weekend.','Carrying a bus full of passengers.','Doing all the work while the rest sit on their arse.','Somebody give that player a raise.','Ruining weekends for fun.','The rest of that roster is shite. This one isn’t.'],
+  bust:['Bench them. Forever.','Projected like a star, playing like shite.','Whoever started that is a clown.','Zero. Zilch. Bollocks.','Useless. Absolutely useless.','Cut the cord, ya muppet.','Starting that was a bellend move.','Started with confidence. Mistakes were made.']}};
+// harsh crystal-ball fortunes, added to the standard ones
+const HARSH_FORTUNES={
+ crown:['The ball sees a trophy, and a smug bastard holding it.','Champion in the glass. Insufferable bastard in real life.','The spirits crown you. They’ve asked for a recount.','Gold in the glass. Wanker energy everywhere.'],
+ safe:['In. Don’t bollocks it now.','Clinched, ya lucky bastard.','A playoff seat. Try not to shite it.','Safe. The ball still wouldn’t trust you with a lineup.'],
+ gone:['It’s over, ya gobshite.','Dead and buried, and nobody came to the funeral.','The glass shows a long winter and a shite team.','Start planning your excuses. And your draft.','Out. The spirits are laughing their arses off.'],
+ bright:['The path is bright. You’ll still find a way to bollocks it.','Fortune favours you. Nobody knows why.','Looking good. Don’t get cocky, ya clown.','The stars align. Shame about your bench.'],
+ coin:['Fifty-fifty, and you’re the worse half.','A coin spins. It’s embarrassed for you.','Could go either way. Probably the shite way.','The ball shrugs. Even it can’t tell if you’re any good.'],
+ ajar:['The door’s open a crack. You’ll trip on the step.','Three upsets, a miracle and a brain transplant. Easy.','Possible, the way winning the lotto is possible, ya muppet.','A path exists. You’ll bench it.'],
+ miracle:['You need a miracle, and the ball’s seen your lineups.','The spirits checked your odds. They’re pissing themselves.','A chance so small it needs a magnifying glass and a priest.','Pray, ya gobshite. Pray hard.'],
+ winter:['A long, cold winter, and every minute deserved.','The group chat’s already drafting your eulogy.','Season’s binned. So’s your reputation.','Winter’s here, and so’s the shame.'],
+ spare:['The tea leaves spelled out “bellend”.','The cards refuse to be shuffled by a clown.','The ball saw your roster and said “would ya ever piss off”.','The incense went out in protest.','A raven landed, saw your bench, and left. Smart bird.','The spirits asked who set this lineup. Then they asked why.','The orb cracked a little. That was you.'],
+ spoon:['The wooden spoon’s got your name on it, ya gobshite.','Last place is calling. It knows your number off by heart.','The spoon is polished, engraved and deserved.','Bottom of the pile, top of the shite.']};
+// season award one-liners
+const AWARD_LINES={
+ std:{moy:['Somehow.','Best of a bad bunch.','Top of the table. Try to be humble about it.'],glory:['Insufferable, and statistically justified.','A trophy cabinet and an ego to match.'],
+  shame:['A weekly embarrassment, fully documented.','The prize board is a crime scene, and you did it.'],shark:['Daylight robbery, with paperwork.','Should be investigated.'],
+  fleeced:['Read the trade before accepting next time.','Handed it over with a bow on top.'],wizard:['Robbed the waiver wire blind.','The only good decision all season.'],
+  lucky:['Buy a lottery ticket, then apologise.','A fraud with a good schedule.'],choke:['Set your lineup, coward.','The win was on the bench. Every time.'],
+  bench:['The points were right there.','Sat on more points than a sofa.'],cursed:['The schedule makers hate you personally.','Scored well, lost anyway. Comedy.'],
+  mvp:['Dragged a whole roster of passengers.','Deserves a cut of the prize money.'],goty:['Single-handedly ruined someone’s week.','Someone still has nightmares.'],
+  steal:['Drafted by a genius. Or by accident.','Even a broken clock gets one right.'],bust:['A wasted pick and a wasted season.','Should be refunded. So should the manager.'],
+  ghost:['Started like a starter, scored like a ghost.','Started every week, for some reason.']},
+ harsh:{moy:['Somehow.','Fair play, ya smug bastard.','Top of the table. Don’t be a wanker about it.','Best of a bad bunch.'],glory:['Insufferable, and statistically justified.','A trophy cabinet and an ego to match.','Smug bastard of the year. Earned it.'],
+  shame:['Shite, on a weekly schedule.','The prize board is a crime scene, and you did it.','Consistent, at least. Consistently shite.'],shark:['Daylight robbery, with paperwork.','Fleeced them. Shameless.','Should be investigated.'],
+  fleeced:['A bollocks of a trade, ya bellend.','Handed it over with a bow on top. Clown.','Read the trade next time, ya gobshite.'],wizard:['Robbed the waiver wire blind.','Dumpster-dived and came up with gold.','The only good decision all season.'],
+  lucky:['Luckiest bastard in the league.','A fraud with a good schedule.','Buy a lottery ticket, then apologise.'],choke:['Set your lineup, coward.','Lost to their own bench, ya bellend.','The win was on the bench. Every time.'],
+  bench:['A bench this good, managed by a clown.','Sat on more points than a sofa.','The points were right there, ya muppet.'],cursed:['The universe is taking the piss.','The schedule makers hate you personally.','Scored well, lost anyway. Comedy.'],
+  mvp:['Did all the work while the rest sat on their arse.','Dragged a whole roster of passengers.','Deserves a cut of the prize money.'],goty:['Single-handedly ruined someone’s week.','A one-player demolition job.','Someone still has nightmares.'],
+  steal:['Lucky pick, ya chancer.','Even a clown gets one right.','Drafted by a genius. Or by accident.'],bust:['Drafted with confidence, played like shite.','Should be refunded. So should the manager.','A wasted pick and a wasted season.'],
+  ghost:['Zero after zero, and you kept starting them, ya muppet.','Started every week by a clown.','Started like a starter, scored like a ghost.']}};
+const roastHarsh=()=>{const v=S&&LS.get('roast_'+S.league.league_id);return v?v==='harsh':THEME==='weasel'};
+const roastSet=P=>roastHarsh()?P.harsh:P.std;
+const roast=(pool,...key)=>pool[hashStr(key.join('|'))%pool.length];
 function gifOptions(w,id){
  const P=GIFS&&GIFS.pool&&GIFS.pool[id];if(!P)return [];
  const s=String(S.league.season),SP=GIFS.picks&&GIFS.picks[s];
@@ -1435,7 +1522,7 @@ function gifOptions(w,id){
 }
 function memeSlot(w,slot,D,z){
  const who=andList(z.rids.map(r=>esc(tname(r))));
- return `<figure class="meme" data-gs="${slot}" data-w="${w}"><div class="meme-img" role="img" aria-label="${esc(`${D.name}: reaction GIF`)}"><span class="mq-e" aria-hidden="true">${D.e}</span></div><figcaption><span class="prize-tag">${D.e} ${esc(D.name)}</span><b class="prize-who">${who}</b><span class="prize-stat">${esc(z.top)} · ${esc(D.bottom)}</span></figcaption></figure>`;
+ return `<figure class="meme" data-gs="${slot}" data-w="${w}"><div class="meme-img" role="img" aria-label="${esc(`${D.name}: reaction GIF`)}"><span class="mq-e" aria-hidden="true">${D.e}</span></div><figcaption><span class="prize-tag">${D.e} ${esc(D.name)}</span><b class="prize-who">${who}</b><span class="prize-stat">${esc(z.top)} · ${esc(roast(roastSet(PRIZE_LINES)[D.id]||[D.bottom],S.league.league_id,w,D.id))}</span></figcaption></figure>`;
 }
 function fillGifs(root){if(gifsOn()&&S)root.querySelectorAll('figure.meme[data-gs]').forEach(gifInto)}
 function gifInto(f){
@@ -1901,17 +1988,11 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S&&liveTa
 function rerenderKeep(){const y=scrollY,open=[...document.querySelectorAll('#view details[data-k][open]')].map(d=>d.dataset.k);render();open.forEach(k=>{const d=document.querySelector(`#view details[data-k="${k}"]`);if(d)d.open=true});scrollTo(0,y)}
 // points so far, plus Sleeper's projection for whatever each starter still has to play
 // the live summary: what's happening right now, rebuilt on every refresh while games are on
-const LIVE_QUIPS={
- lead:['Already measuring the trophy cabinet.','Running up the score. Classy.','The rest of you are playing for second.'],
- close:['Pacemakers at the ready.','Nobody breathe.','This comes down to a kicker. Pray.'],
- blow:['Call it. Time of death: now.','Mercy rule, please.','Somebody start drafting the apology.'],
- boom:['Single-handedly ruining someone’s weekend.','Carrying a roster full of passengers.','Start them every week. Oh wait.'],
- bust:['Bench them. Forever.','Projected like a star, played like a traffic cone.','Started with confidence. Mistakes were made.']};
 function liveCard(w,cat,e,title,who,stat,quip,key){
  const P=GIFS&&GIFS.pool&&GIFS.pool[cat],ids=P?Object.keys(P).sort():[],gid=ids.length?ids[hashStr(`${S.league.season}|${w}|${cat}|${key}`)%ids.length]:'';
  return `<figure class="meme" data-gs="${cat}" data-w="${w}"${gid?` data-gid="${gid}"`:''}><div class="meme-img" role="img" aria-label="${esc(title)}: reaction GIF"><span class="mq-e" aria-hidden="true">${e}</span></div><figcaption><span class="prize-tag">${e} ${esc(title)}</span><b class="prize-who">${who}</b><span class="prize-stat">${esc(stat)} · ${esc(quip)}</span></figcaption></figure>`}
 function liveSummary(w,stakes,LT,P){
- const L=S.live&&S.live.w===w?S.live.T:null,n=tname,cards=[],quip=(k,key)=>LIVE_QUIPS[k][hashStr(`${w}|${k}|${key}`)%LIVE_QUIPS[k].length];
+ const L=S.live&&S.live.w===w?S.live.T:null,n=tname,cards=[],quip=(k,key)=>roast(roastSet(LIVE_QUIPS)[k],w,k,key);
  const left=r=>{const m=S.MP[w][r];return m.starters.filter((p,i)=>p&&p!=='0'&&(L&&L[teamOf(p)]?L[teamOf(p)].rem>0:(m.sp[i]||0)===0)).length};
  const tms=S.rids.filter(r=>LT[r]).sort((a,b)=>LT[b].pts-LT[a].pts);
  if(!tms.length||!(LT[tms[0]].pts>0))return '';
@@ -2148,23 +2229,23 @@ function vWeek(){
  // stories
  let st='';
  {const g=gameOf(top),opp=g?(g.a===top?g.b:g.a):null,t3=topT.st.slice(0,3);
-  st+=story({feature:true,tag:'Game ball',who:`${n(top)} ${fx(topT.sc,2)}${opp!=null?` · ${n(opp)} ${fx(S.SC[opp][w],2)}`:''}`,head:`Top score of week ${w}. Insufferable now`,
+  st+=story({feature:true,tag:'Game ball',who:`${n(top)} ${fx(topT.sc,2)}${opp!=null?` · ${n(opp)} ${fx(S.SC[opp][w],2)}`:''}`,head:`Top score of week ${w}. ${roast(roastSet(STORY_LINES).top,S.league.league_id,w,'top')}`,
    p:[`${t3.map(x=>`${pname(x.p)} ${fx(x.s,2)}`).join(', ')}. ${topT.perfect?`${n(top)} started the best possible lineup, too.`:`${n(top)} still left ${fx(topT.bench,2)} on the bench${topT.swap?`, with ${pname(topT.swap.inP)} (${fx(topT.swap.inS,2)}) sitting while ${pname(topT.swap.out)} (${fx(topT.swap.outS,2)}) started`:''}.`}`,
     g&&!g.tie?(g.win===top?`${n(top)} beat ${n(opp)} by ${fx(g.m,2)}${d.after.n&&!d.isPO?` and is ${recStr(d.after.T[top])}`:''}.`:`And ${n(top)} lost anyway, to ${n(opp)}, by ${fx(g.m,2)}. Some weeks.`):null],
    figs:[figT(fx(topT.sc,2),'Total'),t3[0]?figT(fx(t3[0].s,2),esc(shortName(t3[0].p))):'',figT(fx(topT.bench,2),'On the bench'),figT(d.after.n&&!d.isPO?recStr(d.after.T[top]):ordn(d.rank[top]),d.after.n&&!d.isPO?'Record':'Rank')]})}
  {const g=gameOf(low),opp=g?(g.a===low?g.b:g.a):null,worst=[...lowT.st].sort((a,b)=>a.s-b.s)[0],bb=lowT.benchP[0];
   const oppS=opp!=null?S.SC[opp][w]:null;
-  st+=story({tag:'The wooden spoon',who:n(low),head:`${fx(lowT.sc,2)}. Genuinely embarrassing`,
+  st+=story({tag:'The wooden spoon',who:n(low),head:`${fx(lowT.sc,2)}. ${roast(roastSet(STORY_LINES).low,S.league.league_id,w,'low')}`,
    p:[`${worst?`${pname(worst.p)} started and scored ${fx(worst.s,2)}.`:''}${bb&&bb.s>0?` On the bench, ${pname(bb.p)} had ${fx(bb.s,2)}.`:''} ${poss(n(low))} best possible lineup was ${fx(lowT.opt,2)}${oppS!=null?`, which ${lowT.opt>oppS?`would have beaten ${n(opp)}`:`still loses to ${poss(n(opp))} ${fx(oppS,2)}`}`:''}.`],
    figs:[figT(fx(lowT.sc,2),'Total'),worst?figT(fx(worst.s,2),esc(shortName(worst.p))+', started'):'',bb?figT(fx(bb.s,2),esc(shortName(bb.p))+', benched'):'',figT(fx(lowT.opt,2),'Best possible')]})}
  if(close&&close.m<10){const lt=d.team[close.los],sw=lt.swap;
-  st+=story({tag:'Photo finish',who:`${n(close.win)} ${fx(close.ws,2)} · ${n(close.los)} ${fx(close.ls,2)}`,head:`By ${fx(close.m,2)}. Brutal`,
+  st+=story({tag:'Photo finish',who:`${n(close.win)} ${fx(close.ws,2)} · ${n(close.los)} ${fx(close.ls,2)}`,head:`By ${fx(close.m,2)}. ${roast(roastSet(STORY_LINES).close,S.league.league_id,w,'close')}`,
    p:[sw&&sw.g>close.m?`Starting ${pname(sw.inP)} (${fx(sw.inS,2)}) over ${pname(sw.out)} (${fx(sw.outS,2)}) would have won it for ${n(close.los)} by ${fx(sw.g-close.m,2)}.`:`${n(close.los)} had no single swap on the bench that wins it. The best possible lineup was ${fx(lt.opt,2)}.`]})}
  const shouldWin=real.filter(g=>d.team[g.los].opt>g.ws&&g!==close);
- if(shouldWin.length)st+=story({tag:'Self-inflicted',head:'Beaten by their own bench',p:shouldWin.map(g=>{const t=d.team[g.los];return `${n(g.los)} lost to ${n(g.win)} by ${fx(g.m,2)} with ${fx(t.opt,2)} available${t.swap?`: ${pname(t.swap.inP)} scored ${fx(t.swap.inS,2)} on the bench while ${pname(t.swap.out)} started and scored ${fx(t.swap.outS,2)}`:''}.`})});
+ if(shouldWin.length)st+=story({tag:'Self-inflicted',head:roast(roastSet(STORY_LINES).self,S.league.league_id,w,'self'),p:shouldWin.map(g=>{const t=d.team[g.los];return `${n(g.los)} lost to ${n(g.win)} by ${fx(g.m,2)} with ${fx(t.opt,2)} available${t.swap?`: ${pname(t.swap.inP)} scored ${fx(t.swap.inS,2)} on the bench while ${pname(t.swap.out)} started and scored ${fx(t.swap.outS,2)}`:''}.`})});
  // 'Frauds and victims' was dropped: the Robbed and Stole one prizes say the same thing
  {const worst=[...d.R].sort((a,b)=>d.team[b].bench-d.team[a].bench)[0],t=d.team[worst],g=gameOf(worst);
-  if(t&&t.bench>5&&worst!==low)st+=story({tag:'Manager of the week (derogatory)',who:n(worst),head:`${fx(t.bench,2)} left rotting on the bench`,p:[`The most points left sitting in week ${w}.${t.swap?` The worst of it: ${pname(t.swap.inP)} scored ${fx(t.swap.inS,2)} on the bench while ${pname(t.swap.out)} started and scored ${fx(t.swap.outS,2)}.`:''}${g&&!g.tie&&g.win===worst?` ${n(worst)} won anyway.`:''}`],figs:[figT(fx(t.sc,2),'Scored'),figT(fx(t.bench,2),'Benched'),figT(fx(t.opt,2),'Best possible')]})}
+  if(t&&t.bench>5&&worst!==low)st+=story({tag:'Manager of the week (derogatory)',who:n(worst),head:`${fx(t.bench,2)} ${roast(roastSet(STORY_LINES).bench,S.league.league_id,w,'bench')}`,p:[`The most points left sitting in week ${w}.${t.swap?` The worst of it: ${pname(t.swap.inP)} scored ${fx(t.swap.inS,2)} on the bench while ${pname(t.swap.out)} started and scored ${fx(t.swap.outS,2)}.`:''}${g&&!g.tie&&g.win===worst?` ${n(worst)} won anyway.`:''}`],figs:[figT(fx(t.sc,2),'Scored'),figT(fx(t.bench,2),'Benched'),figT(fx(t.opt,2),'Best possible')]})}
  const big=d.starters.filter(x=>x.s>=30),bigL=(big.length?big:d.starters.slice(0,7)).slice(0,10);
  const PW=S.proj&&S.proj[w];if(!PW)loadProjWeek(w);
  const busts=PW?d.starters.filter(x=>PW[x.p]>0).map(x=>({...x,pj:PW[x.p],df:x.s-PW[x.p]})).filter(x=>x.df<0).sort((a,b)=>a.df-b.df).slice(0,5):[];
@@ -2197,47 +2278,48 @@ function playerPicSrc(pid){const i=pinfo(pid);return i.pos==='DEF'?`https://slee
 function playerPic(pid){const i=pinfo(pid);return `<img class="aw-pic pl" src="${playerPicSrc(pid)}" alt="" loading="lazy" data-fb="${esc(i.pos||'?')}" onerror="picFail(this)">`}
 function picFail(img){const x=document.createElement('span');x.className=img.className+' pic-fb';x.textContent=img.dataset.fb||'?';img.replaceWith(x)}
 function seasonAwards(){
+ const aq=k=>roast(roastSet(AWARD_LINES)[k],S.league.league_id,S.league.season,k);
  const n=tname,A={mgr:{good:[],bad:[]},pl:{good:[],bad:[]}},weeks=S.doneAll,last=weeks.at(-1);if(!last)return A;
  const rows=standings().rows;
  // managers
- const top=rows.find(x=>x.seed===1);if(top)A.mgr.good.push({e:'👑',name:'Manager of the year',r:top.r,who:n(top.r),stat:`${top.rec}, ${fx(top.pf,2)} points for`,quip:'Somehow.'});
+ const top=rows.find(x=>x.seed===1);if(top)A.mgr.good.push({e:'👑',name:'Manager of the year',r:top.r,who:n(top.r),stat:`${top.rec}, ${fx(top.pf,2)} points for`,quip:aq('moy')});
  // from the prize leaderboard: most good prizes and most bad prizes, with each team's most-won one
  {const C={};for(const r of S.rids)C[r]={gl:0,sh:0,by:{}};
   for(const w of weeks)for(const z of weekPrizes(w)){const P=PRIZE[z.id];if(!P)continue;for(const r of z.rids){if(!C[r])continue;if(P.g>0)C[r].gl++;else if(P.g<0)C[r].sh++;C[r].by[z.id]=(C[r].by[z.id]||0)+1}}
   const fav=(r,sign)=>{const e=Object.entries(C[r].by).filter(([id])=>Math.sign(PRIZE[id].g)===sign).sort((a,b)=>b[1]-a[1])[0];return e?`, most often ${PRIZE[e[0]].e} ${PRIZE[e[0]].name} ×${e[1]}`:''};
   const gl=S.rids.slice().sort((a,b)=>C[b].gl-C[a].gl||C[a].sh-C[b].sh)[0],sh=S.rids.slice().sort((a,b)=>C[b].sh-C[a].sh||C[a].gl-C[b].gl)[0];
-  if(gl!=null&&C[gl].gl>0)A.mgr.good.push({e:'🌟',name:'Most glorious',r:gl,who:n(gl),stat:`${C[gl].gl} good prizes${fav(gl,1)}`,quip:'Insufferable, and statistically justified.'});
-  if(sh!=null&&C[sh].sh>0)A.mgr.bad.push({e:'🗑️',name:'Hall of shame',r:sh,who:n(sh),stat:`${C[sh].sh} shame prizes${fav(sh,-1)}`,quip:'A weekly embarrassment, fully documented.'})}
+  if(gl!=null&&C[gl].gl>0)A.mgr.good.push({e:'🌟',name:'Most glorious',r:gl,who:n(gl),stat:`${C[gl].gl} good prizes${fav(gl,1)}`,quip:aq('glory')});
+  if(sh!=null&&C[sh].sh>0)A.mgr.bad.push({e:'🗑️',name:'Hall of shame',r:sh,who:n(sh),stat:`${C[sh].sh} shame prizes${fav(sh,-1)}`,quip:aq('shame')})}
  const led=tradeLedger(last).filter(x=>x.sides.length>1&&x.margin>0).sort((a,b)=>b.margin-a.margin)[0];
  if(led){const hi=[...led.sides].sort((a,b)=>b.tot-a.tot),win=hi[0],lose=hi.at(-1),got=z=>andList(z.got.map(pname))||'picks';
-  A.mgr.good.push({e:'🦈',name:'Trade shark',r:win.r,who:n(win.r),stat:`Got ${got(win)} from ${n(lose.r)} in week ${twk(led.t)}, and won it by ${fx(led.margin,2)} points`,quip:'Daylight robbery, with paperwork.'});
-  A.mgr.bad.push({e:'🤡',name:'Fleeced',r:lose.r,who:n(lose.r),stat:`Gave up ${got(win)} to ${n(win.r)} in week ${twk(led.t)}, and lost it by ${fx(led.margin,2)} points`,quip:'Read the trade before accepting next time.'})}
+  A.mgr.good.push({e:'🦈',name:'Trade shark',r:win.r,who:n(win.r),stat:`Got ${got(win)} from ${n(lose.r)} in week ${twk(led.t)}, and won it by ${fx(led.margin,2)} points`,quip:aq('shark')});
+  A.mgr.bad.push({e:'🤡',name:'Fleeced',r:lose.r,who:n(lose.r),stat:`Gave up ${got(win)} to ${n(win.r)} in week ${twk(led.t)}, and lost it by ${fx(led.margin,2)} points`,quip:aq('fleeced')})}
  const after=(pid,r,from)=>{let p=0;const e=S.pp[pid]||{};for(const w in e)if(+w>=from&&e[w].rid===r&&e[w].st&&S.hasW[w])p+=e[w].pts;return p};
  const seen=new Set(),picks=[];for(const t of S.tx){if(t.type!=='waiver'&&t.type!=='free_agent')continue;for(const [p,r] of Object.entries(t.adds||{})){const k=p+':'+r;if(seen.has(k))continue;seen.add(k);picks.push({p,r,w:twk(t),bid:t.settings&&t.settings.waiver_bid,pts:after(p,r,twk(t))})}}
  picks.sort((a,b)=>b.pts-a.pts);
- if(picks[0]&&picks[0].pts>0){const x=picks[0];A.mgr.good.push({e:'💸',name:'Waiver wizard',r:x.r,who:n(x.r),stat:`Picked up ${pname(x.p)} in week ${x.w}${x.bid!=null?` for $${x.bid}`:''}: ${fx(x.pts,2)} started points since`,quip:'Robbed the waiver wire blind.'})}
+ if(picks[0]&&picks[0].pts>0){const x=picks[0];A.mgr.good.push({e:'💸',name:'Waiver wizard',r:x.r,who:n(x.r),stat:`Picked up ${pname(x.p)} in week ${x.w}${x.bid!=null?` for $${x.bid}`:''}: ${fx(x.pts,2)} started points since`,quip:aq('wizard')})}
  const lk=[...rows].sort((a,b)=>b.luck-a.luck);
- if(lk.length&&lk[0].luck>0)A.mgr.good.push({e:'🍀',name:'Lucky charm',r:lk[0].r,who:n(lk[0].r),stat:`${sg(lk[0].luck,1)} wins more than their scores deserved`,quip:'Buy a lottery ticket, then apologise.'});
+ if(lk.length&&lk[0].luck>0)A.mgr.good.push({e:'🍀',name:'Lucky charm',r:lk[0].r,who:n(lk[0].r),stat:`${sg(lk[0].luck,1)} wins more than their scores deserved`,quip:aq('lucky')});
  const self={};for(const w of S.doneReg){const d=wkData(w);for(const g of d.games){if(g.tie)continue;if(d.team[g.los]&&d.team[g.los].opt>g.ws)self[g.los]=(self[g.los]||0)+1}}
  const ch=Object.entries(self).sort((a,b)=>b[1]-a[1])[0];
- if(ch)A.mgr.bad.push({e:'😵',name:'Biggest choke',r:+ch[0],who:n(+ch[0]),stat:`${ch[1]} loss${ch[1]>1?'es':''} their own bench would have won`,quip:'Set your lineup, coward.'});
+ if(ch)A.mgr.bad.push({e:'😵',name:'Biggest choke',r:+ch[0],who:n(+ch[0]),stat:`${ch[1]} loss${ch[1]>1?'es':''} their own bench would have won`,quip:aq('choke')});
  const bw=[...rows].sort((a,b)=>b.bench-a.bench)[0];
- if(bw&&bw.bench>0)A.mgr.bad.push({e:'🪑',name:'Bench warmer of the year',r:bw.r,who:n(bw.r),stat:`${fx(bw.bench,2)} points left on the bench`,quip:'The points were right there.'});
- if(lk.length&&lk.at(-1).luck<0)A.mgr.bad.push({e:'☔',name:'Cursed',r:lk.at(-1).r,who:n(lk.at(-1).r),stat:`${fx(-lk.at(-1).luck,1)} wins fewer than their scores deserved`,quip:'The schedule makers hate you personally.'});
+ if(bw&&bw.bench>0)A.mgr.bad.push({e:'🪑',name:'Bench warmer of the year',r:bw.r,who:n(bw.r),stat:`${fx(bw.bench,2)} points left on the bench`,quip:aq('bench')});
+ if(lk.length&&lk.at(-1).luck<0)A.mgr.bad.push({e:'☔',name:'Cursed',r:lk.at(-1).r,who:n(lk.at(-1).r),stat:`${fx(-lk.at(-1).luck,1)} wins fewer than their scores deserved`,quip:aq('cursed')});
  // players
  const by={};let best=null;const ghost={};
  for(const pid in S.pp){const e=S.pp[pid];for(const w in e){const x=e[w];if(!x||!x.st||!S.hasW[w])continue;const k=pid+':'+x.rid;by[k]=(by[k]||0)+x.pts;
   if(!best||x.pts>best.pts)best={pid,r:x.rid,w:+w,pts:x.pts};
   if(x.pts<=0){const g=ghost[pid]=ghost[pid]||{n:0,r:x.rid};g.n++;g.r=x.rid}}}
  const mvp=Object.entries(by).sort((a,b)=>b[1]-a[1])[0];
- if(mvp){const [pid,r]=mvp[0].split(':');A.pl.good.push({e:'🏆',name:'MVP',pid,r:+r,who:`${pname(pid)} (${n(+r)})`,stat:`${fx(mvp[1],2)} points in ${n(+r)}’s starting lineup`,quip:'Dragged a whole roster of passengers.'})}
- if(best)A.pl.good.push({e:'💥',name:'Game of the year',pid:best.pid,r:best.r,who:`${pname(best.pid)} (${n(best.r)})`,stat:`${fx(best.pts,2)} points in week ${best.w}`,quip:'Single-handedly ruined someone’s week.'});
+ if(mvp){const [pid,r]=mvp[0].split(':');A.pl.good.push({e:'🏆',name:'MVP',pid,r:+r,who:`${pname(pid)} (${n(+r)})`,stat:`${fx(mvp[1],2)} points in ${n(+r)}’s starting lineup`,quip:aq('mvp')})}
+ if(best)A.pl.good.push({e:'💥',name:'Game of the year',pid:best.pid,r:best.r,who:`${pname(best.pid)} (${n(best.r)})`,stat:`${fx(best.pts,2)} points in week ${best.w}`,quip:aq('goty')});
  if(S.picks.length){const D=draftAn(),dp=D.picks.filter(p=>p.pid),rounds=Math.max(...dp.map(p=>p.r));
   const st=[...dp].sort((a,b)=>b.val-a.val)[0],bu=[...dp].filter(p=>p.r<=Math.ceil(rounds/2)).sort((a,b)=>a.val-b.val)[0];
-  if(st&&st.val>0)A.pl.good.push({e:'🎯',name:'Steal of the draft',pid:st.pid,r:st.rid,who:`${pname(st.pid)} (${n(st.rid)})`,stat:`Round ${st.r}, pick ${st.no}: ${fx(st.pts,0)} points, ${sg(st.val,0)} on a typical pick there`,quip:'Drafted by a genius. Or by accident.'});
-  if(bu&&bu.val<0)A.pl.bad.push({e:'💩',name:'Bust of the year',pid:bu.pid,r:bu.rid,who:`${pname(bu.pid)} (${n(bu.rid)})`,stat:`Round ${bu.r}, pick ${bu.no}: ${fx(bu.pts,0)} points, ${sg(bu.val,0)} on a typical pick there`,quip:'A wasted pick and a wasted season.'})}
+  if(st&&st.val>0)A.pl.good.push({e:'🎯',name:'Steal of the draft',pid:st.pid,r:st.rid,who:`${pname(st.pid)} (${n(st.rid)})`,stat:`Round ${st.r}, pick ${st.no}: ${fx(st.pts,0)} points, ${sg(st.val,0)} on a typical pick there`,quip:aq('steal')});
+  if(bu&&bu.val<0)A.pl.bad.push({e:'💩',name:'Bust of the year',pid:bu.pid,r:bu.rid,who:`${pname(bu.pid)} (${n(bu.rid)})`,stat:`Round ${bu.r}, pick ${bu.no}: ${fx(bu.pts,0)} points, ${sg(bu.val,0)} on a typical pick there`,quip:aq('bust')})}
  const gh=Object.entries(ghost).sort((a,b)=>b[1].n-a[1].n)[0];
- if(gh&&gh[1].n>1)A.pl.bad.push({e:'👻',name:'Ghost of the year',pid:gh[0],r:gh[1].r,who:`${pname(gh[0])} (${n(gh[1].r)})`,stat:`Started ${gh[1].n} times and scored zero or worse`,quip:'Started like a starter, scored like a ghost.'});
+ if(gh&&gh[1].n>1)A.pl.bad.push({e:'👻',name:'Ghost of the year',pid:gh[0],r:gh[1].r,who:`${pname(gh[0])} (${n(gh[1].r)})`,stat:`Started ${gh[1].n} times and scored zero or worse`,quip:aq('ghost')});
  return A;
 }
 function awardCard(a){return `<div class="dcard award"><div class="aw-top">${a.pid?playerPic(a.pid):mgrPic(a.r)}<span class="aw-e" aria-hidden="true">${a.e}</span></div><h3>${esc(a.name)}</h3><p class="award-who">${esc(a.who)}</p><p class="sm">${esc(a.stat)}</p><p class="dc-note">${esc(a.quip)}</p></div>`}
@@ -2596,7 +2678,8 @@ function cbProphecy(){
  // every team gets a different fortune: each situation has its own lines, then a shared spare set;
  // the shuffle is seeded by league and week, so everyone sees the same fortunes and they change weekly
  const seed=hashStr(`${S.league.league_id}|${S.curWeek||S.doneAll.at(-1)||0}`),rnd=mulberry(seed),mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
- const POOLS=Object.fromEntries(Object.entries(FORTUNES).map(([k,v])=>[k,mix(v)])),spare=mix(FORTUNES.spare),spoons=mix(FORTUNES.spoon),used=new Set(),said={};
+ const FT=roastHarsh()?Object.fromEntries(Object.entries(FORTUNES).map(([k,v])=>[k,[...v,...(HARSH_FORTUNES[k]||[])]])):FORTUNES;
+ const POOLS=Object.fromEntries(Object.entries(FT).map(([k,v])=>[k,mix(v)])),spare=mix(FT.spare),spoons=mix(FT.spoon),used=new Set(),said={};
  for(const r of order){const T=sim.T[r];let f=POOLS[bucket(r)].find(x=>!used.has(x))||spare.find(x=>!used.has(x))||'The ball is tired. Ask again next week.';used.add(f);
   if(T.last>=.3){const sp=spoons.find(x=>!used.has(x));if(sp){used.add(sp);f+=' '+sp}}said[r]=f}
  const line=r=>said[r];
@@ -2667,6 +2750,7 @@ document.addEventListener('input',e=>{const t=e.target;
 $('#settings').addEventListener('click',async e=>{
  const nb=e.target.closest('[data-names]');if(nb&&S){UI.names=nb.dataset.names;LS.set('names',UI.names);header();render();return}
  const tp=e.target.closest('[data-ltheme]');if(tp&&S){LS.set('theme_'+S.league.league_id,tp.dataset.ltheme);header();render();return}
+ const rp=e.target.closest('[data-roast]');if(rp&&S){LS.set('roast_'+S.league.league_id,rp.dataset.roast);S._pz={};header();render();return}
  const lb=e.target.closest('[data-lines]');if(lb&&S){UI.lines=lb.dataset.lines==='1';LS.set('lines',UI.lines);header();render();return}
  if(!e.target.closest('#share')||!S)return;
  const url=location.origin+location.pathname+'?league='+S.league.league_id;
