@@ -8,7 +8,7 @@ import path from 'node:path';
 const ROOT = process.cwd();
 const F0 = JSON.parse(fs.readFileSync('tests/fixtures.json', 'utf8'));
 const LID = '1180000000000002026', L = `/v1/league/${LID}`;
-const TABS = ['week', 'next', 'standings', 'season', 'playoffs', 'teams', 'whatif', 'moves', 'medbay', 'players', 'draft', 'history', 'awards'];
+const TABS = ['week', 'next', 'standings', 'playoffs', 'teams', 'whatif', 'moves', 'medbay', 'players', 'draft', 'history', 'awards'];
 const TYPES = { '.html': 'text/html', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.webmanifest': 'application/manifest+json' };
 const clone = o => JSON.parse(JSON.stringify(o));
 let fails = 0;
@@ -90,6 +90,11 @@ try {
     check(await pg.locator('#s-live-summary figure.meme').count() >= 3, 'live week: live summary with its cards');
     check(await pg.locator('.mb').count() === 0, 'live week: medical bay is on its own tab now');
     check(!/Toilet Cup/.test(await pg.textContent('#view')), 'other leagues: no Toilet Cup');
+    check(errs.length === 0, `no page errors ${errs.slice(0, 2)}`); await ctx.close(); }
+  // 3a. Season is part of Standings now: old links land there, deep dives start folded
+  { const { ctx, pg, errs } = await open(browser, clone(F0), `http://lab.test/?league=${LID}#season`);
+    check(await pg.locator('#s-every-score-every-week').count() === 1 && await pg.locator('#s-standings').count() === 1, 'old Season link opens Standings with every score');
+    check(await pg.locator('#view section.fold').count() >= 6 && await pg.locator('#tabs a[href="#season"]').count() === 0, 'Standings: deep dives folded, no Season tab');
     check(errs.length === 0, `no page errors ${errs.slice(0, 2)}`); await ctx.close(); }
   // 3b. Weasels league, live week: the reporter wears the LIVE tag; before games it doesn't
   { const F = clone(F0); F[L].name = 'Weasels';
