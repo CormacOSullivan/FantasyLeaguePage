@@ -3,7 +3,10 @@
 // the chat always says exactly what the site says.
 //
 //   node scripts/post-recap.mjs --check   says whether there is a new week to post (for the workflow)
-//   node scripts/post-recap.mjs           renders the week, posts it, records it in recap-posted.json
+//   node scripts/post-recap.mjs --mark    records the week in recap-posted.json BEFORE posting: the workflow
+//                                         pushes that first, so a hiccup can never post the same week twice
+//   node scripts/post-recap.mjs --send    renders the week and posts it (doesn't touch recap-posted.json)
+//   node scripts/post-recap.mjs           both (--mark then --send), for running by hand
 //
 // RECAP_WEBHOOK (a GitHub secret) says where to post:
 //   Discord: https://discord.com/api/webhooks/…     Slack: https://hooks.slack.com/services/…
@@ -28,8 +31,11 @@ const already = !!(season && (posted[season] || []).includes(week));
 
 if (!HOOK) { console.log('No RECAP_WEBHOOK secret, so nothing to post.'); out('post', 'false'); process.exit(0); }
 if (!week || !home || !home.id) { console.log('No finished week or no home league yet.'); out('post', 'false'); process.exit(0); }
-if (already && !FORCE) { console.log(`Week ${week} of ${season} was already posted.`); out('post', 'false'); process.exit(0); }
+// --send comes after --mark in the workflow, so the week is already recorded by then; --check made the decision
+if (already && !FORCE && !process.argv.includes('--send')) { console.log(`Week ${week} of ${season} was already posted.`); out('post', 'false'); process.exit(0); }
 if (process.argv.includes('--check')) { console.log(`Week ${week} of ${season} is ready to post.`); out('post', 'true'); process.exit(0); }
+const record = () => { posted[season] = [...new Set([...(posted[season] || []), week])].sort((a, b) => a - b); fs.writeFileSync('recap-posted.json', JSON.stringify(posted) + '\n'); };
+if (process.argv.includes('--mark')) { record(); console.log(`Week ${week} of ${season} recorded as posted.`); process.exit(0); }
 
 // ---- render the week's review and read it
 const { chromium } = await import('playwright');
@@ -92,6 +98,5 @@ if (kind === 'discord') {
 } else {
   await post(HOOK, { text, gif, link });
 }
-posted[season] = [...new Set([...(posted[season] || []), week])].sort((a, b) => a - b);
-fs.writeFileSync('recap-posted.json', JSON.stringify(posted) + '\n');
+if (!process.argv.includes('--send')) record();
 console.log(`Posted week ${week} to ${kind}.`);

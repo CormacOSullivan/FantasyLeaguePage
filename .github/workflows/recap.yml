@@ -37,6 +37,19 @@ jobs:
       - name: Is there a new week to post?
         id: check
         run: node scripts/post-recap.mjs --check
+      # Record the week as posted and push that BEFORE posting. If the push fails, nothing is posted;
+      # if the post fails, nothing is repeated (run it by hand with "force" to send it again).
+      - name: Record the week first
+        if: steps.check.outputs.post == 'true'
+        run: |
+          node scripts/post-recap.mjs --mark
+          git add recap-posted.json
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Recap posted"
+          for i in 1 2 3 4 5; do git pull --rebase origin main && git push && exit 0; sleep 10; done
+          echo "Couldn't save recap-posted.json, so not posting (that's what stops repeats)"; exit 1
       - name: Install the browser
         if: steps.check.outputs.post == 'true'
         run: |
@@ -44,14 +57,4 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Post the recap
         if: steps.check.outputs.post == 'true'
-        run: node scripts/post-recap.mjs
-      - name: Remember the posted week
-        if: steps.check.outputs.post == 'true'
-        run: |
-          git add recap-posted.json
-          if git diff --cached --quiet; then exit 0; fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Recap posted"
-          git pull --rebase origin main
-          git push
+        run: node scripts/post-recap.mjs --send
