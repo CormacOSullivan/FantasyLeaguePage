@@ -90,13 +90,21 @@ p.bl>.sl::before{content:'•';position:absolute;left:.15em;top:0;opacity:.75}
 .prize-stat{display:block;font-size:13px;color:var(--ink-2);margin-top:2px}
 .prize-key{display:flex;flex-wrap:wrap;gap:4px 14px;margin:.7rem 0 0;font-size:13px;color:var(--ink-2)}
 :root[data-lt=weasel] .av.ini{background:#6B3A1F}
-.wz-ico{border-radius:50%;object-fit:cover;flex:none;box-shadow:0 0 0 1.5px rgba(242,166,90,.75)}
-.brand .wz-ico{width:30px;height:30px}
+.wz-ico{flex:none;display:inline-block;vertical-align:middle;overflow:visible}
+.brand .wz-ico{width:32px;height:32px}
 #heroBody:has(.hero-mascot){position:relative}
-.hero-mascot{position:absolute;right:0;top:0;width:76px;pointer-events:none}
-.hero-mascot img{display:block;width:100%;aspect-ratio:1;object-fit:cover;object-position:50% 30%;border-radius:50%;box-shadow:0 0 0 3px #F2A65A,0 6px 18px rgba(0,0,0,.45)}
-#heroBody:has(.hero-mascot)>h1,#heroBody:has(.hero-mascot)>.intro,#heroBody:has(.hero-mascot)>.kicker,#heroBody:has(.hero-mascot)>.pastnote{margin-right:92px}
-@media(min-width:760px){.hero-mascot{width:170px}.hero-mascot img{aspect-ratio:auto;border-radius:6px}#heroBody:has(.hero-mascot)>h1,#heroBody:has(.hero-mascot)>.intro,#heroBody:has(.hero-mascot)>.kicker,#heroBody:has(.hero-mascot)>.pastnote{margin-right:190px}}
+.hero-mascot{position:absolute;right:0;top:0;width:64px;pointer-events:none}
+.hero-mascot svg{display:block;width:100%;height:auto;filter:drop-shadow(0 4px 8px rgba(0,0,0,.4))}
+.wz-anim .wz-head{animation:wzBob 1.8s steps(1,end) infinite}
+.wz-anim .wz-shut{opacity:0;animation:wzBlink 4.4s steps(1,end) infinite}
+.wz-anim .wz-glint{transform:translateX(4px);animation:wzGlint 7s steps(40,end) infinite 1.5s}
+.brand .wz-anim .wz-head{animation-delay:-.9s}.brand .wz-anim .wz-shut{animation-delay:-1.7s}
+@keyframes wzBob{50%{transform:translateY(-1px)}}
+@keyframes wzBlink{0%{opacity:0}88%{opacity:1}91%{opacity:0}}
+@keyframes wzGlint{0%{transform:translateX(4px)}16%,100%{transform:translateX(44px)}}
+@media (prefers-reduced-motion:reduce){.wz-anim *{animation:none!important}}
+#heroBody:has(.hero-mascot)>h1,#heroBody:has(.hero-mascot)>.intro,#heroBody:has(.hero-mascot)>.kicker,#heroBody:has(.hero-mascot)>.pastnote{margin-right:80px}
+@media(min-width:760px){.hero-mascot{width:160px}#heroBody:has(.hero-mascot)>h1,#heroBody:has(.hero-mascot)>.intro,#heroBody:has(.hero-mascot)>.kicker,#heroBody:has(.hero-mascot)>.pastnote{margin-right:180px}}
 .pastnote{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0 0 14px;font-size:14px}
 .pastbtn{min-height:36px;padding:0 12px;border:2px solid currentColor;border-radius:3px;background:none;color:inherit;font:15px var(--disp);letter-spacing:.03em;cursor:pointer}
 .pastbtn:hover{background:#fff;color:#0E3B24}
@@ -143,7 +151,7 @@ main.wrap{padding-top:26px;padding-bottom:56px}
 .sec>header{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:8px 16px;margin-bottom:12px}
 .sec-head{display:flex;align-items:center;gap:8px;color:var(--turf)}
 .sec-head .ball{width:18px;height:18px;flex:none}
-.sec-head .wz-ico{width:22px;height:22px}
+.sec-head .wz-ico{width:24px;height:24px}
 .lede{color:var(--ink-2);margin:4px 0 0;max-width:72ch;font-size:15px}
 .jump{display:flex;flex-wrap:wrap;gap:4px 14px;margin:-6px 0 22px;padding:10px 0;border-bottom:1px solid var(--line)}
 .jump button{background:none;border:0;padding:6px 0;min-height:36px;color:var(--turf);font:15px var(--disp);letter-spacing:.03em;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
@@ -1034,7 +1042,7 @@ function setHero(h){
  h=h||{};
  const nw=S.newer&&S.newer.at(-1),past=nw?`<p class="pastnote">Old news: this is the ${esc(S.league.season)} season. <button type="button" class="pastbtn" data-league="${esc(nw.lg.league_id)}">Back to ${esc(nw.lg.season)} →</button></p>`:'';
  $('#heroBody').innerHTML=past+`<p class="kicker">${esc(h.kicker||leagueKicker())}</p><h1>${esc(h.title||S.league.name)}</h1>${h.intro?`<p class="intro">${esc(h.intro)}</p>`:''}${h.links?`<nav class="hlinks" aria-label="${esc(h.linksLabel||'Pages')}">${h.links}</nav>`:''}`;
- if(THEME==='weasel')$('#heroBody').insertAdjacentHTML('afterbegin',`<div class="hero-mascot" aria-hidden="true"><img src="weasel.jpg" alt=""></div>`);
+ if(THEME==='weasel')$('#heroBody').insertAdjacentHTML('afterbegin',`<div class="hero-mascot" aria-hidden="true">${wzSprite(0,'',true)}</div>`);
  lineBreaks($('#heroBody'));
  const cur=$('#heroBody .hlinks [aria-current]');if(cur)cur.parentElement.scrollLeft=Math.max(0,cur.offsetLeft-cur.parentElement.offsetLeft-40);
 }
@@ -1195,12 +1203,24 @@ function applyTheme(){
  const p=themePick();
  THEME=p==='classic'?null:THEMES[p]?p:(S&&Object.keys(THEMES).find(k=>THEMES[k].match.test(S.league.name||'')))||null;
  document.documentElement.dataset.lt=THEME||'';
- const b=$('.brand');if(b){if(BRAND0==null)BRAND0=b.innerHTML;b.innerHTML=THEME==='weasel'?weaselHead(26)+'Weasel Lab':BRAND0}
+ const b=$('.brand');if(b){if(BRAND0==null)BRAND0=b.innerHTML;b.innerHTML=THEME==='weasel'?weaselHead(32,'',true)+'Weasel Lab':BRAND0}
  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=THEME?THEMES[THEME].bar:'#0E3B24';
 }
-const secIco=()=>THEME==='weasel'?weaselHead(18,'ball'):BALL;
+const secIco=()=>THEME==='weasel'?weaselHead(24,'ball'):BALL;
 const WZ={O:'#3B2416',B:'#9A5B2E',C:'#F4E3C3',P:'#E9A3A3',K:'#1B1410'};
-function weaselHead(px,cls){return `<img class="wz-ico${cls?' '+cls:''}" src="weasel-face.jpg" width="${px}" height="${px}" alt="" aria-hidden="true">`}
+/* Pixel-art helmet weasel (32x32). Head and body are separate layers so the head can bob. */
+const WZP={pal:{"k":"#110d12","N":"#22325a","n":"#3d5590","d":"#141d38","O":"#f07a1c","o":"#b8540c","W":"#f4ecdc","G":"#b9c0ca","g":"#6b727e","F":"#8a5a36","f":"#5e3b22","L":"#3a2315","C":"#ecd9b4","A":"#f0a030","E":"#120a06","H":"#ffffff","P":"#2a1512","p":"#d9879a","T":"#ffffff","S":"#2c2f3a","J":"#f07a1c","j":"#b8540c"},
+ head:["...........kkkkkkkkkk...........","......kk.kkNNNoOOONNNkk.kk......",".....kFFknnnNNoOOONNNNNkFFk.....","....kFFFnnnnnnoOOONNNNNNFFFk....","....kFpnnnnnnnoOOONNNNNNNpFk....","....kFnnnnnnnnoOOONNNNNNNNFk....","....knnnnnnnnnoOOONNNNNNNNdk....","...knnnnnnnnWnnnnNNWNNNNNNddk...","...knnnnnnnnWnnnnNNWNNNNNNddk...","..kNNnnnnnnnWnnWWNNWNNNNNNdddk..","..kNNNnnnnnnWnWNNWNWNNNNNNdddk..","..kNNNNNNnnnNWNNNNWNNNNNNNdddk..","..kNNNNNNSSSSSSSSSSSSSSNNNdddk..","..kNNNNNSSFFFFFFFFFFFFSSNNdddk..","..kNNNNSSLLFFFFFFFFFFLLSSNdddk..","..kNNNNSfFFLLLFFFFLLLFFfSNdddk..","..kNNNNSfFAEHFFFFFFAEHFfSNdddk..","..kNNNNSfFAEEFFFFFFAEEFfSNdddk..","..kNNgGGGGGGGGGGGGGGGGGGGGgddk..","...kNNNGfFFGFFPPPPFFGFFfGdddk...","...kNNNGfFfGCCCPPCCCGfFfGdddk...","....kNNGffFGCCCffCCCGFffGddk....","....kNNGfFFGCffCCffCGFFfGddk....",".....kNGfFCGCCCCCTCCGCFfGdk.....","....kgGGGGGGGGGGGGGGGGGGGGgk....",".....kkkfFFCCCCCCCCCCFFfkkk.....",".......kSSSSCCCCCCCCSSSSk.......",".......kfFFFSSSSSSSSFFFfk.......","........kkkkkSSSSSSkkkkk........",".............kkkkkk.............","................................","................................"],
+ body:["................................","................................","................................","................................","................................","................................","................................","................................","................................","................................","................................","................................","................................","................................","................................","................................","................................","................................","................................","................................","................................","................................","................................","................................","................................","................................","........kkkkkkkkkkkkkkkk........","......kkJJJJffffffffJJJJkk......","....kkJJJJJJffffffffJJJJJJkk....","...kjjjjJJJJJJJNNJJJJJJJjjjjk...","..kjjjjjJJJJJJNNNNJJJJJJjjjjjk..","..kjjjjjJJJJJNNNNNNJJJJJjjjjjk.."]};
+let wzN=0,wzStill=null;
+function wzPaths(rows,fill){const d={};rows.forEach((r,y)=>{let x=0;while(x<r.length){const c=r[x];if(c==='.'){x++;continue}let e=x+1;while(e<r.length&&r[e]===c)e++;(d[c]=d[c]||[]).push(`M${x} ${y}h${e-x}v1h-${e-x}z`);x=e}});
+ return Object.entries(d).map(([c,p])=>`<path fill="${fill||WZP.pal[c]}" d="${p.join('')}"/>`).join('')}
+function wzSprite(px,cls,anim){
+ if(!anim){wzStill=wzStill||wzPaths(WZP.body)+wzPaths(WZP.head);return `<svg class="${cls||''}" viewBox="0 0 32 32"${px?` width="${px}" height="${px}"`:''} shape-rendering="crispEdges" aria-hidden="true" focusable="false">${wzStill}</svg>`}
+ const id='wzc'+(++wzN),shell=WZP.head.slice(0,13).map(r=>r.replace(/[^NndOoW]/g,'.'));
+ let gl='';for(let y=0;y<13;y++)gl+=`M${-y} ${y}h2v1h-2zM${3-y} ${y}h1v1h-1z`;
+ return `<svg class="${cls||''} wz-anim" viewBox="0 0 32 32"${px?` width="${px}" height="${px}"`:''} shape-rendering="crispEdges" aria-hidden="true" focusable="false"><defs><clipPath id="${id}">${wzPaths(shell,'#000')}</clipPath></defs>${wzPaths(WZP.body)}<g class="wz-head">${wzPaths(WZP.head)}<g clip-path="url(#${id})"><path class="wz-glint" fill="#fff" fill-opacity=".55" d="${gl}"/></g><g class="wz-shut"><path fill="${WZP.pal.F}" d="M10 16h3v1h-3zM19 16h3v1h-3z"/><path fill="${WZP.pal.L}" d="M10 17h3v1h-3zM19 17h3v1h-3z"/></g></g></svg>`}
+function weaselHead(px,cls,anim){return wzSprite(px,'wz-ico'+(cls?' '+cls:''),anim)}
 /* ---------------- weekly prizes (Meme review) ---------------- */
 /* g: 1 glory, -1 shame, 0 neither. terms: GIPHY searches for that prize's GIF. */
 const PRIZES=[
