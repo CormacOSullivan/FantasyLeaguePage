@@ -104,11 +104,12 @@ p.bl>.sl::before{content:'•';position:absolute;left:.15em;top:0;opacity:.75}
 .cb-seer .px-shut{animation-delay:-2.3s}
 .cb-seer{position:relative;width:144px;flex:none;align-self:center}
 .cb-seer svg{display:block;width:100%;height:auto;filter:drop-shadow(0 6px 0 #0a0518)}
-.cb-orb{position:absolute;image-rendering:pixelated;pointer-events:none}
+.cb-orb{position:absolute;border-radius:50%;overflow:hidden;pointer-events:none;animation:orbGlow 2.6s ease-in-out infinite}
+.cb-orb img{position:absolute;left:11%;top:4%;width:78%;height:auto}
+.cb-orb::after{content:'';position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 33% 25%,rgba(255,255,255,.62) 0,rgba(255,255,255,.22) 9%,rgba(255,255,255,0) 17%),radial-gradient(circle at 50% 50%,rgba(91,52,176,0) 56%,rgba(40,16,96,.6) 100%),rgba(124,77,224,.16)}
+@keyframes orbGlow{0%,100%{box-shadow:0 0 3px 0 #b794f6aa}50%{box-shadow:0 0 9px 2px #c9a7ff}}
 .cb-seer .sp{opacity:0;animation:pxTwinkle 2.6s steps(1,end) infinite}
-.cb-orb.lit{animation:orbGlow 2.4s steps(3,end) infinite}
 @keyframes pxTwinkle{0%{opacity:0}30%{opacity:1}55%{opacity:.4}70%{opacity:0}}
-@keyframes orbGlow{0%,100%{filter:drop-shadow(0 0 0 #b794f600)}50%{filter:drop-shadow(0 0 5px #b794f6)}}
 @media(min-width:760px){.cb-seer{width:192px}}
 @media (prefers-reduced-motion:reduce){.px-anim *,.cb-orb{animation:none!important}.cb-seer .sp{opacity:1}}
 @keyframes wzBlink{0%{opacity:0}88%{opacity:1}91%{opacity:0}}
@@ -1119,7 +1120,6 @@ function render(){
  lineBreaks($('#view'));
  zoomify($('#view'));
  fillGifs($('#view'));
- document.querySelectorAll('#view canvas.cb-orb').forEach(orbPaint);
 }
 /* "Bullet points": split paragraphs into one bullet per sentence, but not after initials
    (D.J. Moore), abbreviations (vs., No. 1) or decimals. */
@@ -2183,30 +2183,19 @@ const CB_SAY={draft:'Pick again, and see exactly how badly you blew it.',
  formats:'Change the rules, and see who’s only good because of them.',
  trades:'Some deals should be undone. Some should be investigated.',
  prophecy:'The mists part. Brace yourselves.'};
-// original 48x46 pixel scene: a weasel fortune teller over a crystal ball. The ball shows Doncitrique's
-// Sleeper photo, pixelated in a canvas; CB_CROP picks the part of the photo that fills it (centre x, y, zoom).
+// original 48x46 pixel scene: a weasel fortune teller with a crystal ball. In leagues with Doncitrique,
+// Doncitrique's head (ball-head.webp, cut from a photo they supplied, scalp to mouth) floats inside the ball.
 const PX_SEER={pal:{"k":"#120a1c","F":"#8a5a36","f":"#5e3b22","L":"#3a2315","C":"#ecd9b4","A":"#f0a030","E":"#120a06","P":"#2a1512","p":"#d9879a","T":"#ffffff","U":"#7a45b8","u":"#4c2884","Y":"#f2c14e","y":"#a8782a","R":"#e0435a","Q":"#4fd1c5","q":"#2c8f87","V":"#3b2b82","v":"#251a58","X":"#7a2160","x":"#4a1240","O":"#b794f6","o":"#5b34b0","Z":"#f3e8ff"},
- rows:[".....................kkkkkQk....................","..................kkkUUUUQQkkk..................","................kkUUUUUQqQUUUUkk................","...............kUUuUUUUUQqUUUuUUk...............","..............kUUuUUUuUUQUuUUUuUUk..............","..............kUUUUUuUUYYUUuUUUUUk..............","..............kUUUUuUUYRRYUUuUUUUk..............","..............kUuUUUUUUYYUUUUUUuUk..............",".............kFFUUUUUUuUUuUUUUUUFFk.............",".............kFuuuuuuuuuuuuuuuuuuuk.............",".............kFpFFLLFFFFFFFFLLFFpFk.............","..............kkkFFLLLFFFFLLLFFkkk..............","..............kYFFFAEAFFFFAEAFFFk...............",".............kYkYFFFFFCCCCFFFFFFk...............","..............kYkFFFCCCCCCCCFFFk................","...............kkFFFCCCPPCCCFFFk................","................kFFFCCCCfCCCFFFk................",".................kFFCffCCffCFFk.................","..................kkFCCffTCFkk..................","..................kkkooooookkk..................",".................kYooooooooooYk.................","...............kkoOOOOOOOOoooookk...............","..........kkkkkVoOOOOOOOOOOoooooVkkkkk..........",".........kvvvvVoOOOZZZOOOOOOoooooVvvvvk.........","........kvvvvvVoOOZZZZZOOOOOoooooVvvvvvk........",".......kvvvvvvoOOOZZZZZOOOOOOooooovvvvvvk.......",".......kvvvvvvoOOOZZZZZOOOOOOooooovvvvvvk.......",".......kvvvvvvoOOOZZZZZOOOOOOooooovvvvvvk.......",".......kvvvFvvoOOOOZZZOOOOOOOooooovvFvvvk.......",".......kvFFFFooOOOOOOOOOOOOOOooooooFFFFvk.......",".......kvFFFFFooOOOOOOOOOOOOooooooFFFFFvk.......","........kFFFFFooOOOOOOOOOOOOooooooFFFFFk........","........kvCFCvoooOOOOOOOOOOoooooooVCFCvk........","........kvvvvvooooOOOOOOOOooooooooVvvvvk........","........kvvvvvVooooooooooooooooooVVvvvvk........","........kvvvvvVooooooooooooooooooVVvvvvk........",".........kvvvvVVooooooooooooooooVVVvvvk.........",".........kvvvvVVVooooooooooooooVVVVvvvk.........",".........kvvvvVVVVVooooooooooVVVVVVvvvk.........","..........kvvvVVVVYYYYYYYYYYYYYVVVVvvk..........","...........kvvVVVVyYYYYYYYYYYYyVVVVvk...........","kkkkkkkkkkkkkvVVyyyyyyyyyyyyyyyyyVVkkkkkkkkkkkkk","YYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYY","XxXXXxXXXxXXXxXXXxXXXxXXXxXXXxXXXxXXXxXXXxXXXxXX","XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX","xXxXxXxXxXxXxXxXxXxXxXxXxXxXxXxXxXxXxXxXxXxXxXxX"],ball:[24,29.5,10.5]};
-const CB_FACE=/^doncitrique$/i,CB_CROP={x:.5,y:.42,z:1.4},ORB={x0:13,y0:18,n:22};
-function cbFace(){if(!S)return null;const t=Object.values(S.T).find(t=>t.hasU&&CB_FACE.test(t.mgr||''));return t&&t.avatar?{src:`https://sleepercdn.com/avatars/${t.avatar}`,name:t.mgr}:null}
+ rows:[".....................kkkkkQk....................","..................kkkUUUUQQkkk..................","................kkUUUUUQqQUUUUkk................","...............kUUuUUUUUQqUUUuUUk...............","..............kUUuUUUuUUQUuUUUuUUk..............","..............kUUUUUuUUYYUUuUUUUUk..............","..............kUUUUuUUYRRYUUuUUUUk..............","..............kUuUUUUUUYYUUUUUUuUk..............",".............kFFUUUUUUuUUuUUUUUUFFk.............",".............kFuuuuuuuuuuuuuuuuuuuk.............",".............kFpFFLLFFFFFFFFLLFFpFk.............","..............kkkFFLLLFFFFLLLFFkkk..............","..............kYFFFAEAFFFFAEAFFFk...............",".............kYkYFFFFFCCCCFFFFFFk...............","..............kYkFFFCCCCCCCCFFFk................","...............kkFFFCCCPPCCCFFFk................","................kFFFCCCCfCCCFFFk................",".................kFFCffCCffCFFk.................","..................kkFCCffTCFkk..................","..................kkkooooookkk..................",".................kYooooooooooYk.................","...............kkoOOOOOOOOoooookk...............","..........kkkkkVoOOOOOOOOOOoooooVkkkkk..........",".........kvvvvVoOOOZZZOOOOOOoooooVvvvvk.........","........kvvvvvVoOOZZZZZOOOOOoooooVvvvvvk........",".......kvvvvvvoOOOZZZZZOOOOOOooooovvvvvvk.......",".......kvvvvvvoOOOZZZZZOOOOOOooooovvvvvvk.......",".......kvvvvvvoOOOZZZZZOOOOOOooooovvvvvvk.......",".......kvvvFvvoOOOOZZZOOOOOOOooooovvFvvvk.......",".......kvFFFFooOOOOOOOOOOOOOOooooooFFFFvk.......",".......kvFFFFFooOOOOOOOOOOOOooooooFFFFFvk.......","........kFFFFFooOOOOOOOOOOOOooooooFFFFFk........","........kvCFCvoooOOOOOOOOOOoooooooVCFCvk........","........kvvvvvooooOOOOOOOOooooooooVvvvvk........","........kvvvvvVooooooooooooooooooVVvvvvk........","........kvvvvvVooooooooooooooooooVVvvvvk........",".........kvvvvVVooooooooooooooooVVVvvvk.........",".........kvvvvVVVooooooooooooooVVVVvvvk.........",".........kvvvvVVVVVooooooooooVVVVVVvvvk.........","..........kvvvVVVVYYYYYYYYYYYYYVVVVvvk..........","...........kvvVVVVyYYYYYYYYYYYyVVVVvk...........","kkkkkkkkkkkkkvVVyyyyyyyyyyyyyyyyyVVkkkkkkkkkkkkk","YYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYY","XxXXXxXXXxXXXxXXXxXXXxXXXxXXXxXXXxXXXxXXXxXXXxXX","XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX","xXxXxXxXxXxXxXxXxXxXxXxXxXxXxXxXxXxXxXxXxXxXxXxX"]};
+const CB_FACE=/^doncitrique$/i,CB_HEAD={src:'ball-head.webp',cx:24,cy:29.5,d:21};
+function cbFace(){if(!S)return null;const t=Object.values(S.T).find(t=>t.hasU&&CB_FACE.test(t.mgr||''));return t?{name:t.mgr}:null}
 function crystalBall(){
- const f=cbFace(),pc=(v,of)=>(v/of*100).toFixed(3)+'%';
+ const f=cbFace(),pc=(v,of)=>(v/of*100).toFixed(3)+'%',H=CB_HEAD;
  const spark=[[11,19],[37,21],[9,37],[39,36],[31,15],[16,14]].map(([x,y],i)=>`<path class="sp" style="animation-delay:${(i*.37).toFixed(2)}s" d="M${x} ${y-1}h1v3h-1zM${x-1} ${y}h3v1h-3z"/>`).join('');
- return `<div class="cb-seer px-anim" role="img" aria-label="Pixel-art weasel fortune teller with a crystal ball${f?`, ${esc(f.name)} in the ball`:''}"><svg viewBox="0 0 48 46" shape-rendering="crispEdges" aria-hidden="true">${pxPaths(PX_SEER.rows,PX_SEER.pal)}<g class="px-shut"><path fill="${PX_SEER.pal.F}" d="M19 12h3v1h-3zM26 12h3v1h-3z"/></g><g fill="#f2c14e">${spark}</g></svg><canvas class="cb-orb" width="${ORB.n}" height="${ORB.n}" style="left:${pc(ORB.x0,48)};top:${pc(ORB.y0,46)};width:${pc(ORB.n,48)};height:${pc(ORB.n,46)}"${f?` data-src="${esc(f.src)}"`:''}></canvas></div>`}
-function orbPaint(cv){
- if(cv.dataset.done||!cv.dataset.src)return;cv.dataset.done='1';
- const [bx,by,br]=PX_SEER.ball,N=ORB.n,ctx=cv.getContext('2d');
- const ins=(i,j)=>i>=0&&j>=0&&i<N&&j<N&&((ORB.x0+i+.5-bx)/br)**2+((ORB.y0+j+.5-by)/br)**2<=1;
- const im=new Image();
- im.onload=()=>{const w=im.naturalWidth,h=im.naturalHeight,z=Math.min(w,h)/CB_CROP.z,sx=Math.max(0,Math.min(w-z,w*CB_CROP.x-z/2)),sy=Math.max(0,Math.min(h-z,h*CB_CROP.y-z/2));
-  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(im,sx,sy,z,z,0,0,N,N);
-  ctx.globalCompositeOperation='destination-in';ctx.fillStyle='#000';ctx.beginPath();for(let j=0;j<N;j++)for(let i=0;i<N;i++)if(ins(i,j))ctx.rect(i,j,1,1);ctx.fill();
-  ctx.globalCompositeOperation='source-atop';ctx.fillStyle='rgba(124,77,224,.30)';ctx.fillRect(0,0,N,N);
-  ctx.fillStyle='rgba(40,16,96,.6)';for(let j=0;j<N;j++)for(let i=0;i<N;i++)if(ins(i,j)&&!(ins(i+1,j)&&ins(i-1,j)&&ins(i,j+1)&&ins(i,j-1)))ctx.fillRect(i,j,1,1);
-  ctx.globalCompositeOperation='source-over';ctx.fillStyle='rgba(243,232,255,.9)';[[5,5],[6,5],[4,6],[5,6],[4,7]].forEach(([i,j])=>ctx.fillRect(i,j,1,1));
-  ctx.fillStyle='rgba(243,232,255,.5)';[[7,4],[3,8]].forEach(([i,j])=>ctx.fillRect(i,j,1,1));
-  cv.classList.add('lit')};
- im.src=cv.dataset.src}
+ const svg=`<svg viewBox="0 0 48 46" shape-rendering="crispEdges" aria-hidden="true">${pxPaths(PX_SEER.rows,PX_SEER.pal)}<g class="px-shut"><path fill="${PX_SEER.pal.F}" d="M19 12h3v1h-3zM26 12h3v1h-3z"/></g><g fill="#f2c14e">${spark}</g></svg>`;
+ if(!f)return `<div class="cb-seer px-anim" role="img" aria-label="Pixel-art weasel fortune teller with a crystal ball">${svg}</div>`;
+ // the head sits inside the ball; if the picture can't load, the plain ball stays
+ return `<div class="cb-seer px-anim" role="img" aria-label="Pixel-art weasel fortune teller with ${esc(poss(f.name))} head in the crystal ball">${svg}<span class="cb-orb" style="left:${pc(H.cx-H.d/2,48)};top:${pc(H.cy-H.d/2,46)};width:${pc(H.d,48)};height:${pc(H.d,46)}"><img src="${H.src}" alt="" draggable="false" onerror="const s=this.closest('.cb-seer');if(s)s.setAttribute('aria-label','Pixel-art weasel fortune teller with a crystal ball');this.parentNode.remove()"></span></div>`}
 function vWhatIf(){
  const v=CB_VIEWS.some(x=>x[0]===UI.cb)?UI.cb:'draft';UI.cb=v;
  const top=`<div class="cb-top">${crystalBall()}<div class="cb-top-txt"><p class="cb-say"><span class="cb-who">MYSTIC WEASEL</span>${esc(CB_SAY[v])}</p><nav class="chips" aria-label="Readings">${CB_VIEWS.map(([k,l])=>`<a class="chip" href="#whatif-${k}" aria-pressed="${k===v}">${l}</a>`).join('')}</nav></div></div>`;
