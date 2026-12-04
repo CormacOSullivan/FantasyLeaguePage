@@ -1738,7 +1738,7 @@ function optimalTW(r,w){
 // Exact clinch and elimination: every win-loss outcome of the games left, tiebreaks assumed lost (or won).
 function exactRace(){
  if(S._ex!==undefined)return S._ex;
- if(S.median||S.divs>1||S.nPO<2||!S.remReg.length)return S._ex=null;
+ if(S.median||S.nPO<2||!S.remReg.length)return S._ex=null;
  const games=[];for(const w of S.remReg)for(const g of S.SCHED[w]||[])games.push({w,a:g.a,b:g.b});
  const sched=S.remReg.every(w=>(S.SCHED[w]||[]).length);
  if(!sched||!games.length||games.length>16)return S._ex=null;
@@ -1747,13 +1747,27 @@ function exactRace(){
  games.forEach((g,k)=>{if(g.w===nw){first[g.a]=k;first[g.b]=k}});
  const st=R.map(()=>({inn:true,out:true,byeIn:true,byeOut:true,winSure:true,losePossible:false}));
  const wins=new Float64Array(N);
+ // divisions: each division's top team is seeded first, the rest compete for nPO-D wildcard places
+ const dv=R.map(r=>(S.divs>1&&S.T[r].div)||0),divs=[...new Set(dv.filter(Boolean))],D=divs.length,useDiv=D>1;
+ if(useDiv&&nPO<D)return S._ex=null;
+ const nWC=nPO-(useDiv?D:0),members=Object.fromEntries(divs.map(d=>[d,R.map((_,i)=>i).filter(i=>dv[i]===d)]));
+ const maxIn=(d,skip)=>{let m=-Infinity;for(const j of members[d])if(j!==skip&&wins[j]>m)m=wins[j];return m};
  for(let m=0;m<(1<<G);m++){
   for(let i=0;i<N;i++)wins[i]=base[i];
   for(let k=0;k<G;k++){const g=games[k];wins[(m>>k)&1?idx[g.a]:idx[g.b]]++}
   for(let i=0;i<N;i++){let above=0,level=0;for(let j=0;j<N;j++){if(j===i)continue;if(wins[j]>wins[i])above++;else if(wins[j]===wins[i])level++}
-   const sure=above+level<nPO,maybe=above<nPO,s=st[i];
+   const s=st[i];let sure,maybe;
+   if(!useDiv){sure=above+level<nPO;maybe=above<nPO;
+    if(nBye){if(above+level>=nBye)s.byeIn=false;if(above<nBye)s.byeOut=false}}
+   else{
+    // ties can go either way: "sure" assumes every tie goes against this team, "maybe" assumes every tie goes its way
+    const w=wins[i],d=dv[i],Md=d?maxIn(d,i):Infinity,divSure=!!d&&w>Md,divMaybe=!!d&&w>=Md;
+    let aW=above+level,aB=above,oW=0,oB=0;                 // teams that could finish ahead in the wildcard pool
+    for(const e of divs){const M=e===d?Md:maxIn(e,-1);if(M>=w)aW--;if(M>w)aB--;if(e!==d){if(M>=w)oW++;if(M>w)oB++}}
+    sure=divSure||aW<nWC;maybe=divMaybe||aB<nWC;
+    if(nBye){if(nBye<=D){if(!(divSure&&oW<nBye))s.byeIn=false;if(divMaybe&&oB<nBye)s.byeOut=false}else{s.byeIn=false;s.byeOut=false}}
+   }
    if(!sure)s.inn=false;if(maybe)s.out=false;
-   if(nBye){if(above+level>=nBye)s.byeIn=false;if(above<nBye)s.byeOut=false}
    const k=first[R[i]];if(k!=null){const g=games[k],won=((m>>k)&1)?g.a===R[i]:g.b===R[i];if(won){if(!sure)s.winSure=false}else if(maybe)s.losePossible=true}}}
  const teams={};R.forEach((r,i)=>{const s=st[i];teams[r]={clinched:s.inn,eliminated:s.out,byeClinched:nBye>0&&s.byeIn,byeGone:nBye>0&&s.byeOut,winIn:first[r]!=null&&s.winSure&&!s.inn,loseOut:first[r]!=null&&!s.losePossible&&!s.out}});
  return S._ex={teams,games:G,outcomes:2**G};
@@ -2025,7 +2039,7 @@ function vNext(){
   if(cl.length)lede.push(`${andList(cl.map(tname))} ${cl.length>1?'have':'has'} clinched.`);
   if(el.length)lede.push(`${andList(el.map(tname))} ${el.length>1?'are':'is'} out.`);
   lede.push(`Chances come from 10,000 simulated finishes of the real remaining schedule.`);
-  lede.push(ex?`Every "in" and "out" here has also been checked exactly, against all ${ex.outcomes.toLocaleString()} ways the last ${ex.games} games can go.`:`"In" and "out" are only shown when certain, and the exact check can't run here${S.median?' with median games':S.divs>1?' with divisions':' this early in the season'}, so the extremes show as >99.9% and <0.1%.`);
+  lede.push(ex?`Every "in" and "out" here has also been checked exactly, against all ${ex.outcomes.toLocaleString()} ways the last ${ex.games} games can go.`:`"In" and "out" are only shown when certain, and the exact check can't run here${S.median?' with median games':' this early in the season'}, so the extremes show as >99.9% and <0.1%.`);
   h+=sec('Road to glory',lede.join(' '),`<div class="gl-list">${rows.map(r=>{const T=sim.T[r],x=gameFor(r),c=x?(x.g.a===r?x.ca:x.cb):null,opp=x?(x.g.a===r?x.g.b:x.g.a):null,E=ex&&ex.teams[r];
    const tag=E&&E.clinched?`<span class="tag in">${E.byeClinched?'Bye clinched':'Clinched'}</span>`:E&&E.eliminated?'<span class="tag out">Eliminated</span>':'';
    const val=oddsLabel(r,T.po,ex),w2=E&&E.clinched?100:E&&E.eliminated?0:T.po*100;
