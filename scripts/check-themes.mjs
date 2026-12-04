@@ -1,0 +1,65 @@
+// Checks week-themes.json before it goes live. Run by the publish job before the site tests, and by
+// the nightly theme task before it commits. Exits 1 with a list of problems if anything is off.
+//
+// week-themes.json = { leagueId: { week: theme } }, theme = {
+//   name, made, title?, palette: {a, b, accent}, bg: [pattern...], jersey?: {N,n,d,O,o: colour}, prop?,
+//   news: [{kind: 'general'|'nfl', line, url?}] (at most one of each),
+//   lines: { prize: {id: [..]}, story: {id: [..]}, live: {id: [..]} }, final?: true }
+import fs from 'node:fs';
+
+const FILE = process.argv[2] || 'week-themes.json';
+if (!fs.existsSync(FILE)) { console.log(`No ${FILE}; nothing to check.`); process.exit(0); }
+const KINDS = { prize: ['top', 'low', 'nap', 'ghost', 'close', 'heart', 'blow', 'robbed', 'thief', 'carried', 'brain', 'wire'],
+  story: ['top', 'low', 'close', 'self', 'bench'], live: ['lead', 'close', 'blow', 'boom', 'bust'] };
+const BG = ['snow', 'bolts', 'confetti', 'stars', 'rain', 'hearts'], PROPS = ['present', 'tree'], JERSEY = ['N', 'n', 'd', 'O', 'o'];
+const TOKENS = ['top', 'low', 'topScore', 'lowScore', 'lowBest', 'bench', 'benchPts', 'closeW', 'closeL', 'margin'];
+// the roast rules: no slurs, nothing gendered, none of the very British words, no telling anyone to hurt themselves
+const BANNED = /\b(cunts?|twats?|fag+(ot)?s?|retard(ed|s)?|nigg\w*|spastic|tranny|kys|feck(in|ing)?|eejits?|pillocks?|plonkers?|tossers?|knob(head)?s?|jammy|gits?|he|she|him|his|her|hers|himself|herself|lads?)\b|kill (yo)?urself/i;
+const hex = c => typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c);
+const errs = [];
+const bad = (where, msg) => errs.push(`${where}: ${msg}`);
+const text = (where, v, max, live) => {
+  if (typeof v !== 'string' || !v.trim()) return bad(where, 'should be some text');
+  if (v.length > max) bad(where, `is ${v.length} characters (most ${max})`);
+  const m = v.match(BANNED); if (m) bad(where, `uses "${m[0]}"`);
+  for (const t of v.match(/\{(\w+)\}/g) || []) {
+    if (live) bad(where, `live lines can't use ${t}: there are no final scores yet`);
+    else if (!TOKENS.includes(t.slice(1, -1))) bad(where, `unknown ${t}`);
+  }
+};
+let data;
+try { data = JSON.parse(fs.readFileSync(FILE, 'utf8')); } catch (e) { console.error(`${FILE} isn't valid JSON: ${e.message}`); process.exit(1); }
+if (!data || typeof data !== 'object' || Array.isArray(data)) bad(FILE, 'should be an object of leagues');
+let n = 0;
+for (const [lid, weeks] of Object.entries(data || {})) {
+  if (!/^\d+$/.test(lid)) bad(lid, 'league id should be digits');
+  for (const [w, T] of Object.entries(weeks || {})) {
+    const at = `league ${lid} week ${w}`; n++;
+    if (!/^\d{1,2}$/.test(w) || +w < 1 || +w > 18) bad(at, 'week should be 1 to 18');
+    if (!T || typeof T !== 'object') { bad(at, 'should be an object'); continue; }
+    text(`${at} name`, T.name, 40);
+    if (T.title != null) text(`${at} title`, T.title, 90);
+    const P = T.palette || {};
+    for (const k of ['a', 'b', 'accent']) if (!hex(P[k])) bad(`${at} palette.${k}`, 'should be a colour like #0d1b33');
+    if (!Array.isArray(T.bg) || T.bg.some(x => !BG.includes(x)) || T.bg.length > 2) bad(`${at} bg`, `should be one or two of ${BG.join(', ')}`);
+    if (T.prop != null && !PROPS.includes(T.prop)) bad(`${at} prop`, `should be one of ${PROPS.join(', ')}`);
+    for (const [k, v] of Object.entries(T.jersey || {})) if (!JERSEY.includes(k) || !hex(v)) bad(`${at} jersey.${k}`, `keys ${JERSEY.join(', ')}, colours like #b3262e`);
+    const news = T.news || [];
+    if (!Array.isArray(news) || news.length > 2) bad(`${at} news`, 'at most two items');
+    else {
+      const kinds = news.map(x => x && x.kind);
+      if (kinds.some(k => k !== 'general' && k !== 'nfl') || new Set(kinds).size !== kinds.length) bad(`${at} news`, 'one general and one nfl at most');
+      news.forEach((x, i) => { text(`${at} news[${i}].line`, x && x.line, 170, true); if (x && x.url != null && !/^https:\/\//.test(x.url)) bad(`${at} news[${i}].url`, 'should start with https://'); });
+    }
+    for (const [kind, ids] of Object.entries(T.lines || {})) {
+      if (!KINDS[kind]) { bad(`${at} lines.${kind}`, `kinds are ${Object.keys(KINDS).join(', ')}`); continue; }
+      for (const [id, arr] of Object.entries(ids || {})) {
+        if (!KINDS[kind].includes(id)) { bad(`${at} lines.${kind}.${id}`, `ids are ${KINDS[kind].join(', ')}`); continue; }
+        if (!Array.isArray(arr) || !arr.length || arr.length > 8) { bad(`${at} lines.${kind}.${id}`, 'should be 1 to 8 lines'); continue; }
+        arr.forEach((v, i) => text(`${at} lines.${kind}.${id}[${i}]`, v, 90, kind === 'live'));
+      }
+    }
+  }
+}
+if (errs.length) { console.error(`${FILE} has ${errs.length} problem${errs.length > 1 ? 's' : ''}:\n- ${errs.join('\n- ')}`); process.exit(1); }
+console.log(`${FILE} is fine: ${n} week theme${n === 1 ? '' : 's'}.`);

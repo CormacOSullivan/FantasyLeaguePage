@@ -29,6 +29,8 @@ jobs:
         run: |
           npm i --no-save playwright@1.63.0
           npx playwright install --with-deps chromium
+      - name: Check the weekly themes
+        run: node scripts/check-themes.mjs
       - name: Run the site tests
         run: node tests/smoke.mjs
 

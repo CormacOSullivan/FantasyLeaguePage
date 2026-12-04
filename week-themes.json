@@ -1,0 +1,149 @@
+{
+ "1392463090439696384": {
+  "13": {
+   "name": "Back to the Toy Show",
+   "made": "2026-12-04",
+   "title": "{top} unwraps {topScore} and goes full Toy Show",
+   "palette": {
+    "a": "#0d1b33",
+    "b": "#13284a",
+    "accent": "#f2c14e"
+   },
+   "bg": [
+    "snow",
+    "bolts"
+   ],
+   "jersey": {
+    "N": "#b3262e",
+    "n": "#d94a4a",
+    "d": "#7a1a1a",
+    "O": "#2e8b57",
+    "o": "#1f6b3e"
+   },
+   "prop": "present",
+   "news": [
+    {
+     "kind": "general",
+     "line": "The Late Late Toy Show went Back to the Future on Friday, and half this league wants a time machine.",
+     "url": "https://about.rte.ie/2026/12/04/the-late-late-toy-show-goes-back-to-the-future/"
+    },
+    {
+     "kind": "nfl",
+     "line": "The Chiefs beat the Rams 17-10 on Thursday night, so the preseason Super Bowl favourites are now 7-5.",
+     "url": "https://bleacherreport.com/articles/25541172-2026-nfl-week-13-biggest-takeaways-every-team"
+    }
+   ],
+   "lines": {
+    "prize": {
+     "top": [
+      "Toy of the year, ya smug bastard",
+      "Top of the Toy Show",
+      "Unwrapped a beast"
+     ],
+     "low": [
+      "Back to the shop with you",
+      "The toy nobody wanted, ya gobshite",
+      "Preseason hype, Rams results"
+     ],
+     "nap": [
+      "Left the good toys in the box",
+      "Go back in time and bench differently, ya clown",
+      "Points still in the wrapping paper"
+     ],
+     "ghost": [
+      "Batteries not included",
+      "Played like a broken toy",
+      "Zero. Needs a time machine."
+     ],
+     "close": [
+      "Squeaked it, ya chancer",
+      "Back from the future with the win",
+      "Unwrapped it at the last second"
+     ],
+     "heart": [
+      "You’d need a DeLorean for that one",
+      "Go back in time, change one player, win",
+      "So close the elves are crying"
+     ],
+     "blow": [
+      "Returned to the shop in bits",
+      "Smashed like a toy on Stephen’s Day",
+      "Preseason favourite? Very Rams of you."
+     ],
+     "robbed": [
+      "Robbed, like the last toy on the shelf",
+      "Scored big, lost anyway. Ask Santa why."
+     ],
+     "thief": [
+      "Nicked it off the shelf",
+      "Won ugly, Chiefs-on-Thursday style"
+     ],
+     "carried": [
+      "One good toy, the rest are socks",
+      "Carried harder than the Toy Show carries RTÉ"
+     ],
+     "brain": [
+      "Perfect lineup. Who sent you back from the future?"
+     ],
+     "wire": [
+      "Found the toy everyone wanted",
+      "Christmas came early, ya chancer"
+     ]
+    },
+    "story": {
+     "top": [
+      "Toy of the year",
+      "Unwrapped a monster",
+      "Top of the Toy Show"
+     ],
+     "low": [
+      "Returned to the shop, receipt and all",
+      "The toy nobody asked for",
+      "Preseason hype, Rams results"
+     ],
+     "close": [
+      "Time machine needed",
+      "Squeaked it",
+      "Unwrapped at the last second"
+     ],
+     "self": [
+      "Go back in time and fix it. Oh wait.",
+      "The win was in the box all along"
+     ],
+     "bench": [
+      "points left in the wrapping paper",
+      "points still in the box",
+      "points the elves benched"
+     ]
+    },
+    "live": {
+     "lead": [
+      "Unwrapping a hammering.",
+      "Toy of the night so far.",
+      "Already gloating like it’s Christmas morning."
+     ],
+     "close": [
+      "Time machine on standby.",
+      "Too close to unwrap yet.",
+      "Nobody breathe on the wrapping paper."
+     ],
+     "blow": [
+      "Back to the shop with this one.",
+      "Batteries flat, box ripped.",
+      "A proper Rams job."
+     ],
+     "boom": [
+      "Toy of the night.",
+      "The present everyone wanted.",
+      "Unwrapped and going off."
+     ],
+     "bust": [
+      "Batteries not included.",
+      "A broken toy, still in your lineup.",
+      "Preseason hype, Rams results."
+     ]
+    }
+   }
+  }
+ }
+}

@@ -118,6 +118,26 @@ try {
     check(raw.length > 0 && spread(tuned) < spread(raw), `calibration widens the spread (${spread(raw)} -> ${spread(tuned)} points from 50%)`);
     check(await r.pg.locator('#s-how-good-are-these-predictions').count() === 1, 'calibration report is on the page');
     check(r.errs.length === 0, `no page errors ${r.errs.slice(0, 2)}`); await r.ctx.close(); }
+  // 3e. the nightly calibration fits the spread and how far to trust Sleeper's projection over form
+  { const F = clone(F0); let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    for (let w = 1; w <= 12; w++) { const st = F[`/v1/stats/nfl/regular/2026/${w}`] || {};
+      F[`/projections/nfl/2026/${w}`] = Object.entries(st).map(([id, x]) => ({ player_id: id, stats: (v => ({ rush_yd: +(v * 10).toFixed(1), pts_ppr: v }))(+(Math.max(0, (x.pts_ppr || 0) * 0.6 + 6 + (rnd() - 0.5) * 10)).toFixed(2)) })); }
+    const { ctx, pg, errs } = await open(browser, F, `http://lab.test/?league=${LID}#standings`, { files: { 'calibration.json': null } });
+    const c = await pg.evaluate(() => calibrateWins());
+    check(c && c.games >= 12 && c.a >= 0 && c.a <= 1 && c.k >= 0.6 && c.k <= 3 && c.after.mae > 0 && c.after.logloss <= c.before.logloss + 1e-9, `calibration fits k=${c && c.k} and blend a=${c && c.a} over ${c && c.games} games (team error ${c && c.before.mae} -> ${c && c.after.mae})`);
+    check(errs.length === 0, `no page errors ${errs.slice(0, 2)}`); await ctx.close(); }
+  // 3f. weekly themes: a Weasels league wears its theme on that week's preview, live and review pages only
+  { const theme = JSON.parse(fs.readFileSync('week-themes.json', 'utf8'));
+    const T = Object.values(theme)[0]['13'], files = { 'week-themes.json': { [LID]: { 13: T } } };
+    const F = clone(F0); F[L].name = 'Weasels';
+    let r = await open(browser, F, `http://lab.test/?league=${LID}#next`, { files });
+    check(await r.pg.locator('.hero.wkt .wkt-tag').count() === 1 && (await r.pg.innerText('#heroBody')).includes('📰'), 'weekly theme: on the week being played, with its one-liners');
+    await r.pg.evaluate(() => { location.hash = 'week' }); await wait(900);
+    check(await r.pg.locator('.wkt-tag').count() === 0, 'weekly theme: not on other weeks');
+    check(r.errs.length === 0, `no page errors ${r.errs.slice(0, 2)}`); await r.ctx.close();
+    r = await open(browser, clone(F0), `http://lab.test/?league=${LID}#next`, { files });
+    check(await r.pg.locator('.wkt-tag').count() === 0, 'weekly theme: other leagues never get it');
+    await r.ctx.close(); }
   // 3c. the awards page lists awards and can make a picture
   { const { ctx, pg, errs } = await open(browser, F0, `http://lab.test/?league=${LID}#awards`);
     check(await pg.locator('.award').count() >= 6, 'awards: at least six awards');

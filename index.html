@@ -137,7 +137,7 @@ p.bl>.sl::before{content:'•';position:absolute;left:.15em;top:0;opacity:.75}
 @keyframes wzBlink{0%{opacity:0}88%{opacity:1}91%{opacity:0}}
 @keyframes wzGlint{0%{transform:translateX(4px)}16%,100%{transform:translateX(44px)}}
 @media (prefers-reduced-motion:reduce){.wz-anim *{animation:none!important}}
-#heroBody:has(.hero-mascot)>h1,#heroBody:has(.hero-mascot)>.intro,#heroBody:has(.hero-mascot)>.kicker,#heroBody:has(.hero-mascot)>.pastnote{margin-right:calc(var(--hmw,64px) + 16px)}
+#heroBody:has(.hero-mascot)>h1,#heroBody:has(.hero-mascot)>.intro,#heroBody:has(.hero-mascot)>.kicker,#heroBody:has(.hero-mascot)>.pastnote,#heroBody:has(.hero-mascot)>.wkt-tag{margin-right:calc(var(--hmw,64px) + 16px)}
 @media(min-width:760px){.hero-mascot{width:var(--hmd,160px)}#heroBody:has(.hero-mascot)>h1,#heroBody:has(.hero-mascot)>.intro,#heroBody:has(.hero-mascot)>.kicker,#heroBody:has(.hero-mascot)>.pastnote{margin-right:calc(var(--hmd,160px) + 20px)}}
 .pastnote{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0 0 14px;font-size:14px}
 .pastbtn{min-height:36px;padding:0 12px;border:2px solid currentColor;border-radius:3px;background:none;color:inherit;font:15px var(--disp);letter-spacing:.03em;cursor:pointer}
@@ -537,6 +537,9 @@ details.how div{color:var(--ink-2);max-width:75ch;font-size:15px}
 }
 .toilet-art{flex:none;width:64px;height:64px;margin-left:8px;image-rendering:pixelated}
 .bm-ax{font-size:7px;fill:var(--ink-2)}
+.hero.wkt::before{content:'';position:absolute;inset:0;background-image:var(--wkt-bg);background-size:var(--wkt-bs);pointer-events:none;z-index:0}
+.wkt-tag{position:relative;z-index:1;display:inline-block;margin:0 0 8px;padding:3px 10px;border-radius:99px;background:var(--wkt-acc,#f2c14e);color:#141012;font:600 12px/1.4 var(--body,inherit);letter-spacing:.04em;text-transform:uppercase}
+.hero-mascot .wkt-prop{position:absolute;left:-38%;bottom:-8%;width:52%;height:auto;filter:drop-shadow(0 3px 6px rgba(0,0,0,.4))}
 </style>
 </head>
 <body>
@@ -964,22 +967,27 @@ async function calibrateWins(){
   const model=teamModel(UI.sim.rec,0,(r,x)=>x<w?S.SC[r][x]:0,true);
   const pj=r=>{const m=S.MP[w]&&S.MP[w][r];return m?sum(m.starters.filter(p=>p&&p!=='0').map(p=>P[p]||0)):0};
   for(const g of S.SCHED[w]||[]){const sa=S.SC[g.a][w],sb=S.SC[g.b][w];if(sa==null||sb==null||sa===sb)continue;
-   const sd=Math.sqrt(model.sd[g.a]**2+model.sd[g.b]**2);if(!(sd>0))continue;out.push({w,z:(pj(g.a)-pj(g.b))/sd,y:sa>sb?1:0})}}
- if(out.length<12)return {league:S.league.league_id,season:S.league.season,games:out.length,k:1,note:'not enough finished games yet'};
- const pk=(o,k)=>Math.min(1-1e-6,Math.max(1e-6,Phi(o.z/k)));
- const ll=k=>-out.reduce((t,o)=>t+(o.y?Math.log(pk(o,k)):Math.log(1-pk(o,k))),0)/out.length;
- const brier=k=>out.reduce((t,o)=>t+(pk(o,k)-o.y)**2,0)/out.length;
- let k=1,bv=Infinity;for(let x=0.6;x<=3.0001;x+=0.02){const v=ll(x)+0.5*(Math.log(x)/0.35)**2/out.length;if(v<bv){bv=v;k=+x.toFixed(2)}}
- const bins=kk=>[[.5,.6],[.6,.7],[.7,.8],[.8,.9],[.9,1.01]].map(([a,b])=>{const xs=out.map(o=>{const p=pk(o,kk);return p>=.5?{p,y:o.y}:{p:1-p,y:1-o.y}}).filter(x=>x.p>=a&&x.p<b);return {from:a,to:Math.min(b,1),n:xs.length,said:xs.length?+mean(xs.map(x=>x.p)).toFixed(3):null,won:xs.length?+mean(xs.map(x=>x.y)).toFixed(3):null}});
- return {league:S.league.league_id,season:S.league.season,games:out.length,weeks:new Set(out.map(o=>o.w)).size,k,
-  picked:+mean(out.map(o=>(o.z>0)===(o.y===1)?1:0)).toFixed(3),
-  before:{logloss:+ll(1).toFixed(4),brier:+brier(1).toFixed(4),bins:bins(1)},after:{logloss:+ll(k).toFixed(4),brier:+brier(k).toFixed(4),bins:bins(k)},t:Date.now()};
+   const sd=Math.sqrt(model.sd[g.a]**2+model.sd[g.b]**2);if(!(sd>0))continue;
+   out.push({w,pa:pj(g.a),pb:pj(g.b),fa:model.mu[g.a],fb:model.mu[g.b],sa,sb,sd,y:sa>sb?1:0})}}
+ if(out.length<12)return {league:S.league.league_id,season:S.league.season,games:out.length,k:1,a:1,note:'not enough finished games yet'};
+ // a: how much to trust Sleeper's projection against the team's own form (1 = projection only, as before)
+ const zz=(o,a)=>(a*(o.pa-o.pb)+(1-a)*(o.fa-o.fb))/o.sd;
+ const pk=(o,k,a)=>Math.min(1-1e-6,Math.max(1e-6,Phi(zz(o,a)/k)));
+ const ll=(k,a)=>-out.reduce((t,o)=>t+(o.y?Math.log(pk(o,k,a)):Math.log(1-pk(o,k,a))),0)/out.length;
+ const brier=(k,a)=>out.reduce((t,o)=>t+(pk(o,k,a)-o.y)**2,0)/out.length;
+ const mae=a=>mean(out.flatMap(o=>[Math.abs(a*o.pa+(1-a)*o.fa-o.sa),Math.abs(a*o.pb+(1-a)*o.fb-o.sb)]));
+ // mild pulls toward the old settings (k 1, a 1) so a few odd weeks can't swing it far
+ let k=1,a=1,bv=Infinity;for(let x=0.6;x<=3.0001;x+=0.02)for(let y=0;y<=1.0001;y+=0.05){const v=ll(x,y)+(0.5*(Math.log(x)/0.35)**2+0.5*((y-1)/0.4)**2)/out.length;if(v<bv){bv=v;k=+x.toFixed(2);a=+y.toFixed(2)}}
+ const bins=(kk,aa)=>[[.5,.6],[.6,.7],[.7,.8],[.8,.9],[.9,1.01]].map(([lo,hi])=>{const xs=out.map(o=>{const p=pk(o,kk,aa);return p>=.5?{p,y:o.y}:{p:1-p,y:1-o.y}}).filter(x=>x.p>=lo&&x.p<hi);return {from:lo,to:Math.min(hi,1),n:xs.length,said:xs.length?+mean(xs.map(x=>x.p)).toFixed(3):null,won:xs.length?+mean(xs.map(x=>x.y)).toFixed(3):null}});
+ return {league:S.league.league_id,season:S.league.season,games:out.length,weeks:new Set(out.map(o=>o.w)).size,k,a,
+  picked:+mean(out.map(o=>(zz(o,a)>0)===(o.y===1)?1:0)).toFixed(3),
+  before:{logloss:+ll(1,1).toFixed(4),brier:+brier(1,1).toFixed(4),mae:+mae(1).toFixed(2),bins:bins(1,1)},after:{logloss:+ll(k,a).toFixed(4),brier:+brier(k,a).toFixed(4),mae:+mae(a).toFixed(2),bins:bins(k,a)},t:Date.now()};
 }
 window.calibrateWins=calibrateWins;   // called by scripts/calibrate.mjs
 async function loadCalibration(s0){
  if(!/^https?:$/.test(location.protocol))return;
  try{const r=await fetch('calibration.json',{cache:'no-cache'});if(!r.ok)return;const d=await r.json();
-  if(d&&String(d.league)===String(s0.league.league_id)&&d.k>0){s0.winK=Math.min(3,Math.max(.6,+d.k));s0.calib=d}}catch(e){}
+  if(d&&String(d.league)===String(s0.league.league_id)&&d.k>0){s0.winK=Math.min(3,Math.max(.6,+d.k));if(d.a!=null&&isFinite(+d.a))s0.projBlend=Math.min(1,Math.max(0,+d.a));s0.calib=d}}catch(e){}
 }
 function winProb(model,a,b,w){const ma=w?muW(model,a,w):model.mu[a],mb=w?muW(model,b,w):model.mu[b];return Phi((ma-mb)/Math.sqrt(model.sd[a]**2+model.sd[b]**2))}
 
@@ -1095,7 +1103,7 @@ function teamProj(r,w){
  S._tp[key]=v;return v;
 }
 const useProj=()=>UI.sim.proj!==false&&!!S.proj;
-function muW(model,r,w){if(useProj()){const p=teamProj(r,w);if(p!=null&&p>0)return p}return model.mu[r]}
+function muW(model,r,w){if(useProj()){const p=teamProj(r,w);if(p!=null&&p>0){const a=S.projBlend;return a!=null&&a<1&&!wkLive(w)?a*p+(1-a)*model.mu[r]:p}}return model.mu[r]}
 async function loadHistory(){
  const s0=S;let id=S.league.previous_league_id;const out=[];let n=0;
  while(id&&id!=='0'&&n++<15){try{const lg=await j(`${API}/league/${id}`);if(!lg)break;
@@ -1146,7 +1154,9 @@ function setHero(h){
  h=h||{};
  const nw=S.newer&&S.newer.at(-1),past=nw?`<p class="pastnote">Old news: this is the ${esc(S.league.season)} season. <button type="button" class="pastbtn" data-league="${esc(nw.lg.league_id)}">Back to ${esc(nw.lg.season)} →</button></p>`:'';
  $('#heroBody').innerHTML=past+`<p class="kicker">${esc(h.kicker||leagueKicker())}</p><h1>${esc(h.title||S.league.name)}</h1>${h.intro?`<p class="intro">${esc(h.intro)}</p>`:''}${h.links?`<nav class="hlinks" aria-label="${esc(h.linksLabel||'Pages')}">${h.links}</nav>`:''}`;
- if(THEME==='weasel'){const a=heroArt(UI.tab),hb=$('#heroBody');hb.style.setProperty('--hmw',a.w*2+'px');hb.style.setProperty('--hmd',(a.w<=32?a.w*5:a.w*4)+'px');hb.insertAdjacentHTML('afterbegin',`<div class="hero-mascot hm-${esc(UI.tab)}" aria-hidden="true">${a.html}</div>`)}
+ const TW=themeHero();
+ if(TW)$('#heroBody').insertAdjacentHTML('afterbegin',`<p class="wkt-tag">This week: ${esc(TW.name)}</p>`);
+ if(THEME==='weasel'){const a=heroArt(UI.tab,TW),hb=$('#heroBody');hb.style.setProperty('--hmw',a.w*2+'px');hb.style.setProperty('--hmd',(a.w<=32?a.w*5:a.w*4)+'px');hb.insertAdjacentHTML('afterbegin',`<div class="hero-mascot hm-${esc(UI.tab)}" aria-hidden="true">${a.html}${wkProp(TW)}</div>`)}
  lineBreaks($('#heroBody'));
  const cur=$('#heroBody .hlinks [aria-current]');if(cur)cur.parentElement.scrollLeft=Math.max(0,cur.offsetLeft-cur.parentElement.offsetLeft-40);
 }
@@ -1209,10 +1219,10 @@ function lineBreaks(root){
   const w=document.createTreeWalker(p,NodeFilter.SHOW_TEXT),nodes=[];while(w.nextNode())nodes.push(w.currentNode);
   nodes.forEach((n,i)=>{
    if(n.parentElement.closest('button,select,label,code,.chip,.tag,.wl'))return;
-   const t=n.nodeValue,re=/([.!?…][”"’)]*)\s+(?=[“"‘(]?[A-Z0-9])/g,cuts=[];let m;
+   const t=n.nodeValue,re=/([.!?…][”"’)]*)\s+(?=[“"‘(]?[A-Z0-9]|\p{Extended_Pictographic})/gu,cuts=[];let m;
    while((m=re.exec(t))){const end=m.index+m[1].length;if(!LB_SKIP.test(t.slice(0,end)))cuts.push([end,re.lastIndex])}
    const tail=/([.!?…][”"’)]*)\s+$/.exec(t),nx=nodes[i+1];
-   if(tail&&nx&&/^[“"‘(]?[A-Z0-9]/.test(nx.nodeValue)&&!LB_SKIP.test(t.slice(0,tail.index+tail[1].length)))cuts.push([tail.index+tail[1].length,t.length]);
+   if(tail&&nx&&/^(?:[“"‘(]?[A-Z0-9]|\p{Extended_Pictographic})/u.test(nx.nodeValue)&&!LB_SKIP.test(t.slice(0,tail.index+tail[1].length)))cuts.push([tail.index+tail[1].length,t.length]);
    if(!cuts.length)return;
    const f=document.createDocumentFragment();let last=0;
    for(const [a,b] of cuts){const g=document.createElement('span');g.className='sb';f.append(t.slice(last,a),g);last=b}
@@ -1350,7 +1360,8 @@ function castSprite(name,cls,anim,px,over){const d=PX_CAST.spr[name],W=d.rows[0]
  const shut=anim&&d.eyes?`<g class="px-shut">${pxShut(d.eyes,PX_CAST.pal)}</g>`:'';
  return `<svg class="${cls||''}${anim?' px-anim':''}" viewBox="0 0 ${W} ${H}"${px?` width="${px}" height="${px*H/W}"`:''} shape-rendering="crispEdges" aria-hidden="true" focusable="false">${pxPaths(d.rows,PX_CAST.pal)}${shut}${over?`<g class="live-tag">${pxPaths(PX_CAST.spr[over].rows,PX_CAST.pal)}</g>`:''}</svg>`}
 // the big header weasel for each page (weasel-themed leagues only); w is the sprite's width in pixels
-function heroArt(tab){
+function heroArt(tab,TW){
+ if(TW&&TW.jersey&&tab==='week'){const keep=WZP.pal,J={};for(const [k,v] of Object.entries(TW.jersey))if(/^#[0-9a-f]{3,8}$/i.test(v))J[k]=v;WZP.pal={...keep,...J};const html=wzSprite(0,'',true);WZP.pal=keep;return {html,w:32}}
  if(tab==='whatif')return {html:crystalBall(),w:48};
  if(tab==='medbay')return {html:pixelNurse(),w:24};
  if(tab==='next')return {html:castSprite('reporter','',true,0,S&&!S.complete&&wkLive(S.curWeek)?'livetag':null),w:32};
@@ -1514,6 +1525,49 @@ const AWARD_LINES={
 const roastHarsh=()=>{const v=S&&LS.get('roast_'+S.league.league_id);return v?v==='harsh':THEME==='weasel'};
 const roastSet=P=>roastHarsh()?P.harsh:P.std;
 const roast=(pool,...key)=>pool[hashStr(key.join('|'))%pool.length];
+
+/* ---------------- weekly themes (Weasels leagues) ---------------- */
+/* week-themes.json is written once a week by a scheduled task: each finished week gets a theme from that
+   week's news, with its own colours, background, a prop for the weasel and lines for the prizes and stories.
+   One general news story (Irish first) sets the look; one NFL story joins it. Each gets a line in the summary,
+   and the headline, prize lines and story headlines riff on both.
+   Lines can use {top} {low} {topScore} {lowScore} {lowBest} {bench} {benchPts} {closeW} {closeL} {margin}. */
+let WKT=null;
+async function loadWeekThemes(){
+ if(window.__WKT__)WKT=window.__WKT__;
+ else if(/^https?:$/.test(location.protocol)){try{const r=await fetch('week-themes.json',{cache:'no-cache'});if(r.ok)WKT=await r.json()}catch(e){}}
+ if(WKT&&S&&UI.tab==='week')rerenderKeep();
+}
+const wkTheme=w=>THEME==='weasel'&&WKT&&S&&w?((WKT[S.league.league_id]||{})[w]||null):null;
+const heroWeek=()=>!S?null:UI.tab==='week'?(S.doneAll.length?(UI.wk&&S.hasW[UI.wk]?UI.wk:S.doneAll.at(-1)):null):UI.tab==='next'&&!S.complete?S.curWeek||null:null;
+function wkTok(t,w){if(!t)return '';if(!S.hasW[w]&&!(S.MP[w]&&S.rids.some(r=>S.SC[r][w]!=null)))return t;const d=wkData(w);if(!d||!d.R.length)return t;
+ const top=d.order[0],low=d.order.at(-1),real=d.games.filter(g=>!g.tie),cl=[...real].sort((a,b)=>a.m-b.m)[0],bw=[...d.R].sort((a,b)=>d.team[b].bench-d.team[a].bench)[0];
+ const V={top:tname(top),low:tname(low),topScore:fx(d.team[top].sc,2),lowScore:fx(d.team[low].sc,2),lowBest:fx(d.team[low].opt,2),bench:tname(bw),benchPts:fx(d.team[bw].bench,2),closeW:cl?tname(cl.win):'',closeL:cl?tname(cl.los):'',margin:cl?fx(cl.m,2):''};
+ return String(t).replace(/\{(\w+)\}/g,(m,k)=>k in V?V[k]:m)}
+// a themed line when this week's theme has one, otherwise the usual pool
+function wkLine(w,kind,id,pool,...key){const T=wkTheme(w),L=T&&T.lines&&T.lines[kind]&&T.lines[kind][id];if(L&&L.length){const t=wkTok(roast(L,...key),w);if(!/\{\w+\}/.test(t))return t}return roast(pool,...key)}
+const svgUrl=x=>`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' ${x}</svg>`)}")`;
+const WKT_BG={
+ snow:[svgUrl(`width='70' height='70'><g fill='#fff' fill-opacity='.55'><circle cx='8' cy='10' r='2'/><circle cx='40' cy='26' r='1.5'/><circle cx='22' cy='50' r='2.4'/><circle cx='58' cy='58' r='1.6'/><circle cx='60' cy='8' r='1.2'/><circle cx='34' cy='64' r='1'/></g>`),'70px 70px'],
+ bolts:[svgUrl(`width='150' height='130'><g fill='none' stroke='#f2c14e' stroke-width='2' stroke-linejoin='round' stroke-opacity='.3'><path d='M30 14l-7 14h8l-7 14'/><path d='M118 72l-7 14h8l-7 14'/></g>`),'150px 130px'],
+ confetti:[svgUrl(`width='80' height='80'><g fill-opacity='.7'><rect x='8' y='10' width='6' height='3' fill='#f2c14e' transform='rotate(25 11 11)'/><rect x='50' y='22' width='6' height='3' fill='#e0565b' transform='rotate(-30 53 23)'/><rect x='28' y='54' width='6' height='3' fill='#5bc0eb' transform='rotate(60 31 55)'/><rect x='64' y='64' width='6' height='3' fill='#7bd389'/></g>`),'80px 80px'],
+ stars:[svgUrl(`width='90' height='90'><g fill='#fff' fill-opacity='.7'><path d='M15 10l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5z'/><path d='M65 50l1 3 3 1-3 1-1 3-1-3-3-1 3-1z'/></g>`),'90px 90px'],
+ rain:[svgUrl(`width='40' height='40'><g stroke='#bfe3ff' stroke-opacity='.45' stroke-width='1.5'><path d='M8 4l-4 10M30 20l-4 10'/></g>`),'40px 40px'],
+ hearts:[svgUrl(`width='90' height='90'><g fill='#ff8fa3' fill-opacity='.5'><path d='M20 26c-6-5-10-8-10-12a5 5 0 0 1 10-1 5 5 0 0 1 10 1c0 4-4 7-10 12z'/></g>`),'90px 90px']};
+const PX_PROPS={"present":{"rows":["..................","....kkkk..kkkk....","...kYYYYkkYYYYk...","...kYWYYYYYYWYk...","...kYYYYyyYYYYk...",".kkkYYYYyyYYYYkkk.","kRRRRRRRyyRRRRRRRk","krrrrrrryyrrrrrrrk","krrrrrrryyrrrrrrrk",".kRWRRRRYYRRRRRRk.",".kRWRRRRYYRRRRRRk.",".kYYYYYYYYYYYYYYk.",".kRRRRRRYYRRRRRRk.",".kRRRRRRYYRRRRRRk.",".kRRRRRRYYRRRRRRk.",".kRRRRRRYYRRRRRRk.",".kRRRRRRYYRRRRRRk.","..kkkkkkkkkkkkkk.."],"pal":{"k":"#141012","R":"#c0392b","r":"#7d1f16","Y":"#f2c14e","y":"#a8782a","W":"#f6f6f0","G":"#2e8b57","g":"#1f6b3e"}},"tree":{"rows":[".......kYYk.......",".......kYYk.......",".......kYYk.......","......kgGGGk......","......kGGGGk......",".....kGGGGgGk.....",".....kGGGgYGk.....","....kGRGgGGGGk....","...kGGGgGGGGgGk...","....kGgGGRGgGk....","...kGgGGGGgRGGk...","..kGgGGGGgGGGGgk..","...kkGGRgGGGGkk...",".kkGGYGgGGGGRGGkk.","kgGGGGgGGGGgGGGGgk",".kkkkkkkrrkkkkkkk.",".......krrk.......","........kk........"],"pal":{"k":"#141012","R":"#c0392b","r":"#7d1f16","Y":"#f2c14e","y":"#a8782a","W":"#f6f6f0","G":"#2e8b57","g":"#1f6b3e"}}};
+function wkProp(T){const P=T&&T.prop&&PX_PROPS[T.prop];if(!P)return '';const W=P.rows[0].length,H=P.rows.length;return `<svg class="wkt-prop" viewBox="0 0 ${W} ${H}" shape-rendering="crispEdges" aria-hidden="true" focusable="false">${pxPaths(P.rows,P.pal)}</svg>`}
+function themeHero(){
+ const hero=document.querySelector('.hero');if(!hero)return null;
+ const T=wkTheme(heroWeek());
+ hero.classList.toggle('wkt',!!T);
+ for(const k of ['--hero-a','--hero-b','--wkt-bg','--wkt-bs','--wkt-acc'])hero.style.removeProperty(k);
+ if(!T)return null;
+ const P=T.palette||{},ok=c=>/^#[0-9a-f]{3,8}$/i.test(c||'');
+ if(ok(P.a))hero.style.setProperty('--hero-a',P.a);if(ok(P.b))hero.style.setProperty('--hero-b',P.b);if(ok(P.accent))hero.style.setProperty('--wkt-acc',P.accent);
+ const bg=(T.bg||[]).map(k=>WKT_BG[k]).filter(Boolean);
+ if(bg.length){hero.style.setProperty('--wkt-bg',bg.map(b=>b[0]).join(','));hero.style.setProperty('--wkt-bs',bg.map(b=>b[1]).join(','))}
+ return T;
+}
 function gifOptions(w,id){
  const P=GIFS&&GIFS.pool&&GIFS.pool[id];if(!P)return [];
  const s=String(S.league.season),SP=GIFS.picks&&GIFS.picks[s];
@@ -1523,7 +1577,7 @@ function gifOptions(w,id){
 }
 function memeSlot(w,slot,D,z){
  const who=andList(z.rids.map(r=>esc(tname(r))));
- return `<figure class="meme" data-gs="${slot}" data-w="${w}"><div class="meme-img" role="img" aria-label="${esc(`${D.name}: reaction GIF`)}"><span class="mq-e" aria-hidden="true">${D.e}</span></div><figcaption><span class="prize-tag">${D.e} ${esc(D.name)}</span><b class="prize-who">${who}</b><span class="prize-stat">${esc(z.top)} · ${esc(roast(roastSet(PRIZE_LINES)[D.id]||[D.bottom],S.league.league_id,w,D.id))}</span></figcaption></figure>`;
+ return `<figure class="meme" data-gs="${slot}" data-w="${w}"><div class="meme-img" role="img" aria-label="${esc(`${D.name}: reaction GIF`)}"><span class="mq-e" aria-hidden="true">${D.e}</span></div><figcaption><span class="prize-tag">${D.e} ${esc(D.name)}</span><b class="prize-who">${who}</b><span class="prize-stat">${esc(z.top)} · ${esc(wkLine(w,'prize',D.id,roastSet(PRIZE_LINES)[D.id]||[D.bottom],S.league.league_id,w,D.id))}</span></figcaption></figure>`;
 }
 function fillGifs(root){if(gifsOn()&&S)root.querySelectorAll('figure.meme[data-gs]').forEach(gifInto)}
 function gifInto(f){
@@ -1990,7 +2044,7 @@ function liveCard(w,cat,e,title,who,stat,quip,key){
  const P=GIFS&&GIFS.pool&&GIFS.pool[cat],ids=P?Object.keys(P).sort():[],gid=ids.length?ids[hashStr(`${S.league.season}|${w}|${cat}|${key}`)%ids.length]:'';
  return `<figure class="meme" data-gs="${cat}" data-w="${w}"${gid?` data-gid="${gid}"`:''}><div class="meme-img" role="img" aria-label="${esc(title)}: reaction GIF"><span class="mq-e" aria-hidden="true">${e}</span></div><figcaption><span class="prize-tag">${e} ${esc(title)}</span><b class="prize-who">${who}</b><span class="prize-stat">${esc(stat)} · ${esc(quip)}</span></figcaption></figure>`}
 function liveSummary(w,stakes,LT,P){
- const L=S.live&&S.live.w===w?S.live.T:null,n=tname,cards=[],quip=(k,key)=>roast(roastSet(LIVE_QUIPS)[k],w,k,key);
+ const L=S.live&&S.live.w===w?S.live.T:null,n=tname,cards=[],quip=(k,key)=>wkLine(w,'live',k,roastSet(LIVE_QUIPS)[k],w,k,key);
  const left=r=>{const m=S.MP[w][r];return m.starters.filter((p,i)=>p&&p!=='0'&&(L&&L[teamOf(p)]?L[teamOf(p)].rem>0:(m.sp[i]||0)===0)).length};
  const tms=S.rids.filter(r=>LT[r]).sort((a,b)=>LT[b].pts-LT[a].pts);
  if(!tms.length||!(LT[tms[0]].pts>0))return '';
@@ -2200,6 +2254,9 @@ function vWeek(){
  s.push(`Benches held ${fx(d.benchTot,2)}${bv.length>2?(d.benchTot>=Math.max(...bv)?', the most of the season. Criminal':d.benchTot<=Math.min(...bv)?', the least of the season. Small mercies':''):''}.`);
  if(!d.isPO&&d.after.n){const L=d.after.seeds[0];s.push(`${n(L)} leads at ${recStr(d.after.T[L])}.`)}
  const left=S.regEnd-w;if(!d.isPO&&left>0&&S.nPO)s.push(`${left} regular-season week${left>1?'s':''} left.`);
+ const TW=wkTheme(w);if(TW&&TW.title)title=wkTok(TW.title,w);
+ // the week's two news items, one general and one NFL, a line each at the top of the summary
+ if(TW&&Array.isArray(TW.news))s.unshift(...TW.news.slice(0,2).map(x=>`${x.kind==='nfl'?'🏈':'📰'} ${x.line}`));
  HERO={kicker:`${S.league.name} · Week ${w}${d.isPO?' · Playoffs':''} · ${S.league.season} Season · ${S.N}-Team ${scoringLabel()}`,title,intro:s.join(' '),
   links:weeks.map(v=>`<a class="hlink" href="#week-${v}" ${v===w?'aria-current="page"':''}>Week ${v}</a>`).join('')+(S.curWeek&&!S.complete?`<a class="hlink" href="#next">Week ${S.curWeek} ${wkLive(S.curWeek)?'(live)':'preview'} →</a>`:''),linksLabel:'Review weeks'};
  let h=jump([['s-prize-review','Prizes'],['s-the-team-sheet','Awards'],['s-the-big-stories','Stories'],['s-the-results','Results'],['s-the-table','Table'],['s-what-the-bench-cost','Bench'],['s-the-wire','Pickups'],d.tx.some(t=>t.type==='trade')?['s-trade-talk','Trade talk']:null]);
@@ -2227,23 +2284,23 @@ function vWeek(){
  // stories
  let st='';
  {const g=gameOf(top),opp=g?(g.a===top?g.b:g.a):null,t3=topT.st.slice(0,3);
-  st+=story({feature:true,tag:'Game ball',who:`${n(top)} ${fx(topT.sc,2)}${opp!=null?` · ${n(opp)} ${fx(S.SC[opp][w],2)}`:''}`,head:`Top score of week ${w}. ${roast(roastSet(STORY_LINES).top,S.league.league_id,w,'top')}`,
+  st+=story({feature:true,tag:'Game ball',who:`${n(top)} ${fx(topT.sc,2)}${opp!=null?` · ${n(opp)} ${fx(S.SC[opp][w],2)}`:''}`,head:`Top score of week ${w}. ${wkLine(w,'story','top',roastSet(STORY_LINES).top,S.league.league_id,w,'top')}`,
    p:[`${t3.map(x=>`${pname(x.p)} ${fx(x.s,2)}`).join(', ')}. ${topT.perfect?`${n(top)} started the best possible lineup, too.`:`${n(top)} still left ${fx(topT.bench,2)} on the bench${topT.swap?`, with ${pname(topT.swap.inP)} (${fx(topT.swap.inS,2)}) sitting while ${pname(topT.swap.out)} (${fx(topT.swap.outS,2)}) started`:''}.`}`,
     g&&!g.tie?(g.win===top?`${n(top)} beat ${n(opp)} by ${fx(g.m,2)}${d.after.n&&!d.isPO?` and is ${recStr(d.after.T[top])}`:''}.`:`And ${n(top)} lost anyway, to ${n(opp)}, by ${fx(g.m,2)}. Some weeks.`):null],
    figs:[figT(fx(topT.sc,2),'Total'),t3[0]?figT(fx(t3[0].s,2),esc(shortName(t3[0].p))):'',figT(fx(topT.bench,2),'On the bench'),figT(d.after.n&&!d.isPO?recStr(d.after.T[top]):ordn(d.rank[top]),d.after.n&&!d.isPO?'Record':'Rank')]})}
  {const g=gameOf(low),opp=g?(g.a===low?g.b:g.a):null,worst=[...lowT.st].sort((a,b)=>a.s-b.s)[0],bb=lowT.benchP[0];
   const oppS=opp!=null?S.SC[opp][w]:null;
-  st+=story({tag:'The wooden spoon',who:n(low),head:`${fx(lowT.sc,2)}. ${roast(roastSet(STORY_LINES).low,S.league.league_id,w,'low')}`,
+  st+=story({tag:'The wooden spoon',who:n(low),head:`${fx(lowT.sc,2)}. ${wkLine(w,'story','low',roastSet(STORY_LINES).low,S.league.league_id,w,'low')}`,
    p:[`${worst?`${pname(worst.p)} started and scored ${fx(worst.s,2)}.`:''}${bb&&bb.s>0?` On the bench, ${pname(bb.p)} had ${fx(bb.s,2)}.`:''} ${poss(n(low))} best possible lineup was ${fx(lowT.opt,2)}${oppS!=null?`, which ${lowT.opt>oppS?`would have beaten ${n(opp)}`:`still loses to ${poss(n(opp))} ${fx(oppS,2)}`}`:''}.`],
    figs:[figT(fx(lowT.sc,2),'Total'),worst?figT(fx(worst.s,2),esc(shortName(worst.p))+', started'):'',bb?figT(fx(bb.s,2),esc(shortName(bb.p))+', benched'):'',figT(fx(lowT.opt,2),'Best possible')]})}
  if(close&&close.m<10){const lt=d.team[close.los],sw=lt.swap;
-  st+=story({tag:'Photo finish',who:`${n(close.win)} ${fx(close.ws,2)} · ${n(close.los)} ${fx(close.ls,2)}`,head:`By ${fx(close.m,2)}. ${roast(roastSet(STORY_LINES).close,S.league.league_id,w,'close')}`,
+  st+=story({tag:'Photo finish',who:`${n(close.win)} ${fx(close.ws,2)} · ${n(close.los)} ${fx(close.ls,2)}`,head:`By ${fx(close.m,2)}. ${wkLine(w,'story','close',roastSet(STORY_LINES).close,S.league.league_id,w,'close')}`,
    p:[sw&&sw.g>close.m?`Starting ${pname(sw.inP)} (${fx(sw.inS,2)}) over ${pname(sw.out)} (${fx(sw.outS,2)}) would have won it for ${n(close.los)} by ${fx(sw.g-close.m,2)}.`:`${n(close.los)} had no single swap on the bench that wins it. The best possible lineup was ${fx(lt.opt,2)}.`]})}
  const shouldWin=real.filter(g=>d.team[g.los].opt>g.ws&&g!==close);
- if(shouldWin.length)st+=story({tag:'Self-inflicted',head:roast(roastSet(STORY_LINES).self,S.league.league_id,w,'self'),p:shouldWin.map(g=>{const t=d.team[g.los];return `${n(g.los)} lost to ${n(g.win)} by ${fx(g.m,2)} with ${fx(t.opt,2)} available${t.swap?`: ${pname(t.swap.inP)} scored ${fx(t.swap.inS,2)} on the bench while ${pname(t.swap.out)} started and scored ${fx(t.swap.outS,2)}`:''}.`})});
+ if(shouldWin.length)st+=story({tag:'Self-inflicted',head:wkLine(w,'story','self',roastSet(STORY_LINES).self,S.league.league_id,w,'self'),p:shouldWin.map(g=>{const t=d.team[g.los];return `${n(g.los)} lost to ${n(g.win)} by ${fx(g.m,2)} with ${fx(t.opt,2)} available${t.swap?`: ${pname(t.swap.inP)} scored ${fx(t.swap.inS,2)} on the bench while ${pname(t.swap.out)} started and scored ${fx(t.swap.outS,2)}`:''}.`})});
  // 'Frauds and victims' was dropped: the Robbed and Stole one prizes say the same thing
  {const worst=[...d.R].sort((a,b)=>d.team[b].bench-d.team[a].bench)[0],t=d.team[worst],g=gameOf(worst);
-  if(t&&t.bench>5&&worst!==low)st+=story({tag:'Manager of the week (derogatory)',who:n(worst),head:`${fx(t.bench,2)} ${roast(roastSet(STORY_LINES).bench,S.league.league_id,w,'bench')}`,p:[`The most points left sitting in week ${w}.${t.swap?` The worst of it: ${pname(t.swap.inP)} scored ${fx(t.swap.inS,2)} on the bench while ${pname(t.swap.out)} started and scored ${fx(t.swap.outS,2)}.`:''}${g&&!g.tie&&g.win===worst?` ${n(worst)} won anyway.`:''}`],figs:[figT(fx(t.sc,2),'Scored'),figT(fx(t.bench,2),'Benched'),figT(fx(t.opt,2),'Best possible')]})}
+  if(t&&t.bench>5&&worst!==low)st+=story({tag:'Manager of the week (derogatory)',who:n(worst),head:`${fx(t.bench,2)} ${wkLine(w,'story','bench',roastSet(STORY_LINES).bench,S.league.league_id,w,'bench')}`,p:[`The most points left sitting in week ${w}.${t.swap?` The worst of it: ${pname(t.swap.inP)} scored ${fx(t.swap.inS,2)} on the bench while ${pname(t.swap.out)} started and scored ${fx(t.swap.outS,2)}.`:''}${g&&!g.tie&&g.win===worst?` ${n(worst)} won anyway.`:''}`],figs:[figT(fx(t.sc,2),'Scored'),figT(fx(t.bench,2),'Benched'),figT(fx(t.opt,2),'Best possible')]})}
  const big=d.starters.filter(x=>x.s>=30),bigL=(big.length?big:d.starters.slice(0,7)).slice(0,10);
  const PW=S.proj&&S.proj[w];if(!PW)loadProjWeek(w);
  const busts=PW?d.starters.filter(x=>PW[x.p]>0).map(x=>({...x,pj:PW[x.p],df:x.s-PW[x.p]})).filter(x=>x.df<0).sort((a,b)=>a.df-b.df).slice(0,5):[];
@@ -2376,7 +2433,9 @@ function calibHTML(){
  const row=b=>b.n?`<tr><td>${Math.round(b.from*100)}–${Math.round(Math.min(b.to,1)*100)}%</td><td class="n">${b.n}</td><td class="n">${pc(b.said)}</td><td class="n">${pc(b.won)}</td></tr>`:'';
  const tbl=x=>`<table class="tbl"><thead><tr><th>Favourite given</th><th class="n">Games</th><th class="n">Said</th><th class="n">Won</th></tr></thead><tbody>${x.bins.map(row).join('')}</tbody></table>`;
  const dir=c.k>1.05?`Straight from the projections, the odds were too sure of themselves, so every spread is widened ×${fx(c.k,2)}.`:c.k<0.95?`Straight from the projections, the odds were too timid, so every spread is narrowed ×${fx(c.k,2)}.`:'The raw odds already matched the results, so they are used as they are.';
- return `<p>Tested on ${c.games} games from ${c.weeks} finished weeks, each predicted as it would have been before kickoff. The favourite won ${pc(c.picked)} of them. ${dir} Log loss (lower is better) went from ${fx(c.before.logloss,3)} to ${fx(c.after.logloss,3)}.</p><div class="dgrid"><div class="dcard"><h3>Before</h3>${tbl(c.before)}</div><div class="dcard"><h3>After</h3>${tbl(c.after)}</div></div><p class="sm">Rechecked every day by a GitHub job as weeks finish. Sleeper’s own win chances aren’t public, so these come from Sleeper’s projections and each team’s usual week-to-week swing.</p>`;
+ const mix=c.a!=null&&c.a<0.995?` Projections are also blended with each team’s recent form: ${pc(c.a)} Sleeper’s projection, ${pc(1-c.a)} form.`:'';
+ const err=c.before.mae!=null?` Team totals were off by ${fx(c.before.mae,1)} points on average${c.after.mae!=null&&c.after.mae<c.before.mae-0.05?`, ${fx(c.after.mae,1)} after the blend`:''}.`:'';
+ return `<p>Tested on ${c.games} games from ${c.weeks} finished weeks, each predicted as it would have been before kickoff. The favourite won ${pc(c.picked)} of them. ${dir}${mix}${err} Log loss (lower is better) went from ${fx(c.before.logloss,3)} to ${fx(c.after.logloss,3)}.</p><div class="dgrid"><div class="dcard"><h3>Before</h3>${tbl(c.before)}</div><div class="dcard"><h3>After</h3>${tbl(c.after)}</div></div><p class="sm">Rechecked every night by a GitHub job, before the nightly theme update. Sleeper’s own win chances aren’t public, so these come from Sleeper’s projections and each team’s usual week-to-week swing.</p>`;
 }
 /* ---------------- medical bay: retro handheld-RPG styling, original pixel art ---------------- */
 function pixelPatient(){
@@ -2466,6 +2525,7 @@ function vNext(){
  const topProj=[...S.rids].filter(r=>games.some(g=>g.a===r||g.b===r)).sort((a,b)=>proj(b)-proj(a))[0];
  if(topProj!=null)intro.push(`${tname(topProj)} projects highest, ${fx(proj(topProj),1)}.`);
  if(S.my&&sim&&!isPO){const mp=sim.T[S.my].po,E0=(exactRace()||{teams:{}}).teams[S.my];intro.push(E0&&E0.clinched||mp>=1?`You've clinched ${PO_WORD().spot}.`:E0&&E0.eliminated||mp<=0?PO_WORD().outS:`You're at ${pc1(mp)} to make the ${THEME==='weasel'?'Championship':'playoffs'}.`)}
+ {const TW=wkTheme(w);if(TW&&Array.isArray(TW.news))intro.unshift(...TW.news.slice(0,2).map(x=>`${x.kind==='nfl'?'🏈':'📰'} ${x.line}`))}
  HERO={kicker:`${S.league.name} · Week ${w} ${wkLive(w)?'(live)':'preview'} · ${S.league.season} Season`,title:gotw?`${isPO?'':'Game of the week: '}${tname(gotw.g.a)} v ${tname(gotw.g.b)}`:`Week ${w} ${wkLive(w)?'(live)':'preview'}`,intro:intro.join(' '),links:`<a class="hlink" href="#week">← Week ${S.done} review</a><a class="hlink" href="#playoffs">Playoff machine</a>`};
  let h=jump([wkLive(w)?['s-live-summary','Live']:null,['s-the-games','Games'],sim&&!isPO?['s-road-to-glory','Road to glory']:null,sim&&!isPO?['s-what-each-of-you-needs','What you need']:null]);
  h+='<!--LIVESUM-->';
@@ -2765,7 +2825,7 @@ $('#idform').addEventListener('submit',e=>{e.preventDefault();const v=$('#lid').
 
 /* ---------------- start ---------------- */
 (async()=>{
- loadGifs();
+ loadGifs();loadWeekThemes();
  $('#uname').value=QS.get('user')||LS.get('user')||'';
  try{STATE=await j(API+'/state/nfl')}catch(e){fail(e);STATE={season:String(new Date().getFullYear())};return}
  const cur=+(STATE.league_season||STATE.season)||new Date().getFullYear();

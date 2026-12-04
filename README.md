@@ -42,6 +42,11 @@ The GIF and player-list jobs only change data files, so they commit to `main` di
   a link to the group chat. Off until you add a `RECAP_WEBHOOK` repository secret: a Discord or Slack
   webhook URL, `groupme:<bot id>`, or `telegram:<bot token>:<chat id>`. `recap-posted.json` remembers
   which weeks went out. Run "Post weekly recap" by hand with "force" to send the latest week again.
+- `week-themes.json`: each week's theme for Weasels leagues (one general story and one NFL story, the
+  look, and themed lines). Written by a scheduled task in Claude every night at about 1am Vancouver time;
+  `scripts/check-themes.mjs` checks it before anything goes live
+- `snapshot.json`: the week's scores for that task, saved nightly by `scripts/snapshot.mjs` and
+  `.github/workflows/snapshot.yml`, which also rechecks the win chances (`calibration.json`)
 - `tests/`: the site tests and their made-up league data; `.github/workflows/publish.yml` runs them
 - `.nojekyll`: tells GitHub Pages to serve the files as-is
 

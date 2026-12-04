@@ -1,0 +1,51 @@
+name: Nightly snapshot and calibration
+
+# Every night, shortly before the nightly theme task (a scheduled task in Claude at about 1am
+# Vancouver time), this saves the week's scores to snapshot.json for that task to read, since it
+# can't reach Sleeper or ESPN itself, and rechecks the win chances and projection blend against
+# every finished week (calibration.json, which the site reads).
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '20 6 * * *'
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: snapshot
+  cancel-in-progress: false
+
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Save this week's scores to snapshot.json
+        run: node scripts/snapshot.mjs || echo "Snapshot not updated"
+      - name: Recheck the win chances and the projection blend
+        run: |
+          npm i --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+          node scripts/calibrate.mjs || echo "Calibration not updated"
+      - name: Commit if anything changed
+        id: commit
+        run: |
+          [ -f snapshot.json ] && git add snapshot.json
+          [ -f calibration.json ] && git add calibration.json
+          if git diff --cached --quiet; then echo "No change"; echo "changed=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Nightly snapshot and calibration"
+          git pull --rebase origin main
+          git push
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+      - name: Republish the site
+        if: steps.commit.outputs.changed == 'true'
+        run: gh api -X POST "repos/${GITHUB_REPOSITORY}/pages/builds" || echo "Pages will pick it up on the next build"
+        env:
+          GH_TOKEN: ${{ github.token }}
