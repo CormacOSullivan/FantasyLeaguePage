@@ -557,6 +557,7 @@ details.how div{color:var(--ink-2);max-width:75ch;font-size:15px}
 .hero-mascot .wkt-prop{position:absolute;left:-38%;bottom:-8%;width:52%;height:auto;filter:drop-shadow(0 3px 6px rgba(0,0,0,.4))}
 :root[data-lt=weasel][data-wkt] body{background-image:var(--wkt-page,none);background-size:220px 220px}
 .hero.wkt .hero-pad{position:relative;z-index:1;height:50px;background-image:var(--wkt-strip,none);background-repeat:repeat-x;background-position:left max(4vw,16px) bottom 6px;background-size:auto 38px}
+.aw-pics{display:flex;flex:none}.aw-pics .aw-pic{flex:none;border:3px solid var(--surface);box-sizing:content-box}.aw-pics .aw-pic+.aw-pic{margin-left:-16px}.aw-pics.n2 .aw-pic{width:52px;height:52px}.aw-pics.n3 .aw-pic{width:44px;height:44px}
 </style>
 </head>
 <body>
@@ -2461,10 +2462,10 @@ function seasonAwards(){
  {const PA={top:'Top dog of top dogs',low:'Spoon collector',nap:'Serial bench warmer',ghost:'Most haunted',close:'Houdini',heart:'Heartbreak kid',blow:'Punching bag',robbed:'Most robbed',thief:'Serial thief',carried:'Piggyback champion',brain:'Mastermind',wire:'Wire wizard of the year'};
   const C={};for(const w of weeks)for(const z of weekPrizes(w))for(const r of z.rids)(C[z.id]=C[z.id]||{})[r]=(C[z.id][r]||0)+1;
   for(const p of PRIZES){const c=C[p.id];if(!c)continue;const m=Math.max(...Object.values(c));if(!(m>0))continue;const win=Object.keys(c).filter(r=>c[r]===m).map(Number);if(win.length>3)continue;   // no clear winner yet
-   (p.g>0?A.prz.good:A.prz.bad).push({e:p.e,name:PA[p.id]||`Most ${p.name}`,r:win[0],who:andList(win.map(n)),stat:`${p.name} ${m===1?'once':m===2?'twice':m+' times'}${win.length>1?' each':''}`,quip:aq('p_'+p.id)})}}
+   (p.g>0?A.prz.good:A.prz.bad).push({e:p.e,name:PA[p.id]||`Most ${p.name}`,r:win[0],rs:win,who:andList(win.map(n)),stat:`${p.name} ${m===1?'once':m===2?'twice':m+' times'}${win.length>1?' each':''}`,quip:aq('p_'+p.id)})}}
  return A;
 }
-function awardCard(a){return `<div class="dcard award"><div class="aw-top">${a.pid?playerPic(a.pid):mgrPic(a.r)}<span class="aw-e" aria-hidden="true">${a.e}</span></div><h3>${esc(a.name)}</h3><p class="award-who">${esc(a.who)}</p><p class="sm">${esc(a.stat)}</p><p class="dc-note">${esc(a.quip)}</p></div>`}
+function awardCard(a){return `<div class="dcard award"><div class="aw-top">${a.pid?playerPic(a.pid):a.rs&&a.rs.length>1?`<span class="aw-pics n${Math.min(a.rs.length,3)}">${a.rs.slice(0,3).map(mgrPic).join('')}</span>`:mgrPic(a.r)}<span class="aw-e" aria-hidden="true">${a.e}</span></div><h3>${esc(a.name)}</h3><p class="award-who">${esc(a.who)}</p><p class="sm">${esc(a.stat)}</p><p class="dc-note">${esc(a.quip)}</p></div>`}
 function vAwards(){
  if(!S.doneAll.length)return noData();
  const A=seasonAwards(),fin=S.complete;
@@ -2479,7 +2480,8 @@ async function shareAwards(){
  if(!groups.length)return;
  try{await document.fonts.ready}catch(e){}
  const all=groups.flatMap(g=>g[1]);
- const pics=await Promise.all(all.map(a=>a.pid?loadPic(playerPicSrc(a.pid)):(S.T[a.r]&&S.T[a.r].avatar?loadPic(`https://sleepercdn.com/avatars/thumbs/${S.T[a.r].avatar}`):Promise.resolve(null))));
+ const avOf=r=>S.T[r]&&S.T[r].avatar?loadPic(`https://sleepercdn.com/avatars/thumbs/${S.T[r].avatar}`):Promise.resolve(null);
+ const pics=await Promise.all(all.map(a=>a.pid?loadPic(playerPicSrc(a.pid)):a.rs&&a.rs.length>1?Promise.all(a.rs.slice(0,3).map(avOf)):avOf(a.r)));
  const picOf=new Map(all.map((a,i)=>[a,pics[i]]));
  const css=getComputedStyle(document.documentElement),v=k=>css.getPropertyValue(k).trim(),disp=v('--disp')||'sans-serif',text=v('--text')||'sans-serif';
  const W=1080,X0=190,maxW=W-X0-60,meas=document.createElement('canvas').getContext('2d');meas.font=`400 26px ${text}`;
@@ -2498,10 +2500,13 @@ async function shareAwards(){
   x.fillStyle='#f2a65a';x.fillRect(60,y,W-120,3);x.font=`700 28px ${text}`;x.fillText(title,60,y+42);y+=80;
   for(const a of L){
    const im=picOf.get(a),cx=60+48,cy=y+18;
-   x.save();x.beginPath();x.arc(cx,cy,48,0,Math.PI*2);x.closePath();x.fillStyle='#4a3324';x.fill();x.clip();
-   if(im){const s=Math.min(im.naturalWidth,im.naturalHeight);x.drawImage(im,(im.naturalWidth-s)/2,(im.naturalHeight-s)/2,s,s,cx-48,cy-48,96,96)}
-   else{x.fillStyle='#f2e6cf';x.font=`700 34px ${text}`;x.textAlign='center';x.fillText(a.pid?(pinfo(a.pid).pos||'?'):((S.T[a.r]||{}).ini||'?'),cx,cy+12);x.textAlign='left'}
-   x.restore();x.font='34px sans-serif';x.fillText(a.e,cx+28,cy+52);
+   // one circle, or for a shared award up to three smaller overlapping ones
+   const circ=(img,ccx,rad,fb)=>{x.save();x.beginPath();x.arc(ccx,cy,rad,0,Math.PI*2);x.closePath();x.fillStyle='#4a3324';x.fill();x.lineWidth=4;x.strokeStyle=THEME==='weasel'?'#2b1b12':'#111';x.stroke();x.clip();
+    if(img){const s=Math.min(img.naturalWidth,img.naturalHeight);x.drawImage(img,(img.naturalWidth-s)/2,(img.naturalHeight-s)/2,s,s,ccx-rad,cy-rad,rad*2,rad*2)}
+    else{x.fillStyle='#f2e6cf';x.font=`700 ${Math.round(rad*.7)}px ${text}`;x.textAlign='center';x.fillText(fb,ccx,cy+rad*.25);x.textAlign='left'}
+    x.restore()};
+   if(Array.isArray(im)){const k=im.length,rad=k>2?30:38,step=k>2?34:42;im.forEach((g,i)=>circ(g,cx-((k-1)*step)/2+i*step,rad,(S.T[a.rs[i]]||{}).ini||'?'))}
+   else circ(im,cx,48,a.pid?(pinfo(a.pid).pos||'?'):((S.T[a.r]||{}).ini||'?'));x.font='34px sans-serif';x.fillText(a.e,cx+28,cy+52);
    x.fillStyle='#f2a65a';x.font=`700 26px ${text}`;x.fillText(a.name.toUpperCase(),X0,y-6);
    x.fillStyle='#fff';x.font=`700 38px ${disp}`;x.fillText(a.who.length>40?a.who.slice(0,39)+'…':a.who,X0,y+34);
    x.fillStyle='#d9c7b5';x.font=`400 26px ${text}`;wrap(a.stat).forEach((l,li)=>x.fillText(l,X0,y+68+li*32));
