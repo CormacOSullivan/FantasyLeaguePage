@@ -1955,8 +1955,8 @@ function vWeek(){
  // 'Frauds and victims' was dropped: the Robbed and Stole one prizes say the same thing
  {const worst=[...d.R].sort((a,b)=>d.team[b].bench-d.team[a].bench)[0],t=d.team[worst],g=gameOf(worst);
   if(t&&t.bench>5&&worst!==low)st+=story({tag:'Manager of the week (derogatory)',who:n(worst),head:`${fx(t.bench,2)} left rotting on the bench`,p:[`The most points left sitting in week ${w}.${t.swap?` The worst of it: ${pname(t.swap.inP)} scored ${fx(t.swap.inS,2)} on the bench while ${pname(t.swap.out)} started and scored ${fx(t.swap.outS,2)}.`:''}${g&&!g.tie&&g.win===worst?` ${n(worst)} won anyway.`:''}`],figs:[figT(fx(t.sc,2),'Scored'),figT(fx(t.bench,2),'Benched'),figT(fx(t.opt,2),'Best possible')]})}
- const onSheet=new Set(d.sheet.map(x=>x.best.p)),big=d.starters.filter(x=>x.s>=30&&!onSheet.has(x.p)),bigL=(big.length?big:d.starters.filter(x=>!onSheet.has(x.p)).slice(0,6)).slice(0,10);
- st+=`<div class="dgrid"><div class="dcard"><h3>${big.length?'Also over thirty':'Next best starters'}</h3><ul class="list mt8">${bigL.map(x=>`<li><span>${esc(pname(x.p))} <small>for ${esc(n(x.r))}</small></span><b>${fx(x.s,2)}</b></li>`).join('')}</ul></div>
+ const big=d.starters.filter(x=>x.s>=30),bigL=(big.length?big:d.starters.slice(0,7)).slice(0,10);
+ st+=`<div class="dgrid"><div class="dcard"><h3>${big.length?'Thirty-point starters':'Top starters'}</h3><ul class="list mt8">${bigL.map(x=>`<li><span>${esc(pname(x.p))} <small>for ${esc(n(x.r))}</small></span><b>${fx(x.s,2)}</b></li>`).join('')}</ul></div>
  <div class="dcard"><h3>League average, by week</h3><p class="dc-sub">Week ${w}: ${fx(d.avgBy.at(-1).a,2)}</p>${colsChart(d.avgBy.map(x=>({x:'Wk '+x.w,k:x.w,v:x.a})),w,v=>fx(v,1))}</div></div>`;
  h+=sec('The big stories','',st);
  // results
