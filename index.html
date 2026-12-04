@@ -1186,7 +1186,7 @@ function header(){
  <div class="seg"><span class="lbl" id="namesLbl">Show names as</span><div class="chips" role="group" aria-labelledby="namesLbl"><button class="chip" type="button" data-names="team" aria-pressed="${UI.names!=='user'}">Team names</button><button class="chip" type="button" data-names="user" aria-pressed="${UI.names==='user'}">Usernames</button></div></div>
  <div class="seg"><span class="lbl" id="linesLbl">Paragraphs</span><div class="chips" role="group" aria-labelledby="linesLbl"><button class="chip" type="button" data-lines="1" aria-pressed="${UI.lines}">Bullet points</button><button class="chip" type="button" data-lines="0" aria-pressed="${!UI.lines}">Normal</button></div></div>
  <div class="seg"><span class="lbl" id="ltLbl">Theme for this league</span><div class="chips" role="group" aria-labelledby="ltLbl">${[['auto','Auto'],['classic','Classic'],...Object.entries(THEMES).map(([k,v])=>[k,v.label])].map(([k,l])=>`<button class="chip" type="button" data-ltheme="${k}" aria-pressed="${themePick()===k}">${l}</button>`).join('')}</div></div>
- <div class="seg"><span class="lbl" id="rsLbl">Roasts for this league</span><div class="chips" role="group" aria-labelledby="rsLbl">${[['std','Standard'],['harsh','Irish harsh']].map(([k,l])=>`<button class="chip" type="button" data-roast="${k}" aria-pressed="${(roastHarsh()?'harsh':'std')===k}">${l}</button>`).join('')}</div><span class="sm">Irish harsh swears. It’s the default in Weasels leagues; this only changes it on this device.</span></div>
+ <div class="seg"><span class="lbl" id="rsLbl">Roasts for this league</span><div class="chips" role="group" aria-labelledby="rsLbl">${[['std','Standard'],['harsh','Irish harsh']].map(([k,l])=>`<button class="chip" type="button" data-roast="${k}" aria-pressed="${(roastHarsh()?'harsh':'std')===k}">${l}</button>`).join('')}</div><span class="sm">Irish harsh swears. Standard is the default; this only changes it on this device.</span></div>
  ${THEME==='weasel'?`<div class="seg"><span class="lbl" id="wtLbl">Weekly themes</span><div class="chips" role="group" aria-labelledby="wtLbl">${[['on','On'],['off','Off']].map(([k,l])=>`<button class="chip" type="button" data-wkton="${k}" aria-pressed="${(wktOn()?'on':'off')===k}">${l}</button>`).join('')}</div><span class="sm">Each week’s news theme: colours, header and lines. Off brings back the normal look on this device.</span></div>`:''}
  ${web?'<button class="btn ghost" id="share" type="button">Copy league link</button>':''}`;
  $('#tabs').innerHTML=NAV.map(([k,l])=>`<a href="#${k}" data-tab="${k}">${navLabel(k,l)}</a>`).join('');
@@ -1561,7 +1561,10 @@ const AWARD_LINES={
   mvp:['Did all the work while the rest sat on their arse.','Dragged a whole roster of passengers.','Deserves a cut of the prize money.'],goty:['Single-handedly ruined someone’s week.','A one-player demolition job.','Someone still has nightmares.'],
   steal:['Lucky pick, ya chancer.','Even a clown gets one right.','Drafted by a genius. Or by accident.'],bust:['Drafted with confidence, played like shite.','Should be refunded. So should the manager.','A wasted pick and a wasted season.'],
   ghost:['Zero after zero, and you kept starting them, ya muppet.','Started every week by a clown.','Started like a starter, scored like a ghost.']}};
-const roastHarsh=()=>{const v=S&&LS.get('roast_'+S.league.league_id);return v?v==='harsh':THEME==='weasel'};
+const roastHarsh=()=>{const v=S&&LS.get('roast_'+S.league.league_id);return v==='harsh'};   // Standard unless switched on in settings
+// in Standard, themed lines with swearing are skipped (the weekly themes are written Irish harsh)
+const SWEAR=/\b(shite|bollocks|bollocksed|bellend|wankers?|gobshites?|arse|arses|arseways|bastards?|piss|pissing)\b/i;
+const cleanLine=t=>roastHarsh()||!SWEAR.test(t||'');
 const roastSet=P=>roastHarsh()?P.harsh:P.std;
 const roast=(pool,...key)=>pool[hashStr(key.join('|'))%pool.length];
 
@@ -1586,7 +1589,7 @@ function wkTok(t,w){if(!t)return '';if(!S.hasW[w]&&!(S.MP[w]&&S.rids.some(r=>S.S
  const V={top:tname(top),low:tname(low),topScore:fx(d.team[top].sc,2),lowScore:fx(d.team[low].sc,2),lowBest:fx(d.team[low].opt,2),bench:tname(bw),benchPts:fx(d.team[bw].bench,2),closeW:cl?tname(cl.win):'',closeL:cl?tname(cl.los):'',margin:cl?fx(cl.m,2):''};
  return String(t).replace(/\{(\w+)\}/g,(m,k)=>k in V?V[k]:m)}
 // a themed line when this week's theme has one, otherwise the usual pool
-function wkLine(w,kind,id,pool,...key){const T=wkTheme(w),L=T&&T.lines&&T.lines[kind]&&T.lines[kind][id];if(L&&L.length){const t=wkTok(roast(L,...key),w);if(!/\{\w+\}/.test(t))return t}return roast(pool,...key)}
+function wkLine(w,kind,id,pool,...key){const T=wkTheme(w),L=T&&T.lines&&T.lines[kind]&&T.lines[kind][id]&&T.lines[kind][id].filter(cleanLine);if(L&&L.length){const t=wkTok(roast(L,...key),w);if(!/\{\w+\}/.test(t))return t}return roast(pool,...key)}
 const svgUrl=x=>`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' ${x}</svg>`)}")`;
 const WKT_BG={
  snow:[svgUrl(`width='70' height='70'><g fill='#fff' fill-opacity='.55'><circle cx='8' cy='10' r='2'/><circle cx='40' cy='26' r='1.5'/><circle cx='22' cy='50' r='2.4'/><circle cx='58' cy='58' r='1.6'/><circle cx='60' cy='8' r='1.2'/><circle cx='34' cy='64' r='1'/></g>`),'70px 70px'],
@@ -2309,9 +2312,9 @@ function vWeek(){
  s.push(`Benches held ${fx(d.benchTot,2)}${bv.length>2?(d.benchTot>=Math.max(...bv)?', the most of the season. Criminal':d.benchTot<=Math.min(...bv)?', the least of the season. Small mercies':''):''}.`);
  if(!d.isPO&&d.after.n){const L=d.after.seeds[0];s.push(`${n(L)} leads at ${recStr(d.after.T[L])}.`)}
  const left=S.regEnd-w;if(!d.isPO&&left>0&&S.nPO)s.push(`${left} regular-season week${left>1?'s':''} left.`);
- const TW=wkTheme(w);if(TW&&TW.title)title=wkTok(TW.title,w);
+ const TW=wkTheme(w);if(TW&&TW.title&&cleanLine(TW.title))title=wkTok(TW.title,w);
  // the week's two news items, one general and one NFL, a line each at the top of the summary
- if(TW&&Array.isArray(TW.news))s.unshift(...TW.news.slice(0,2).map(x=>`${x.kind==='nfl'?'🏈':'📰'} ${x.line}`));
+ if(TW&&Array.isArray(TW.news))s.unshift(...TW.news.slice(0,2).filter(x=>cleanLine(x.line)).map(x=>`${x.kind==='nfl'?'🏈':'📰'} ${x.line}`));
  HERO={kicker:`${S.league.name} · Week ${w}${d.isPO?' · Playoffs':''} · ${S.league.season} Season · ${S.N}-Team ${scoringLabel()}`,title,intro:s.join(' '),
   links:weeks.map(v=>`<a class="hlink" href="#week-${v}" ${v===w?'aria-current="page"':''}>Week ${v}</a>`).join('')+(S.curWeek&&!S.complete?`<a class="hlink" href="#next">Week ${S.curWeek} ${wkLive(S.curWeek)?'(live)':'preview'} →</a>`:''),linksLabel:'Review weeks'};
  let h=jump([['s-prize-review','Prizes'],['s-the-team-sheet','Awards'],['s-the-big-stories','Stories'],['s-the-results','Results'],['s-the-table','Table'],['s-what-the-bench-cost','Bench'],['s-the-wire','Pickups'],d.tx.some(t=>t.type==='trade')?['s-trade-talk','Trade talk']:null]);
@@ -2617,7 +2620,7 @@ function vNext(){
  const topProj=[...S.rids].filter(r=>games.some(g=>g.a===r||g.b===r)).sort((a,b)=>proj(b)-proj(a))[0];
  if(topProj!=null)intro.push(`${tname(topProj)} projects highest, ${fx(proj(topProj),1)}.`);
  if(S.my&&sim&&!isPO){const mp=sim.T[S.my].po,E0=(exactRace()||{teams:{}}).teams[S.my];intro.push(E0&&E0.clinched||mp>=1?`You've clinched ${PO_WORD().spot}.`:E0&&E0.eliminated||mp<=0?PO_WORD().outS:`You're at ${pc1(mp)} to make the ${THEME==='weasel'?'Championship':'playoffs'}.`)}
- {const TW=wkTheme(w);if(TW&&Array.isArray(TW.news))intro.unshift(...TW.news.slice(0,2).map(x=>`${x.kind==='nfl'?'🏈':'📰'} ${x.line}`))}
+ {const TW=wkTheme(w);if(TW&&Array.isArray(TW.news))intro.unshift(...TW.news.slice(0,2).filter(x=>cleanLine(x.line)).map(x=>`${x.kind==='nfl'?'🏈':'📰'} ${x.line}`))}
  HERO={kicker:`${S.league.name} · Week ${w} ${wkLive(w)?'(live)':'preview'} · ${S.league.season} Season`,title:gotw?`${isPO?'':'Game of the week: '}${tname(gotw.g.a)} v ${tname(gotw.g.b)}`:`Week ${w} ${wkLive(w)?'(live)':'preview'}`,intro:intro.join(' '),links:`<a class="hlink" href="#week">← Week ${S.done} review</a><a class="hlink" href="#playoffs">Playoff machine</a>`};
  let h=jump([wkLive(w)?['s-live-summary','Live']:null,['s-the-games','Games'],sim&&!isPO?['s-road-to-glory','Road to glory']:null,sim&&!isPO?['s-what-each-of-you-needs','What you need']:null]);
  h+='<!--LIVESUM-->';

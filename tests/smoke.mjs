@@ -77,7 +77,7 @@ try {
     await everyTab(pg, 'weasels', async t => check(await pg.locator('#heroBody .hero-mascot').count() === 1, `weasels: ${t} has a header weasel`));
     await pg.evaluate(() => { location.hash = 'whatif' }); await wait(700);
     check(await pg.locator('.cb-orb img').count() === 1, 'weasels: head in the crystal ball');
-    check(await pg.getAttribute('[data-roast="harsh"]', 'aria-pressed') === 'true', 'weasels: Irish harsh roasts by default');
+    check(await pg.getAttribute('[data-roast="std"]', 'aria-pressed') === 'true', 'weasels: standard roasts by default');
     await pg.evaluate(() => { location.hash = 'playoffs' }); await wait(900);
     const po = await pg.textContent('#view');
     check(/Toilet Cup/.test(po) && /Championship/.test(po) && !/Eliminated/.test(po) && await pg.locator('.brk').count() === 2, 'weasels: the Championship and the Toilet Cup, with both brackets');
