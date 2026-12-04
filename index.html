@@ -175,6 +175,7 @@ main.wrap{padding-top:26px;padding-bottom:56px}
 .tbl th{font:14px var(--disp);letter-spacing:.03em;text-transform:uppercase;color:var(--ink-2);text-align:left;padding:8px;border-bottom:2px solid var(--turf);white-space:nowrap;cursor:pointer;user-select:none}
 .tbl td{padding:8px;border-bottom:1px solid var(--line);vertical-align:middle}
 .tbl .n{text-align:right;white-space:nowrap}
+.tbl td.nw{white-space:nowrap}
 .tbl td.c{text-align:center}
 .tbl tr.me td:not(.hv):not(.dv){background:var(--me-bg)}
 .tbl tr.me td:first-child{box-shadow:inset 4px 0 0 var(--me-edge)}
@@ -1303,7 +1304,7 @@ function tbl(id,cols,rows,def,opt){TB[id]={cols,rows,sort:UI.sort[id]||def||null
 function tblHTML(id){const t=TB[id];let rows=t.rows;
  if(t.sort){const c=t.cols.find(c=>c.k===t.sort.k);if(c){const sv=c.s||(r=>r[c.k]);rows=[...rows].sort((a,b)=>{const x=sv(a),y=sv(b);return (x>y?1:x<y?-1:0)*t.sort.d})}}
  if(t.opt.limit)rows=rows.slice(0,t.opt.limit);
- return `<table class="tbl"><thead><tr>${t.cols.map(c=>`<th class="${c.num?'n':''}" data-tb="${id}" data-k="${c.k}" ${c.tip?`data-tip="${esc(c.tip)}"`:''} aria-sort="${t.sort&&t.sort.k===c.k?(t.sort.d>0?'ascending':'descending'):'none'}">${esc(c.l)}${t.sort&&t.sort.k===c.k?(t.sort.d>0?' ▲':' ▼'):''}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr class="${t.opt.rowCls?t.opt.rowCls(r):''}">${t.cols.map(c=>`<td class="${c.num?'n':''} ${c.cls||''}">${c.f?c.f(r[c.k],r):esc(r[c.k])}</td>`).join('')}</tr>`).join('')}</tbody></table>`}
+ return `<table class="tbl"><thead><tr>${t.cols.map(c=>`<th class="${c.num?'n':''}" data-tb="${id}" data-k="${c.k}" ${c.tip?`data-tip="${esc(c.tip)}"`:''} aria-sort="${t.sort&&t.sort.k===c.k?(t.sort.d>0?'ascending':'descending'):'none'}">${esc(c.l)}${t.sort&&t.sort.k===c.k?(t.sort.d>0?' ▲':' ▼'):''}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr class="${t.opt.rowCls?t.opt.rowCls(r):''}">${t.cols.map(c=>{const v=c.f?c.f(r[c.k],r):esc(r[c.k]);return `<td class="${c.num?'n':''} ${c.cls||''}${/\s/.test(String(v).replace(/<[^>]*>/g,'').trim())?'':' nw'}">${v}</td>`}).join('')}</tr>`).join('')}</tbody></table>`}
 function ticks(lo,hi,n){const span=hi-lo||1,s0=span/n,mag=10**Math.floor(Math.log10(s0)),st=[1,2,2.5,5,10].map(k=>k*mag).find(s=>s>=s0);const a=Math.floor(lo/st)*st,b=Math.ceil(hi/st)*st,t=[];for(let v=a;v<=b+1e-9;v+=st)t.push(+v.toFixed(6));return t}
 function lineFig(id,xs,series,opt){CH[id]={xs,series,opt:opt||{}};return `<div class="legend">${series.map(s=>`<span><i class="${s.dash?'dash':''}" style="--c:${s.c}"></i>${esc(s.n)}</span>`).join('')}</div><div class="fig" id="${id}" style="min-height:${(opt&&opt.h)||260}px"><svg role="img" aria-label="${esc((opt&&opt.label)||'chart')}"></svg></div>`}
 function drawLine(el){const c=CH[el.id];if(!c)return;const svg=el.querySelector('svg'),W=el.clientWidth,H=el.clientHeight;if(!W||!H)return;
