@@ -1,0 +1,57 @@
+name: Post weekly recap
+
+# After the GIF job runs (hourly), post the newest finished week's recap to the group chat,
+# once per week. Does nothing until the RECAP_WEBHOOK secret is set (see scripts/post-recap.mjs).
+on:
+  workflow_run:
+    workflows: ["Fetch meme GIFs"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Post the latest week again, even if it was already posted
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: recap
+  cancel-in-progress: false
+
+jobs:
+  post:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    env:
+      RECAP_WEBHOOK: ${{ secrets.RECAP_WEBHOOK }}
+      FORCE: ${{ inputs.force }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Is there a new week to post?
+        id: check
+        run: node scripts/post-recap.mjs --check
+      - name: Install the browser
+        if: steps.check.outputs.post == 'true'
+        run: |
+          npm i --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: Post the recap
+        if: steps.check.outputs.post == 'true'
+        run: node scripts/post-recap.mjs
+      - name: Remember the posted week
+        if: steps.check.outputs.post == 'true'
+        run: |
+          git add recap-posted.json
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Recap posted"
+          git pull --rebase origin main
+          git push

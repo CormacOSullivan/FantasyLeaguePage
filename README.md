@@ -38,6 +38,10 @@ The GIF and player-list jobs only change data files, so they commit to `main` di
 - `home-league.json`: the league the bare link opens. Written by `scripts/find-home-league.mjs`;
   add a `SLEEPER_USER` repository secret and the daily player job keeps it on each new season's league
 - `ball-head.webp`: the head in the Crystal ball (Weasels-themed leagues only)
+- `scripts/post-recap.mjs` and `.github/workflows/recap.yml`: post each finished week's prizes, GIF and
+  a link to the group chat. Off until you add a `RECAP_WEBHOOK` repository secret: a Discord or Slack
+  webhook URL, `groupme:<bot id>`, or `telegram:<bot token>:<chat id>`. `recap-posted.json` remembers
+  which weeks went out. Run "Post weekly recap" by hand with "force" to send the latest week again.
 - `tests/`: the site tests and their made-up league data; `.github/workflows/publish.yml` runs them
 - `.nojekyll`: tells GitHub Pages to serve the files as-is
 

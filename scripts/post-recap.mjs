@@ -1,0 +1,97 @@
+// Posts a week's recap (headline, every prize, the week's GIF, a link) to the league's group chat
+// once that NFL week is final. The prizes are read off the site itself (rendered headless), so
+// the chat always says exactly what the site says.
+//
+//   node scripts/post-recap.mjs --check   says whether there is a new week to post (for the workflow)
+//   node scripts/post-recap.mjs           renders the week, posts it, records it in recap-posted.json
+//
+// RECAP_WEBHOOK (a GitHub secret) says where to post:
+//   Discord: https://discord.com/api/webhooks/…     Slack: https://hooks.slack.com/services/…
+//   GroupMe: groupme:<bot id>                        Telegram: telegram:<bot token>:<chat id>
+//   anything else that starts with https:// gets a plain {"text": …} POST
+import fs from 'node:fs';
+import path from 'node:path';
+
+const HOOK = process.env.RECAP_WEBHOOK || '';
+const FORCE = process.env.FORCE === 'true';
+const SITE = (process.env.SITE_URL || 'https://cormacosullivan.github.io/FantasyLeaguePage/').replace(/\/?$/, '/');
+const out = (k, v) => { if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, `${k}=${v}\n`); };
+const readJSON = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return d; } };
+
+const gifs = readJSON('gifs.json', {});
+const seasons = Object.keys(gifs.picks || {}).filter(s => Object.keys(gifs.picks[s] || {}).length).sort();
+const season = seasons.at(-1);
+const week = season ? Math.max(...Object.keys(gifs.picks[season]).map(Number)) : null;
+const posted = readJSON('recap-posted.json', {});
+const home = readJSON('home-league.json', null);
+const already = !!(season && (posted[season] || []).includes(week));
+
+if (!HOOK) { console.log('No RECAP_WEBHOOK secret, so nothing to post.'); out('post', 'false'); process.exit(0); }
+if (!week || !home || !home.id) { console.log('No finished week or no home league yet.'); out('post', 'false'); process.exit(0); }
+if (already && !FORCE) { console.log(`Week ${week} of ${season} was already posted.`); out('post', 'false'); process.exit(0); }
+if (process.argv.includes('--check')) { console.log(`Week ${week} of ${season} is ready to post.`); out('post', 'true'); process.exit(0); }
+
+// ---- render the week's review and read it
+const { chromium } = await import('playwright');
+const ROOT = process.cwd();
+const FIX = process.env.FIXTURES ? readJSON(process.env.FIXTURES, null) : null;   // tests only
+const TYPES = { '.html': 'text/html', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
+const browser = await chromium.launch();
+let recap;
+try {
+  const ctx = await browser.newContext({ viewport: { width: 1000, height: 1200 } });
+  await ctx.addInitScript(id => { try { localStorage.setItem('sll_my_' + id, '0'); } catch (e) {} }, String(home.id));
+  await ctx.route('**/*', route => {
+    const u = new URL(route.request().url());
+    if (u.host === 'lab.test') {
+      const f = decodeURIComponent(u.pathname.replace(/^\//, '')) || 'index.html', fp = path.join(ROOT, f);
+      if (fs.existsSync(fp) && fs.statSync(fp).isFile()) return route.fulfill({ status: 200, contentType: TYPES[path.extname(f)] || 'application/octet-stream', body: fs.readFileSync(fp) });
+      return route.fulfill({ status: 404, body: '' });
+    }
+    if (FIX && u.host === 'api.sleeper.app') return FIX[u.pathname] !== undefined ? route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(FIX[u.pathname]) }) : route.fulfill({ status: 404, body: 'null' });
+    if (FIX) return route.abort();
+    return route.continue();
+  });
+  const pg = await ctx.newPage();
+  await pg.goto(`http://lab.test/?league=${home.id}#week-${week}`);
+  await pg.waitForSelector('#s-prize-review figure.meme', { timeout: 60000 });
+  recap = await pg.evaluate(() => ({
+    league: (document.querySelector('#heroBody .kicker') || {}).textContent || '',
+    title: (document.querySelector('#heroBody h1') || {}).textContent || '',
+    prizes: [...document.querySelectorAll('#s-prize-review figure.meme figcaption')].map(f => ({
+      tag: (f.querySelector('.prize-tag') || {}).textContent || '', who: (f.querySelector('.prize-who') || {}).textContent || '', stat: (f.querySelector('.prize-stat') || {}).textContent || '' })),
+  }));
+} finally { await browser.close(); }
+if (!recap || !recap.prizes.length) { console.error('The review had no prizes; not posting.'); process.exit(1); }
+
+const link = `${SITE}?league=${home.id}#week-${week}`;
+const top = (gifs.picks[season][week] || {}).top || [], g = top.length && gifs.pool.top && gifs.pool.top[top[0]];
+const gif = g ? (g.img || g.url) : '';
+const title = recap.title.replace(/\s+/g, ' ').trim();
+const sq = t => t.replace(/\s+/g, ' ').trim();
+const lines = recap.prizes.map(p => `${sq(p.tag)}: ${sq(p.who)} (${sq(p.stat)})`);
+const text = `🏈 Week ${week} is final${title ? `: ${title}` : ''}\n\n${lines.join('\n')}\n\nFull review: ${link}`;
+console.log(text);
+
+// ---- post it
+const kind = process.env.RECAP_KIND || (/discord(app)?\.com\/api\/webhooks/.test(HOOK) ? 'discord' : /hooks\.slack\.com/.test(HOOK) ? 'slack' : /^groupme:/.test(HOOK) ? 'groupme' : /^telegram:/.test(HOOK) ? 'telegram' : 'generic');
+const post = async (url, body) => { const r = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }); if (!r.ok) throw new Error(`The chat answered ${r.status}: ${(await r.text()).slice(0, 200)}`); };
+if (kind === 'discord') {
+  const content = text.length > 1900 ? text.slice(0, 1890) + '…' : text;
+  await post(HOOK, { username: 'Weasel Lab', content, embeds: gif ? [{ title: `Week ${week} review`, url: link, image: { url: gif }, footer: { text: 'GIF via GIPHY' } }] : [] });
+} else if (kind === 'slack') {
+  await post(HOOK, { text: text + (gif ? `\n${gif}` : '') });
+} else if (kind === 'groupme') {
+  const t = text.length > 990 ? text.slice(0, 980) + '…\n' + link : text;
+  await post('https://api.groupme.com/v3/bots/post', { bot_id: HOOK.slice(8), text: t });
+} else if (kind === 'telegram') {
+  const [, token, chat] = HOOK.split(':').length > 3 ? [null, HOOK.split(':').slice(1, 3).join(':'), HOOK.split(':')[3]] : HOOK.split(':');
+  const api = `https://api.telegram.org/bot${token}`;
+  if (gif) await post(`${api}/sendAnimation`, { chat_id: chat, animation: gif });
+  await post(`${api}/sendMessage`, { chat_id: chat, text, disable_web_page_preview: false });
+} else {
+  await post(HOOK, { text, gif, link });
+}
+posted[season] = [...new Set([...(posted[season] || []), week])].sort((a, b) => a - b);
+fs.writeFileSync('recap-posted.json', JSON.stringify(posted) + '\n');
+console.log(`Posted week ${week} to ${kind}.`);

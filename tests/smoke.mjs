@@ -8,7 +8,7 @@ import path from 'node:path';
 const ROOT = process.cwd();
 const F0 = JSON.parse(fs.readFileSync('tests/fixtures.json', 'utf8'));
 const LID = '1180000000000002026', L = `/v1/league/${LID}`;
-const TABS = ['week', 'next', 'standings', 'season', 'playoffs', 'teams', 'whatif', 'moves', 'medbay', 'players', 'draft', 'history'];
+const TABS = ['week', 'next', 'standings', 'season', 'playoffs', 'teams', 'whatif', 'moves', 'medbay', 'players', 'draft', 'history', 'awards'];
 const TYPES = { '.html': 'text/html', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.webmanifest': 'application/manifest+json' };
 const clone = o => JSON.parse(JSON.stringify(o));
 let fails = 0;
@@ -96,6 +96,13 @@ try {
     r = await open(browser, clone(Object.assign(clone(F0), { [L]: { ...clone(F0[L]), name: 'Weasels' } })), `http://lab.test/?league=${LID}#next`);
     check(await r.pg.locator('.hero-mascot svg').count() === 1 && await r.pg.locator('.hero-mascot .live-tag').count() === 0, 'weasels before games: reporter without the tag');
     await r.ctx.close(); }
+  // 3c. the awards page lists awards and can make a picture
+  { const { ctx, pg, errs } = await open(browser, F0, `http://lab.test/?league=${LID}#awards`);
+    check(await pg.locator('.award').count() >= 6, 'awards: at least six awards');
+    const dl = pg.waitForEvent('download', { timeout: 15000 }).catch(() => null);
+    await pg.locator('[data-act=shareAwards]').click(); const d = await dl;
+    check(!!d && /awards\.png$/.test(d.suggestedFilename()), 'awards: share button makes a picture');
+    check(errs.length === 0, `no page errors ${errs.slice(0, 2)}`); await ctx.close(); }
   // 4. the bare link: opens the league named in home-league.json, and nobody is "you" until they pick
   { const F = clone(F0); F[L].name = 'Weasels';
     const { ctx, pg, errs } = await open(browser, F, 'http://lab.test/#week', { files: { 'home-league.json': { id: LID, name: 'Weasels', season: '2026' } } });
