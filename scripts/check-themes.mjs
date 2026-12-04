@@ -16,6 +16,9 @@ const TOKENS = ['top', 'low', 'topScore', 'lowScore', 'lowBest', 'bench', 'bench
 // the roast rules: no slurs, nothing gendered, none of the very British words, no telling anyone to hurt themselves
 const BANNED = /\b(cunts?|twats?|fag+(ot)?s?|retard(ed|s)?|nigg\w*|spastic|tranny|kys|feck(in|ing)?|eejits?|pillocks?|plonkers?|tossers?|knob(head)?s?|jammy|gits?|he|she|him|his|her|hers|himself|herself|lads?)\b|kill (yo)?urself/i;
 const hex = c => typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c);
+// WCAG contrast between two #rrggbb colours (4.5 is the usual bar for text)
+const lum = h => { const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; const n = parseInt(h.slice(1), 16); return 0.2126 * f(n >> 16) + 0.7152 * f((n >> 8) & 255) + 0.0722 * f(n & 255); };
+const contrast = (a, b) => { const A = lum(a), B = lum(b); return (Math.max(A, B) + 0.05) / (Math.min(A, B) + 0.05); };
 const errs = [];
 const bad = (where, msg) => errs.push(`${where}: ${msg}`);
 const text = (where, v, max, live) => {
@@ -41,6 +44,10 @@ for (const [lid, weeks] of Object.entries(data || {})) {
     if (T.title != null) text(`${at} title`, T.title, 90);
     const P = T.palette || {};
     for (const k of ['a', 'b', 'accent']) if (!hex(P[k])) bad(`${at} palette.${k}`, 'should be a colour like #0d1b33');
+    // readable: white header text on both stripes, dark text on the accent (tag, highlights)
+    if (hex(P.a) && contrast('#ffffff', P.a) < 7) bad(`${at} palette.a`, `too light for white text (${contrast('#ffffff', P.a).toFixed(1)}:1, needs 7)`);
+    if (hex(P.b) && contrast('#ffffff', P.b) < 5) bad(`${at} palette.b`, `too light for white text (${contrast('#ffffff', P.b).toFixed(1)}:1, needs 5)`);
+    if (hex(P.accent) && contrast('#141012', P.accent) < 6) bad(`${at} palette.accent`, `too dark for dark text (${contrast('#141012', P.accent).toFixed(1)}:1, needs 6)`);
     if (!Array.isArray(T.bg) || T.bg.some(x => !BG.includes(x)) || T.bg.length > 2) bad(`${at} bg`, `should be one or two of ${BG.join(', ')}`);
     if (T.prop != null && !PROPS.includes(T.prop)) bad(`${at} prop`, `should be one of ${PROPS.join(', ')}`);
     for (const [k, v] of Object.entries(T.jersey || {})) if (!JERSEY.includes(k) || !hex(v)) bad(`${at} jersey.${k}`, `keys ${JERSEY.join(', ')}, colours like #b3262e`);

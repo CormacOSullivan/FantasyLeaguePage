@@ -110,7 +110,7 @@ p.bl>.sl::before{content:'•';position:absolute;left:.15em;top:0;opacity:.75}
 .aw-top{position:relative;width:60px;height:60px;margin-bottom:8px}.aw-pic{display:block;width:60px;height:60px;border-radius:50%;object-fit:cover;background:var(--panel)}.aw-pic.pl{object-position:50% 20%}
 .pic-fb{display:flex;align-items:center;justify-content:center;font:700 18px var(--disp);color:var(--ink-2);border:2px solid var(--line)}
 .aw-e{position:absolute;right:-8px;bottom:-4px;font-size:24px;line-height:1}
-.award{position:relative}.award h3{margin:0 0 2px;font-size:15px;letter-spacing:.04em;text-transform:uppercase;color:var(--flag)}
+.award{position:relative}.award h3{margin:0 0 2px;font-size:15px;letter-spacing:.04em;text-transform:uppercase;color:light-dark(color-mix(in oklab,var(--flag) 38%,var(--ink)),var(--flag))}
 .award-e{font-size:30px;line-height:1;margin-bottom:6px}.award-who{font:20px/1.2 var(--disp);margin:0 0 4px}
 .sec.fold summary{list-style:none;cursor:pointer}.sec.fold summary::-webkit-details-marker{display:none}
 .sec.fold summary header{margin-bottom:0}.sec.fold details[open] summary header{margin-bottom:12px}
@@ -550,7 +550,9 @@ details.how div{color:var(--ink-2);max-width:75ch;font-size:15px}
 }
 .toilet-art{flex:none;width:64px;height:64px;margin-left:8px;image-rendering:pixelated}
 .bm-ax{font-size:7px;fill:var(--ink-2)}
-.hero.wkt::before{content:'';position:absolute;inset:0;background-image:var(--wkt-bg);background-size:var(--wkt-bs);pointer-events:none;z-index:0}
+.hero.wkt::before{content:'';position:absolute;inset:0;background-image:var(--wkt-bg);background-size:var(--wkt-bs);pointer-events:none;z-index:0;opacity:.85;-webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,.18) 0,rgba(0,0,0,.18) 55%,#000 90%);mask-image:linear-gradient(90deg,rgba(0,0,0,.18) 0,rgba(0,0,0,.18) 55%,#000 90%)}
+.hero.wkt .hero-body{text-shadow:0 1px 2px rgba(0,0,0,.6),0 0 14px rgba(0,0,0,.35)}
+.hero.wkt .hero-body .wkt-tag,.hero.wkt .hero-body .hlink[aria-current]{text-shadow:none}
 .wkt-tag{position:relative;z-index:1;display:inline-block;margin:0 0 8px;padding:3px 10px;border-radius:99px;background:var(--wkt-acc,#f2c14e);color:#141012;font:600 12px/1.4 var(--body,inherit);letter-spacing:.04em;text-transform:uppercase}
 .hero-mascot .wkt-prop{position:absolute;left:-38%;bottom:-8%;width:52%;height:auto;filter:drop-shadow(0 3px 6px rgba(0,0,0,.4))}
 </style>

@@ -134,6 +134,14 @@ try {
     check(await r.pg.locator('.hero.wkt .wkt-tag').count() === 1 && (await r.pg.innerText('#heroBody')).includes('📰'), 'weekly theme: on the week being played, with its one-liners');
     await r.pg.evaluate(() => { location.hash = 'standings' }); await wait(900);
     check(await r.pg.locator('.wkt-tag').count() === 1 && await r.pg.evaluate(() => document.documentElement.hasAttribute('data-wkt')), 'weekly theme: every other tab wears it too, page colours included');
+    const low = await r.pg.evaluate(() => {   // the page's text colours against their backgrounds, worst case
+      const cv = document.createElement('canvas').getContext('2d', { willReadFrequently: true }), pr = document.createElement('i'); document.body.appendChild(pr);
+      const rgb = c => { cv.clearRect(0, 0, 1, 1); cv.fillStyle = c; cv.fillRect(0, 0, 1, 1); return cv.getImageData(0, 0, 1, 1).data; };
+      const L = c => { const d = rgb(c), f = v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }; return .2126 * f(d[0]) + .7152 * f(d[1]) + .0722 * f(d[2]); };
+      const cr = (a, b) => { const A = L(a), B = L(b); return (Math.max(A, B) + .05) / (Math.min(A, B) + .05); };
+      const v = n => { pr.style.color = `var(${n})`; return getComputedStyle(pr).color; };
+      return Math.min(cr(v('--ink'), v('--bg')), cr(v('--ink-2'), v('--bg')), cr(v('--ink-2'), v('--surface')), cr(v('--turf'), v('--bg')), cr(v('--on-btn'), v('--btn'))); });
+    check(low >= 4.5, `weekly theme: page text stays readable (worst contrast ${low.toFixed(1)}:1)`);
     await r.pg.evaluate(() => { location.hash = 'week' }); await wait(900);
     check(await r.pg.locator('.wkt-tag').count() === 0 && !(await r.pg.evaluate(() => document.documentElement.hasAttribute('data-wkt'))), 'weekly theme: not on a finished week without its own theme');
     await r.pg.evaluate(() => { location.hash = 'standings' }); await wait(700);
