@@ -296,6 +296,22 @@ main.wrap{padding-top:26px;padding-bottom:56px}
 .lu td{padding:4px 6px;border-bottom:1px solid var(--line)}
 .lu td.n{text-align:right;font-variant-numeric:tabular-nums}
 .lu tr.bn td{color:var(--ink-2)}
+.mu-t{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13.5px}
+.mu-t col.c-x{width:46px}.mu-t col.c-s{width:44px}
+.mu-t th{font:15px/1.15 var(--disp);letter-spacing:.02em;padding:8px 4px 6px;border-bottom:2px solid var(--line);vertical-align:bottom;overflow-wrap:anywhere}
+.mu-t th b{display:block;font-size:20px;color:var(--turf)}
+.mu-t th.mu-a{text-align:left}.mu-t th.mu-b{text-align:right}
+.mu-t td{padding:5px 4px;border-bottom:1px solid var(--line);vertical-align:middle}
+.mu-t td.mu-a,.mu-t td.mu-b{overflow:hidden}
+.mu-t td.mu-b{text-align:right}
+.mu-n{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.mu-p{display:block;font-size:11.5px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mu-t td.mu-x{font-variant-numeric:tabular-nums;white-space:nowrap}
+.mu-t td.mu-x:nth-child(2){text-align:right}.mu-t td.mu-x:nth-child(4){text-align:left}
+.mu-t td.mu-x.hi{color:var(--turf);font-weight:700}
+.mu-t td.mu-s{text-align:center;font:12px var(--disp);letter-spacing:.04em;color:var(--ink-2);background:var(--panel)}
+.mu-t tr.bn td{opacity:.72}
+.mu-t tr.mu-gap td{font:13px var(--disp);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);padding-top:12px;border-bottom:2px solid var(--line)}
 /* ---------- weekly review ---------- */
 .fix{background:var(--surface);border:2px solid var(--line);border-radius:4px}
 .fix>summary{list-style:none;cursor:pointer;padding:10px 14px}
@@ -1812,9 +1828,20 @@ function wkData(w){
  return S._wd[w]=d;
 }
 function colsChart(data,on,fmt){const mx=Math.max(...data.map(x=>x.v),1);return `<div class="cols" role="img" aria-label="${esc(data.map(x=>x.x+' '+fmt(x.v)).join(', '))}">${data.map(x=>`<div class="${x.k===on?'on':''}" data-tip="${esc(x.x+': '+fmt(x.v))}"><b>${fmt(x.v)}</b><i style="height:${Math.max(2,x.v/mx*100)}%"></i></div>`).join('')}</div><div class="cols-x">${data.map(x=>`<span>${esc(x.x)}</span>`).join('')}</div>`}
+// Sleeper-style box score: each slot on one row, one team either side
+function matchupHTML(w,a,b){
+ const A=S.MP[w]&&S.MP[w][a],B=S.MP[w]&&S.MP[w][b];if(!A||!B)return '';
+ const nm=p=>{if(!p||p==='0')return '<span class="sm">Empty</span>';const n=pname(p),pp=n.split(' '),i=pinfo(p);
+  return `<span class="mu-n" title="${esc(n)}">${esc(pp.length>1&&i.pos!=='DEF'?pp[0][0]+'. '+pp.slice(1).join(' '):n)}</span><span class="mu-p">${esc(i.pos||'')}${i.team?' · '+esc(i.team):''}</span>`};
+ const pts=(m,i)=>m.sp&&m.sp[i]!=null?m.sp[i]:ptsOf(m.starters[i],w);
+ const row=(pa,xa,slot,xb,pb,bn)=>`<tr${bn?' class="bn"':''}><td class="mu-a">${pa}</td><td class="n mu-x${xa!=null&&xb!=null&&xa>xb?' hi':''}">${xa==null?'':fx(xa)}</td><td class="mu-s">${slot}</td><td class="n mu-x${xa!=null&&xb!=null&&xb>xa?' hi':''}">${xb==null?'':fx(xb)}</td><td class="mu-b">${pb}</td></tr>`;
+ const st=S.slots.map((slot,i)=>row(nm(A.starters[i]),pts(A,i),esc(SLOT_LABEL[slot]||slot),pts(B,i),nm(B.starters[i])));
+ const bench=m=>m.players.filter(p=>!m.starters.includes(p)).sort((x,y)=>ptsOf(y,w)-ptsOf(x,w));
+ const ba=bench(A),bb=bench(B),bn=[];for(let i=0;i<Math.max(ba.length,bb.length);i++)bn.push(row(ba[i]?nm(ba[i]):'',ba[i]?ptsOf(ba[i],w):null,'BN',bb[i]?ptsOf(bb[i],w):null,bb[i]?nm(bb[i]):'',true));
+ return `<table class="mu-t"><colgroup><col><col class="c-x"><col class="c-s"><col class="c-x"><col></colgroup><thead><tr><th colspan="2" class="mu-a">${esc(tname(a))}<b>${fx(S.SC[a][w],2)}</b></th><th></th><th colspan="2" class="mu-b">${esc(tname(b))}<b>${fx(S.SC[b][w],2)}</b></th></tr></thead><tbody>${st.join('')}${bn.length?`<tr class="mu-gap"><td colspan="5">Bench</td></tr>${bn.join('')}`:''}</tbody></table>`;
+}
 function resultCard(w,g){const a=g.win,b=g.los;
- const side=r=>`<div><h3 style="font-size:17px;margin:8px 0 4px">${esc(tname(r))}</h3>${lineupRows(w,r)}</div>`;
- return `<details class="fix"><summary><div class="fix-row ${g.tie?'':'win'}"><span class="nm">${esc(tname(a))}</span><span class="sc">${fx(S.SC[a][w],2)}</span></div><div class="fix-row ${g.tie?'':'loss'}"><span class="nm">${esc(tname(b))}</span><span class="sc">${fx(S.SC[b][w],2)}</span></div><div class="fix-meta"><span>${g.tie?'Tie':'By '+fx(g.m,2)}${g.po?' · playoffs':''}</span><span><span class="chipf">Final</span> · box score</span></div></summary><div class="lineup">${side(a)}${side(b)}</div></details>`}
+ return `<details class="fix"><summary><div class="fix-row ${g.tie?'':'win'}"><span class="nm">${esc(tname(a))}</span><span class="sc">${fx(S.SC[a][w],2)}</span></div><div class="fix-row ${g.tie?'':'loss'}"><span class="nm">${esc(tname(b))}</span><span class="sc">${fx(S.SC[b][w],2)}</span></div><div class="fix-meta"><span>${g.tie?'Tie':'By '+fx(g.m,2)}${g.po?' · playoffs':''}</span><span><span class="chipf">Final</span> · box score</span></div></summary><div class="lineup">${matchupHTML(w,a,b)}</div></details>`}
 function sidePts(pid,r,from,to){let t=0,st=0;const e=S.pp[pid]||{};for(const v in e){if(+v<from||+v>to||!S.hasW[v])continue;if(e[v].rid===r){t+=e[v].pts;if(e[v].st)st+=e[v].pts}}return {t,st}}
 function tradeLedger(upTo){
  return S.tx.filter(t=>t.type==='trade'&&twk(t)<=upTo).map(t=>{const sides=(t.roster_ids||[]).map(r=>{const got=Object.keys(t.adds||{}).filter(p=>t.adds[p]===r);const pts=got.map(p=>({p,...sidePts(p,r,twk(t),upTo)}));return {r,got,pts,tot:sum(pts.map(x=>x.t)),st:sum(pts.map(x=>x.st)),picks:(t.draft_picks||[]).filter(x=>x.owner_id===r)}});
