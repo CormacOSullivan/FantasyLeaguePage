@@ -77,6 +77,9 @@ try {
     await everyTab(pg, 'weasels', async t => check(await pg.locator('#heroBody .hero-mascot').count() === 1, `weasels: ${t} has a header weasel`));
     await pg.evaluate(() => { location.hash = 'whatif' }); await wait(700);
     check(await pg.locator('.cb-orb img').count() === 1, 'weasels: head in the crystal ball');
+    await pg.evaluate(() => { location.hash = 'playoffs' }); await wait(900);
+    const po = await pg.textContent('#view');
+    check(/Toilet Cup/.test(po) && /Championship/.test(po) && !/Eliminated/.test(po) && await pg.locator('.brk').count() === 2, 'weasels: the Championship and the Toilet Cup, with both brackets');
     check(errs.length === 0, `no page errors ${errs.slice(0, 2)}`); await ctx.close(); }
   // 3. live games: the current score is shown with the projection underneath
   { const F = clone(F0);
@@ -86,6 +89,7 @@ try {
     check(/Projected \d/.test(txt) && await pg.locator('details.mu-box').count() > 0, 'live week: score, projection and box scores');
     check(await pg.locator('#s-live-summary figure.meme').count() >= 3, 'live week: live summary with its cards');
     check(await pg.locator('.mb').count() === 0, 'live week: medical bay is on its own tab now');
+    check(!/Toilet Cup/.test(await pg.textContent('#view')), 'other leagues: no Toilet Cup');
     check(errs.length === 0, `no page errors ${errs.slice(0, 2)}`); await ctx.close(); }
   // 3b. Weasels league, live week: the reporter wears the LIVE tag; before games it doesn't
   { const F = clone(F0); F[L].name = 'Weasels';

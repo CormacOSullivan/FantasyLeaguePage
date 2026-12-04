@@ -1727,7 +1727,7 @@ function vRedraft(){
   <div class="tile"><div class="k">Points for</div><div class="v">${fx(tb.pf,0)}<span class="arrow">→</span>${fx(ta.pf,0)}</div><div class="d">${sg(ta.pf-tb.pf)} over ${S.doneReg.length} weeks</div></div>
   <div class="tile"><div class="k">${S.remReg.length?`Standing after week ${S.doneReg.at(-1)}`:'Final standing'}</div><div class="v">${seedTxt(sb,focus)}<span class="arrow">→</span>${seedTxt(sa,focus)}</div><div class="d">${S.nPO?`top ${S.nPO} make the playoffs · `:''}${sb.indexOf(focus)<S.nPO?'in':'out'} → ${sa.indexOf(focus)<S.nPO?'in':'out'}</div></div>`;
  if(ob&&oa){if(ob.det)tiles+=`<div class="tile"><div class="k">Playoff replay</div><div class="v" style="font-size:24px">${oa.champ===focus?'Champion':oa.runner===focus?'Runner-up':oa.seeds.includes(focus)?'Lost in playoffs':'Missed playoffs'}</div><div class="d">Real result: ${ob.champ===focus?'champion':ob.runner===focus?'runner-up':ob.seeds.includes(focus)?'lost in playoffs':'missed playoffs'} · new champ ${esc(tname(oa.champ))}</div></div>`;
-  else tiles+=`<div class="tile"><div class="k">Playoff odds</div><div class="v">${pc(ob.sim.T[focus].po)}<span class="arrow">→</span>${pc(oa.sim.T[focus].po)}</div><div class="d">Title ${pc(ob.sim.T[focus].ch)} → ${pc(oa.sim.T[focus].ch)}</div></div>`}
+  else tiles+=`<div class="tile"><div class="k">${PO_WORD().odds}</div><div class="v">${pc(ob.sim.T[focus].po)}<span class="arrow">→</span>${pc(oa.sim.T[focus].po)}</div><div class="d">Title ${pc(ob.sim.T[focus].ch)} → ${pc(oa.sim.T[focus].ch)}</div></div>`}
  tiles+='</div>';
  h+=sec('Result',`${wi.mode==='start'?'Start-for-start: the new player’s real points replace the original’s in every week you started them.':'Best lineup: each week your highest-scoring legal lineup is rebuilt with the new player in place of the original, and your score moves by the difference.'}`,tiles);
  const wr=S.doneAll.map(w=>{const o=S.OPP[w][focus];const n=notes[focus]&&notes[focus][w];const a0=S.SC[focus][w],a1=NS[focus][w],b0=o!=null?S.SC[o][w]:null,b1=o!=null?NS[o][w]:null;
@@ -1776,13 +1776,14 @@ function vTx(){
 
 /* ---------------- playoffs ---------------- */
 function roundActual(rid,r){const ws=S.poRounds[r-1]||[];if(!ws.length||!ws.every(w=>S.hasW[w]))return null;return sum(ws.map(w=>S.SC[rid][w]||0))}
-function bracketHTML(B,actual){
+const ordN=n=>n+(['th','st','nd','rd'][(n%100-20)%10]||['th','st','nd','rd'][n%100]||'th');
+function bracketHTML(B,actual,lower){
  const st=standings();const seedOf=r=>st.by[r]?st.by[r].seed:99;
  const ev=evalBracket(B,(r,x)=>actual?roundActual(r,x):null,seedOf,actual);
  const rounds=[...new Set(B.map(m=>m.r))].sort((a,b)=>a-b),R=rounds.at(-1);
  const rname=r=>r===R?'Final':r===R-1?'Semifinals':r===R-2?'Quarterfinals':'Round '+r;
  return `<div class="brk">${rounds.map(r=>`<div class="col"><div class="rt">${rname(r)}${S.poRounds[r-1]?` · wk ${S.poRounds[r-1].join('–')}`:''}</div><div class="body">${B.filter(m=>m.r===r).sort((a,b)=>(a.p||0)-(b.p||0)||a.m-b.m).map(m=>{const x=ev.res[m.m]||{};const row=(t,s)=>`<div class="row ${x.w!=null&&x.w===t?'win':''}"><span>${t!=null?`<small>${seedOf(t)}</small> ${esc(tname(t))}`:'<span class="sm">TBD</span>'}</span><span>${s!=null?fx(s):''}</span></div>`;
-  return `<div class="mt">${m.p?`<div class="p">${m.p===1?'Championship':m.p+(m.p===3?'rd':'th')+' place'}</div>`:''}${row(x.t1,x.s1)}${row(x.t2,x.s2)}</div>`}).join('')}</div></div>`).join('')}</div>`}
+  return `<div class="mt">${m.p?`<div class="p">${lower?(m.p===1?'Toilet Cup final':ordN(m.p)+' place game'):m.p===1?'Championship':m.p+(m.p===3?'rd':'th')+' place'}</div>`:''}${row(x.t1,x.s1)}${row(x.t2,x.s2)}</div>`}).join('')}</div></div>`).join('')}</div>`}
 function vPlayoffs(){
  if(S.nPO<2)return `<div class="load"><h2>This league has no playoffs set up</h2></div>`;
  if(!S.doneAll.length&&!S.regWeeks.length)return noData();
@@ -1795,7 +1796,7 @@ function vPlayoffs(){
  const exPO=exactRace(sm.locks);
  const rows=S.rids.map(r=>({r,rec:st.by[r]?st.by[r].rec:'0-0',...sim.T[r],proj:sim.T[r].wins}));
  const cols=[{k:'r',l:'Team',f:v=>tcell(v,false),s:x=>tname(x.r)},{k:'rec',l:'Now',s:x=>st.by[x.r]?st.by[x.r].wv:0},{k:'proj',l:'Proj. wins',num:true,f:v=>fx(v)},
-  {k:'po',l:'Playoffs',num:true,f:(v,x)=>{const E=exPO&&exPO.teams[x.r];return E&&E.clinched?'<span class="badge ok">Clinched</span>':E&&E.eliminated?'<span class="badge out">Eliminated</span>':pc1(v)},
+  {k:'po',l:PO_WORD().col,num:true,f:(v,x)=>{const E=exPO&&exPO.teams[x.r];return E&&E.clinched?`<span class="badge ok">${PO_WORD().in}</span>`:E&&E.eliminated?`<span class="badge out">${PO_WORD().out}</span>`:pc1(v)},
    s:x=>{const E=exPO&&exPO.teams[x.r];return (E&&E.clinched?2:E&&E.eliminated?-1:x.po)+x.ch*1e-3+(x.proj||0)*1e-6}}];
  if(byes)cols.push({k:'bye',l:'Bye',num:true,f:v=>pc(v)});
  cols.push({k:'seed',l:'Seed odds (1 → '+S.N+')',f:v=>`<span class="seedd">${v.map((p,i)=>`<i class="hv" style="--v:${Math.min(1,p*1.6).toFixed(3)};${i===S.nPO-1?'margin-right:6px':''}" data-tip="Seed ${i+1}: ${pc(p)}"></i>`).join('')}</span>`,s:x=>x.seed.reduce((a,p,i)=>a+p*i,0)},
@@ -1805,7 +1806,7 @@ function vPlayoffs(){
  <label>Weight on current roster: <b>${Math.round(sm.ros*100)}%</b><input type="range" id="simRos" min="0" max="1" step=".05" value="${sm.ros}"></label>
  ${S.proj?`<label class="chk"><input type="checkbox" id="simProj" ${sm.proj?'checked':''}> Use Sleeper’s weekly projections for games still to play</label>`:''}
  ${Object.keys(sm.locks).length?`<button class="btn ghost" data-act="unlock">Clear ${Object.keys(sm.locks).length} picked result${Object.keys(sm.locks).length>1?'s':''}</button>`:''}</div>`;
- let h=sec('Playoff odds',`${sm.n.toLocaleString()} simulated finishes in ${ms} ms. ${S.remReg.length?`${S.remReg.length} regular-season week${S.remReg.length>1?'s':''} left.`:'Regular season is over.'} ${sim.api?'Uses Sleeper’s actual playoff bracket.':''}`,ctl+tbl('sim',cols,rows,{k:'po',d:-1},{rowCls:x=>x.r===S.my?'me':''}));
+ let h=sec(PO_WORD().odds,`${sm.n.toLocaleString()} simulated finishes in ${ms} ms. ${S.remReg.length?`${S.remReg.length} regular-season week${S.remReg.length>1?'s':''} left.`:'Regular season is over.'} ${sim.api?'Uses Sleeper’s actual playoff bracket.':''}`,ctl+tbl('sim',cols,rows,{k:'po',d:-1},{rowCls:x=>x.r===S.my?'me':''}));
  // playoff machine
  if(S.remReg.length){
   const wk=S.remReg.filter(w=>(S.SCHED[w]||[]).length);
@@ -1813,8 +1814,11 @@ function vPlayoffs(){
    return `<div class="lkrow"><button class="lk ${L===g.a?'on':''}" data-lock="${key}" data-w="${g.a}">${esc(tname(g.a))}<br><small>${pc(p)}</small></button><span class="vs">vs</span><button class="lk ${L===g.b?'on':''}" data-lock="${key}" data-w="${g.b}">${esc(tname(g.b))}<br><small>${pc(1-p)}</small></button></div>`}).join('')}</div></div>`).join('')}</div>`:'<p class="note">Sleeper hasn’t published the remaining schedule, so remaining weeks are simulated with random pairings.</p>');
  }
  // bracket
- if(S.winB.length)h+=sec('Playoff bracket','Sleeper’s bracket',bracketHTML(S.winB,true));
- else if(S.doneReg.length){const seeds=st.seeds.slice(0,S.nPO);h+=sec('If the season ended today','Current seeds dropped into the bracket',bracketHTML(genBracket(seeds),false))}
+ const WZ=THEME==='weasel';
+ if(S.winB.length)h+=sec(WZ?'The Championship':'Playoff bracket','Sleeper’s bracket',bracketHTML(S.winB,true));
+ else if(S.doneReg.length){const seeds=st.seeds.slice(0,S.nPO);h+=sec(WZ?'The Championship, if the season ended today':'If the season ended today','Current seeds dropped into the bracket',bracketHTML(genBracket(seeds),false))}
+ if(WZ){if(S.loseB.length)h+=sec('The Toilet Cup','Sleeper’s lower bracket, for everyone who didn’t make the Championship',bracketHTML(S.loseB,true,true));
+  else if(S.remReg.length&&S.doneReg.length&&S.N-S.nPO>=2){const rest=st.seeds.slice(S.nPO);h+=sec('The Toilet Cup, if the season ended today','Everyone outside the Championship, dropped into a bracket of shame',bracketHTML(genBracket(rest),false,true))}}
  h+=`<details class="how"><summary>How the simulator works</summary><div><p>For weeks Sleeper has projected, each team’s expected score is Sleeper’s player projections in your league’s scoring: the lineup a manager has set for this week, and the best projected lineup from the current roster for later weeks. Otherwise the expected score blends its season average (pulled toward the league average, as if every team had also played 10 average weeks), its last four weeks (the recency slider), and the best lineup its current roster can field using each healthy player’s recent average (the roster slider, scaled to league scoring). The spread is the team’s own week-to-week variation, blended with the league’s.</p><p>Remaining regular-season games are played out from Sleeper’s schedule${S.median?', including the weekly median game':''}. Seeds follow Sleeper’s defaults: record, then points for, then points against${S.divs>1?', with division winners taking the top seeds':''}. The playoff bracket is then played out too${S.reseed?', re-seeding each round':''}. Picked results are forced in every simulation.</p></div></details>`;
  return h;
 }
@@ -1839,7 +1843,7 @@ function vHistory(){
  for(const s of seasons)for(const x of s.st){if(!x.uid)continue;const t=s.team(x.rid);const m=M[x.uid]=M[x.uid]||{uid:x.uid,mgr:t.mgr,name:t.name,seasons:0,w:0,l:0,t:0,pf:0,titles:0,finals:0,po:0};
   if(s.isCur)m.name=t.name;m.seasons++;m.w+=x.w;m.l+=x.l;m.t+=x.t;m.pf+=x.pf;if(s.done&&s.cw===x.rid)m.titles++;if(s.done&&(s.cw===x.rid||s.cl===x.rid))m.finals++;if(s.poIds.has(x.rid))m.po++}
  const mr=Object.values(M).map(m=>({...m,pct:(m.w+.5*m.t)/Math.max(1,m.w+m.l+m.t)}));
- h+=sec('All-time managers','Regular-season records across every linked season, grouped by Sleeper account',tbl('at',[{k:'mgr',l:'Manager',f:(v,x)=>`<b>${esc(hn(x))}</b> <small>${esc(hs(x))}</small>`,s:x=>hn(x)},{k:'seasons',l:'Seasons',num:true},{k:'pct',l:'Record',num:true,f:(v,x)=>`${x.w}-${x.l}${x.t?'-'+x.t:''} <small>${pc(v)}</small>`},{k:'pf',l:'Points',num:true,f:v=>fx(v,0)},{k:'po',l:'Playoffs',num:true},{k:'finals',l:'Finals',num:true},{k:'titles',l:'Titles',num:true}],mr,{k:'titles',d:-1}));
+ h+=sec('All-time managers','Regular-season records across every linked season, grouped by Sleeper account',tbl('at',[{k:'mgr',l:'Manager',f:(v,x)=>`<b>${esc(hn(x))}</b> <small>${esc(hs(x))}</small>`,s:x=>hn(x)},{k:'seasons',l:'Seasons',num:true},{k:'pct',l:'Record',num:true,f:(v,x)=>`${x.w}-${x.l}${x.t?'-'+x.t:''} <small>${pc(v)}</small>`},{k:'pf',l:'Points',num:true,f:v=>fx(v,0)},{k:'po',l:PO_WORD().col,num:true},{k:'finals',l:'Finals',num:true},{k:'titles',l:'Titles',num:true}],mr,{k:'titles',d:-1}));
  return h;
 }
 
@@ -2017,8 +2021,11 @@ function exactRace(locks){
  const teams={};R.forEach((r,i)=>{const s=st[i];teams[r]={clinched:s.inn,eliminated:s.out,byeClinched:nBye>0&&s.byeIn,byeGone:nBye>0&&s.byeOut,winIn:first[r]!=null&&s.winSure&&!s.inn,loseOut:first[r]!=null&&!s.losePossible&&!s.out}});
  return done({teams,games:G,outcomes:2**G,picked:all.length-G});
 }
+// Weasels leagues call the brackets the Championship and the Toilet Cup
+const PO_WORD=()=>THEME==='weasel'?{in:'Championship',out:'Toilet Cup',col:'Championship',odds:'Championship odds',spot:'a spot in the Championship',outS:'You’re headed for the Toilet Cup.',loseS:'it’s the Toilet Cup',doneOut:'Toilet Cup bound.'}
+ :{in:'Clinched',out:'Eliminated',col:'Playoffs',odds:'Playoff odds',spot:'a playoff spot',outS:'You’ve been eliminated.',loseS:'you’re eliminated',doneOut:'Eliminated.'};
 function oddsLabel(r,p,ex){
- if(ex&&ex.teams[r]){if(ex.teams[r].clinched)return 'Clinched';if(ex.teams[r].eliminated)return 'Eliminated'}
+ if(ex&&ex.teams[r]){if(ex.teams[r].clinched)return PO_WORD().in;if(ex.teams[r].eliminated)return PO_WORD().out}
  if(p>=.9995)return '>99.9%';if(p<.0005)return '<0.1%';return (p*100).toFixed(1)+'%';
 }
 const pc1=p=>p==null?'–':p>=.9995?'>99.9%':p<.0005?'<0.1%':(p*100).toFixed(1)+'%';
@@ -2347,7 +2354,7 @@ function medicalBay(){
 function vNext(){
  if(S.complete){const ch=S.winB.length?evalBracket(S.winB,(r,x)=>roundActual(r,x),r=>{const st=standings();return st.by[r]?st.by[r].seed:99},true).champ:null;
   HERO={title:'That’s the season. Most of you lost',intro:`${S.league.season} is over${ch!=null?`. ${tname(ch)} won the title`:''}. Every week is still in the weekly reviews, and the history page has every season.`,links:`<a class="hlink" href="#week">Final week review</a><a class="hlink" href="#history">History</a>`};
-  return S.winB.length?sec('The final bracket','',bracketHTML(S.winB,true)):'';}
+  return (S.winB.length?sec(THEME==='weasel'?'The Championship':'The final bracket','',bracketHTML(S.winB,true)):'')+(THEME==='weasel'&&S.loseB.length?sec('The Toilet Cup','',bracketHTML(S.loseB,true,true)):'');}
  const w=S.curWeek;if(!w)return noData();
  const model=teamModel(UI.sim.rec,UI.sim.ros);
  const games=(S.SCHED[w]||[]);
@@ -2367,7 +2374,7 @@ function vNext(){
  if(sim&&!isPO)intro.push(`${settled} of ${S.N} teams are already settled one way or the other in the simulations; ${S.N-settled} are still fighting over ${S.nPO-S.rids.filter(r=>sim.T[r].po>=.995).length} place${S.nPO-S.rids.filter(r=>sim.T[r].po>=.995).length===1?'':'s'}.`);
  const topProj=[...S.rids].filter(r=>games.some(g=>g.a===r||g.b===r)).sort((a,b)=>proj(b)-proj(a))[0];
  if(topProj!=null)intro.push(`${tname(topProj)} projects highest, ${fx(proj(topProj),1)}.`);
- if(S.my&&sim&&!isPO){const mp=sim.T[S.my].po,E0=(exactRace()||{teams:{}}).teams[S.my];intro.push(E0&&E0.clinched||mp>=1?`You've clinched a playoff spot.`:E0&&E0.eliminated||mp<=0?`You've been eliminated.`:`You're at ${pc1(mp)} to make the playoffs.`)}
+ if(S.my&&sim&&!isPO){const mp=sim.T[S.my].po,E0=(exactRace()||{teams:{}}).teams[S.my];intro.push(E0&&E0.clinched||mp>=1?`You've clinched ${PO_WORD().spot}.`:E0&&E0.eliminated||mp<=0?PO_WORD().outS:`You're at ${pc1(mp)} to make the ${THEME==='weasel'?'Championship':'playoffs'}.`)}
  HERO={kicker:`${S.league.name} · Week ${w} ${wkLive(w)?'(live)':'preview'} · ${S.league.season} Season`,title:gotw?`${isPO?'':'Game of the week: '}${tname(gotw.g.a)} v ${tname(gotw.g.b)}`:`Week ${w} ${wkLive(w)?'(live)':'preview'}`,intro:intro.join(' '),links:`<a class="hlink" href="#week">← Week ${S.done} review</a><a class="hlink" href="#playoffs">Playoff machine</a>`};
  let h=jump([wkLive(w)?['s-live-summary','Live']:null,['s-the-games','Games'],sim&&!isPO?['s-road-to-glory','Road to glory']:null,sim&&!isPO?['s-what-each-of-you-needs','What you need']:null]);
  h+='<!--LIVESUM-->';
@@ -2382,7 +2389,7 @@ function vNext(){
  const live=wkLive(w),LT=live?Object.fromEntries(S.rids.map(r=>[r,liveTeam(r,w)])):{};
  if(live)stakes.forEach(x=>{const A=LT[x.g.a],B=LT[x.g.b];if(!A||!B)return;const ma=A.proj!=null?A.proj:A.pts+proj(x.g.a)*A.share,mb=B.proj!=null?B.proj:B.pts+proj(x.g.b)*B.share,sd=Math.sqrt(model.sd[x.g.a]**2*A.share+model.sd[x.g.b]**2*B.share);x.p=sd<1e-6?(ma>mb?1:ma<mb?0:.5):Phi((ma-mb)/sd)});
  h=h.replace('<!--LIVESUM-->',live?liveSummary(w,stakes,LT,P):'');
- const gameCard=x=>{const g=x.g,ta=topStarter(g.a),tb=topStarter(g.b);const stake=(r,c)=>{if(!(c&&c.win!=null&&c.lose!=null&&alive(r)))return '';const E=exR&&exR.teams[r];return `<div class="sm">Playoff odds: ${E&&E.winIn?'clinched':pc1(c.win)} with a win, ${E&&E.loseOut?'eliminated':pc1(c.lose)} with a defeat</div>`};
+ const gameCard=x=>{const g=x.g,ta=topStarter(g.a),tb=topStarter(g.b);const stake=(r,c)=>{if(!(c&&c.win!=null&&c.lose!=null&&alive(r)))return '';const E=exR&&exR.teams[r];return `<div class="sm">${PO_WORD().odds}: ${E&&E.winIn?(THEME==='weasel'?'in':'clinched'):pc1(c.win)} with a win, ${E&&E.loseOut?(THEME==='weasel'?'Toilet Cup':'eliminated'):pc1(c.lose)} with a defeat</div>`};
   const side=(r,p,c,t,right)=>{const L=LT[r];return `<div class="${right?'r':''}">${tcell(r,st.by[r]?st.by[r].rec:false)}${live&&L?`<div class="s">${fx(L.pts,2)}</div><div class="sm">${L.proj!=null?`Projected ${fx(L.proj,1)}`:'So far'} · ${pc(p)} to win</div>`:`<div class="s">${fx(proj(r),1)}</div><div class="sm">${P?'projected':'estimated'} · ${pc(p)} to win</div>`}${stake(r,c)}</div>`};
   return `<article class="game" style="align-items:start"><div style="grid-column:1/-1"><span class="story-tag">${esc(gLabel(g))}: ${esc(tname(g.a))} v ${esc(tname(g.b))}</span></div>${side(g.a,x.p,x.ca,ta)}<div class="sm" style="padding-top:8px">v</div>${side(g.b,1-x.p,x.cb,tb,true)}<div style="grid-column:1/-1" class="pbar" data-tip="${esc(tname(g.a)+' '+pc(x.p)+' · '+tname(g.b)+' '+pc(1-x.p))}"><i style="width:${(x.p*100).toFixed(1)}%"></i></div>${live?`<details class="mu-box" data-k="${g.a}-${g.b}" style="grid-column:1/-1"><summary>Live box score</summary>${matchupHTML(w,g.a,g.b)}</details>`:''}</article>`};
  h+=sec('The games',games.length?(live?`Live scores from Sleeper${P?', with each team’s projected final underneath: points so far plus Sleeper’s projections for what’s left to play':''}. Ordered by how much they swing the playoff race.`:`Ordered by how much they swing the playoff race${P?'. Projections are Sleeper’s, for the lineups as set, in your league’s scoring':''}${S.calib&&S.calib.before?'. Win chances are tuned to how this season’s predictions actually went':''}.`):'Sleeper hasn’t set the matchups for this week yet.',`<div class="mu">${[...stakes].sort((a,b)=>b.sw-a.sw||Math.abs(a.p-.5)-Math.abs(b.p-.5)).map(gameCard).join('')}</div>`);
@@ -2395,14 +2402,14 @@ function vNext(){
   const nBye=2**Math.ceil(Math.log2(S.nPO))-S.nPO;
   const cl=rows.filter(r=>ex&&ex.teams[r].clinched),el=rows.filter(r=>ex&&ex.teams[r].eliminated);
   const lede=[`${S.remReg.length} week${S.remReg.length>1?'s':''} left and ${S.nPO-cl.length} of ${S.nPO} place${S.nPO-cl.length===1?'':'s'} still open.`];
-  if(cl.length)lede.push(`${andList(cl.map(tname))} ${cl.length>1?'have':'has'} clinched.`);
-  if(el.length)lede.push(`${andList(el.map(tname))} ${el.length>1?'are':'is'} out. Thanks for coming.`);
+  if(cl.length)lede.push(`${andList(cl.map(tname))} ${cl.length>1?'have':'has'} clinched${THEME==='weasel'?' a Championship spot':''}.`);
+  if(el.length)lede.push(THEME==='weasel'?`${andList(el.map(tname))} ${el.length>1?'are':'is'} off to the Toilet Cup. Bring a plunger.`:`${andList(el.map(tname))} ${el.length>1?'are':'is'} out. Thanks for coming.`);
   lede.push(`Chances come from 10,000 simulated finishes of the real remaining schedule.`);
   lede.push(ex?`Every "in" and "out" here has also been checked exactly, against all ${ex.outcomes.toLocaleString()} ways the last ${ex.games} games can go.`:`"In" and "out" are only shown when certain, and the exact check can't run here${S.median?' with median games':' this early in the season'}, so the extremes show as >99.9% and <0.1%.`);
   h+=sec('Road to glory',lede.join(' '),`<div class="gl-list">${rows.map(r=>{const T=sim.T[r],x=gameFor(r),c=x?(x.g.a===r?x.ca:x.cb):null,opp=x?(x.g.a===r?x.g.b:x.g.a):null,E=ex&&ex.teams[r];
-   const tag=E&&E.clinched?`<span class="tag in">${E.byeClinched?'Bye clinched':'Clinched'}</span>`:E&&E.eliminated?'<span class="tag out">Eliminated</span>':'';
+   const tag=E&&E.clinched?`<span class="tag in">${E.byeClinched?'Bye clinched':PO_WORD().in}</span>`:E&&E.eliminated?`<span class="tag out">${PO_WORD().out}</span>`:'';
    const val=oddsLabel(r,T.po,ex),w2=E&&E.clinched?100:E&&E.eliminated?0:T.po*100;
-   const bits=[];if(opp!=null&&c&&c.win!=null&&c.lose!=null&&!(E&&(E.clinched||E.eliminated)))bits.push(`Week ${w} v ${esc(tname(opp))}: win ${E&&E.winIn?'clinched':pc1(c.win)}, lose ${E&&E.loseOut?'eliminated':pc1(c.lose)}`);
+   const bits=[];if(opp!=null&&c&&c.win!=null&&c.lose!=null&&!(E&&(E.clinched||E.eliminated)))bits.push(`Week ${w} v ${esc(tname(opp))}: win ${E&&E.winIn?(THEME==='weasel'?'Championship':'clinched'):pc1(c.win)}, lose ${E&&E.loseOut?(THEME==='weasel'?'Toilet Cup':'eliminated'):pc1(c.lose)}`);
    if(nBye&&!(E&&E.eliminated))bits.push(`${E&&E.byeClinched?'Bye clinched':E&&E.byeGone?'Bye out of reach':'Bye '+pc1(T.bye)}`);
    if(prev)bits.push(`After week ${prevW}: ${pc1(prev.T[r].po)}`);
    return `<div class="gl"><div class="gl-head"><span class="gl-name">${esc(tname(r))}<small>${esc(S.T[r].sub)}</small>${tag}</span><span class="gl-rec">${st.by[r]?esc(st.by[r].rec):''}</span></div><div class="gl-track"><span class="gl-rail"><i style="width:${w2.toFixed(1)}%"></i></span><span class="gl-val">${val}</span></div>${bits.length?`<ul class="gl-sub gl-list">${bits.map(b=>`<li>${b}</li>`).join('')}</ul>`:''}</div>`}).join('')}</div>`);
@@ -2410,9 +2417,9 @@ function vNext(){
    if(E&&E.clinched)return `Clinched${E.byeClinched?', with a bye':nBye?`. Bye chance ${pc1(T.bye)}`:''}. Title odds ${pc1(T.ch)}.`;
    if(E&&E.eliminated)return `Out.${T.last>.05?` Last-place chance: ${pc1(T.last)}.`:''}`;
    let s='';
-   if(E&&E.winIn)s+=`Beat ${tname(opp)} and you clinch a spot. `;
-   if(E&&E.loseOut)s+=`Lose to ${tname(opp)} and you're eliminated. `;
-   if(c&&c.win!=null&&c.lose!=null){const bits=[];if(!(E&&E.winIn))bits.push(`${pc1(c.win)} with a win`);if(!(E&&E.loseOut))bits.push(`${pc1(c.lose)} with a defeat`);if(bits.length)s+=bits.join(', ').replace(/^./,x=>x.toUpperCase())+'.'}else s+=E&&E.clinched?'Playoff spot clinched.':E&&E.eliminated?'Eliminated.':`${oddsLabel(r,T.po,ex)} to make it.`;
+   if(E&&E.winIn)s+=`Beat ${tname(opp)} and you clinch ${PO_WORD().spot}. `;
+   if(E&&E.loseOut)s+=`Lose to ${tname(opp)} and ${PO_WORD().loseS}. `;
+   if(c&&c.win!=null&&c.lose!=null){const bits=[];if(!(E&&E.winIn))bits.push(`${pc1(c.win)} with a win`);if(!(E&&E.loseOut))bits.push(`${pc1(c.lose)} with a defeat`);if(bits.length)s+=bits.join(', ').replace(/^./,x=>x.toUpperCase())+'.'}else s+=E&&E.clinched?(THEME==='weasel'?'Championship spot clinched.':'Playoff spot clinched.'):E&&E.eliminated?PO_WORD().doneOut:`${oddsLabel(r,T.po,ex)} to make it.`;
    let best=null;stakes.forEach(o=>{if(o===x||o.i<0)return;const ti=sim.idx[r],n=sim.n;let a=0,ap=0,b=0,bp=0;for(let k=0;k<n;k++){const won=sim.out[o.i*n+k],po=sim.poF[ti*n+k];if(won){a++;ap+=po}else{b++;bp+=po}}const pa=a?ap/a:0,pb=b?bp/b:0,dd=Math.abs(pa-pb);if(dd>.02&&(!best||dd>best.d))best={d:dd,want:pa>=pb?o.g.a:o.g.b,other:pa>=pb?o.g.b:o.g.a,hi:Math.max(pa,pb),lo:Math.min(pa,pb)}});
    if(best)s+=` Also root for ${tname(best.want)} over ${tname(best.other)} (${pc1(best.hi)} against ${pc1(best.lo)}).`;return s};
   h+=sec('What each of you needs','',`<div class="txg">${rows.map(r=>`<div class="dcard" ${r===S.my?'style="border-color:var(--me-edge)"':''}><div class="gl-head"><span class="gl-name">${esc(tname(r))}</span><span class="gl-rec">${st.by[r]?esc(st.by[r].rec):''}</span></div><p style="margin:6px 0 0">${esc(need(r))}</p></div>`).join('')}</div>`);
