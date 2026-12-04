@@ -96,6 +96,17 @@ try {
     r = await open(browser, clone(Object.assign(clone(F0), { [L]: { ...clone(F0[L]), name: 'Weasels' } })), `http://lab.test/?league=${LID}#next`);
     check(await r.pg.locator('.hero-mascot svg').count() === 1 && await r.pg.locator('.hero-mascot .live-tag').count() === 0, 'weasels before games: reporter without the tag');
     await r.ctx.close(); }
+  // 3d. calibration: the site reads calibration.json, widens the spread and shows the report
+  { const cal = { league: LID, season: '2026', games: 60, weeks: 10, k: 1.8, picked: 0.62, before: { logloss: 0.71, brier: 0.25, bins: [{ from: .5, to: .6, n: 20, said: .55, won: .5 }] }, after: { logloss: 0.66, brier: 0.23, bins: [{ from: .5, to: .6, n: 30, said: .55, won: .52 }] } };
+    const pct = async pg => (await pg.innerText('#s-the-games')).match(/(\d+)% to win/g) || [];
+    let r = await open(browser, F0, `http://lab.test/?league=${LID}#next`, { files: { 'calibration.json': null } });
+    const raw = await pct(r.pg); await r.ctx.close();
+    r = await open(browser, F0, `http://lab.test/?league=${LID}#next`, { files: { 'calibration.json': cal } });
+    const tuned = await pct(r.pg);
+    const spread = a => Math.max(...a.map(x => Math.abs(parseInt(x) - 50)));
+    check(raw.length > 0 && spread(tuned) < spread(raw), `calibration widens the spread (${spread(raw)} -> ${spread(tuned)} points from 50%)`);
+    check(await r.pg.locator('#s-how-good-are-these-predictions').count() === 1, 'calibration report is on the page');
+    check(r.errs.length === 0, `no page errors ${r.errs.slice(0, 2)}`); await r.ctx.close(); }
   // 3c. the awards page lists awards and can make a picture
   { const { ctx, pg, errs } = await open(browser, F0, `http://lab.test/?league=${LID}#awards`);
     check(await pg.locator('.award').count() >= 6, 'awards: at least six awards');

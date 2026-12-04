@@ -54,6 +54,9 @@ jobs:
           if [ ! -f home-league.json ]; then
             node scripts/find-home-league.mjs && [ -f home-league.json ] && git add home-league.json && git commit -m "Set the home league" || echo "Home league not set"
           fi
+          if [ ! -f calibration.json ] && [ -f home-league.json ]; then
+            (npm i --no-save playwright@1.63.0 && npx playwright install --with-deps chromium && node scripts/calibrate.mjs && [ -f calibration.json ] && git add calibration.json && git commit -m "Calibrate the win chances") || echo "Calibration not run"
+          fi
           if [ ! -f players.json ]; then
             node scripts/fetch-players.mjs && git add players.json && git commit -m "Add the player list" || echo "Player list not built; the site falls back to Sleeper"
           fi

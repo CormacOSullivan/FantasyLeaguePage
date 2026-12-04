@@ -31,15 +31,21 @@ jobs:
         run: node scripts/find-home-league.mjs || echo "Home league not updated"
         env:
           SLEEPER_USER: ${{ secrets.SLEEPER_USER }}
+      - name: Recheck the win chances against finished weeks
+        run: |
+          npm i --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+          node scripts/calibrate.mjs || echo "Calibration not updated"
       - name: Commit players.json if it changed
         id: commit
         run: |
           git add players.json
           [ -f home-league.json ] && git add home-league.json
+          [ -f calibration.json ] && git add calibration.json
           if git diff --cached --quiet; then echo "No change"; echo "changed=false" >> "$GITHUB_OUTPUT"; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Update the player list"
+          git commit -m "Update the player list and win-chance calibration"
           git pull --rebase origin main
           git push
           echo "changed=true" >> "$GITHUB_OUTPUT"
