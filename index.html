@@ -2183,6 +2183,13 @@ function seasonAwards(){
  const rows=standings().rows;
  // managers
  const top=rows.find(x=>x.seed===1);if(top)A.mgr.good.push({e:'👑',name:'Manager of the year',r:top.r,who:n(top.r),stat:`${top.rec}, ${fx(top.pf,2)} points for`,quip:'Somehow.'});
+ // from the prize leaderboard: most good prizes and most bad prizes, with each team's most-won one
+ {const C={};for(const r of S.rids)C[r]={gl:0,sh:0,by:{}};
+  for(const w of weeks)for(const z of weekPrizes(w)){const P=PRIZE[z.id];if(!P)continue;for(const r of z.rids){if(!C[r])continue;if(P.g>0)C[r].gl++;else if(P.g<0)C[r].sh++;C[r].by[z.id]=(C[r].by[z.id]||0)+1}}
+  const fav=(r,sign)=>{const e=Object.entries(C[r].by).filter(([id])=>Math.sign(PRIZE[id].g)===sign).sort((a,b)=>b[1]-a[1])[0];return e?`, most often ${PRIZE[e[0]].e} ${PRIZE[e[0]].name} ×${e[1]}`:''};
+  const gl=S.rids.slice().sort((a,b)=>C[b].gl-C[a].gl||C[a].sh-C[b].sh)[0],sh=S.rids.slice().sort((a,b)=>C[b].sh-C[a].sh||C[a].gl-C[b].gl)[0];
+  if(gl!=null&&C[gl].gl>0)A.mgr.good.push({e:'🌟',name:'Most glorious',r:gl,who:n(gl),stat:`${C[gl].gl} good prizes${fav(gl,1)}`,quip:'Insufferable, and statistically justified.'});
+  if(sh!=null&&C[sh].sh>0)A.mgr.bad.push({e:'🗑️',name:'Hall of shame',r:sh,who:n(sh),stat:`${C[sh].sh} shame prizes${fav(sh,-1)}`,quip:'A weekly embarrassment, fully documented.'})}
  const led=tradeLedger(last).filter(x=>x.sides.length>1&&x.margin>0).sort((a,b)=>b.margin-a.margin)[0];
  if(led){const hi=[...led.sides].sort((a,b)=>b.tot-a.tot),win=hi[0],lose=hi.at(-1),got=z=>andList(z.got.map(pname))||'picks';
   A.mgr.good.push({e:'🦈',name:'Trade shark',r:win.r,who:n(win.r),stat:`Got ${got(win)} from ${n(lose.r)} in week ${twk(led.t)}, and won it by ${fx(led.margin,2)} points`,quip:'Daylight robbery, with paperwork.'});
@@ -2221,7 +2228,7 @@ function vAwards(){
  const A=seasonAwards(),fin=S.complete;
  HERO={kicker:`${S.league.name} · ${S.league.season} Season`,title:fin?`The ${S.league.season} awards`:`${S.league.season} awards, so far`,intro:fin?'The season is over. These are final.':`Through week ${S.doneAll.at(-1)}. Nothing is final until the season is, so there is still time to embarrass yourself.`};
  const grp=(t,L)=>L.length?`<h3 class="aw-h">${t}</h3><div class="awards">${L.map(awardCard).join('')}</div>`:'';
- return sec('Manager awards','',grp('The good',A.mgr.good)+grp('The bad',A.mgr.bad))+sec('Player awards','',grp('The good',A.pl.good)+grp('The bad',A.pl.bad))+`<p class="mt16"><button type="button" class="chip" data-act="shareAwards">Share as a picture</button></p>`;
+ return sec('Manager awards','',grp('The good',A.mgr.good)+grp('The bad',A.mgr.bad))+sec('Player awards','',grp('The good',A.pl.good)+grp('The bad',A.pl.bad))+`<p class="mt16"><button type="button" class="chip" data-act="shareAwards">Share as a picture</button></p>`+sec('Prize leaderboard',`Every weekly prize won this season, through week ${S.doneAll.at(-1)}. Sorted by shame; tap a column to re-sort.`,prizeBoard(S.doneAll.at(-1)));
 }
 // draws the awards as a picture for the group chat; pictures are included if Sleeper's image server allows it
 function loadPic(src){return new Promise(res=>{const im=new Image();im.crossOrigin='anonymous';const t=setTimeout(()=>res(null),5000);im.onload=()=>{clearTimeout(t);res(im)};im.onerror=()=>{clearTimeout(t);res(null)};im.src=src})}
