@@ -90,8 +90,13 @@ p.bl>.sl::before{content:'•';position:absolute;left:.15em;top:0;opacity:.75}
 .prize-stat{display:block;font-size:13px;color:var(--ink-2);margin-top:2px}
 .prize-key{display:flex;flex-wrap:wrap;gap:4px 14px;margin:.7rem 0 0;font-size:13px;color:var(--ink-2)}
 :root[data-lt=weasel] .av.ini{background:#6B3A1F}
-.hero-mascot{display:none}
-@media(min-width:760px){#heroBody{position:relative}.hero-mascot{display:block;position:absolute;right:0;top:-6px;width:150px;pointer-events:none}#heroBody:has(.hero-mascot)>h1,#heroBody:has(.hero-mascot)>.intro{margin-right:170px}}
+.wz-ico{border-radius:50%;object-fit:cover;flex:none;box-shadow:0 0 0 1.5px rgba(242,166,90,.75)}
+.brand .wz-ico{width:30px;height:30px}
+#heroBody:has(.hero-mascot){position:relative}
+.hero-mascot{position:absolute;right:0;top:0;width:76px;pointer-events:none}
+.hero-mascot img{display:block;width:100%;aspect-ratio:1;object-fit:cover;object-position:50% 30%;border-radius:50%;box-shadow:0 0 0 3px #F2A65A,0 6px 18px rgba(0,0,0,.45)}
+#heroBody:has(.hero-mascot)>h1,#heroBody:has(.hero-mascot)>.intro,#heroBody:has(.hero-mascot)>.kicker,#heroBody:has(.hero-mascot)>.pastnote{margin-right:92px}
+@media(min-width:760px){.hero-mascot{width:170px}.hero-mascot img{aspect-ratio:auto;border-radius:6px}#heroBody:has(.hero-mascot)>h1,#heroBody:has(.hero-mascot)>.intro,#heroBody:has(.hero-mascot)>.kicker,#heroBody:has(.hero-mascot)>.pastnote{margin-right:190px}}
 .pastnote{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0 0 14px;font-size:14px}
 .pastbtn{min-height:36px;padding:0 12px;border:2px solid currentColor;border-radius:3px;background:none;color:inherit;font:15px var(--disp);letter-spacing:.03em;cursor:pointer}
 .pastbtn:hover{background:#fff;color:#0E3B24}
@@ -138,6 +143,7 @@ main.wrap{padding-top:26px;padding-bottom:56px}
 .sec>header{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:8px 16px;margin-bottom:12px}
 .sec-head{display:flex;align-items:center;gap:8px;color:var(--turf)}
 .sec-head .ball{width:18px;height:18px;flex:none}
+.sec-head .wz-ico{width:22px;height:22px}
 .lede{color:var(--ink-2);margin:4px 0 0;max-width:72ch;font-size:15px}
 .jump{display:flex;flex-wrap:wrap;gap:4px 14px;margin:-6px 0 22px;padding:10px 0;border-bottom:1px solid var(--line)}
 .jump button{background:none;border:0;padding:6px 0;min-height:36px;color:var(--turf);font:15px var(--disp);letter-spacing:.03em;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
@@ -946,7 +952,7 @@ async function loadProj(){
   const ab=splitAB(normStats(d),s0.scoring);if(ab){pA[w]=ab.A;pB[w]=ab.B}});
  if(S!==s0||!Object.keys(pA).length)return;
  S.projA=pA;S.projB=pB;finalizeProj();
- if(['next','playoffs','week'].includes(UI.tab))render();
+ if(['next','playoffs','week','players'].includes(UI.tab))render();
 }
 function finalizeProj(){
  if(!S.projA)return;const out={};
@@ -987,16 +993,16 @@ async function loadHistory(){
 /* ---------------- chrome ---------------- */
 function scoringLabel(){const s=S.scoring,rec=s.rec||0;let t=rec===1?'PPR':rec===.5?'Half PPR':rec?`${rec} PPR`:'Standard';if(s.bonus_rec_te)t+=' + TE premium';if((s.pass_td||4)>=6)t+=' · 6-pt pass TD';return t}
 const NAV=[
- ['week','This week','The latest week, reviewed: awards, stories, results, the table'],
- ['next','Next week','Matchups, projections, playoff stakes and lineup alerts'],
+ ['week','This week','The latest week, reviewed: memes, awards, stories, results, the table'],
+ ['next','Next week','Matchups, projections and playoff stakes'],
+ ['standings','Standings','The full table, power rankings, schedule luck and the meme leaderboard'],
  ['season','Season','The season so far: every score, luck, bench, form'],
- ['standings','Standings','The full table, power rankings and schedule luck'],
- ['teams','Teams','One team at a time: roster, form, head to head'],
- ['players','Players','Every player’s points in your league’s scoring'],
- ['draft','Draft','Draft board, grades, steals and regrets'],
- ['whatif','Crystal ball','What-ifs: redraft, perfect lineups, other schedules and formats, undone trades'],
- ['moves','Moves','Trades, waiver claims and FAAB'],
  ['playoffs','Playoffs','Odds, the playoff machine and the bracket'],
+ ['teams','Teams','One team at a time: roster, form, head to head'],
+ ['whatif','Crystal ball','What-ifs: redraft, perfect lineups, other schedules and formats, undone trades'],
+ ['players','Players','The best free agents, and every player’s points in your league’s scoring'],
+ ['draft','Draft','Draft board, grades, steals and regrets'],
+ ['moves','Moves','Trades, waiver claims and FAAB'],
  ['history','History','Champions and all-time records']];
 const ALIAS={overview:'season',weekly:'week',schedule:'standings',transactions:'moves',crystal:'whatif'};
 let HERO=null;
@@ -1005,7 +1011,7 @@ function setHero(h){
  h=h||{};
  const nw=S.newer&&S.newer.at(-1),past=nw?`<p class="pastnote">Old news: this is the ${esc(S.league.season)} season. <button type="button" class="pastbtn" data-league="${esc(nw.lg.league_id)}">Back to ${esc(nw.lg.season)} →</button></p>`:'';
  $('#heroBody').innerHTML=past+`<p class="kicker">${esc(h.kicker||leagueKicker())}</p><h1>${esc(h.title||S.league.name)}</h1>${h.intro?`<p class="intro">${esc(h.intro)}</p>`:''}${h.links?`<nav class="hlinks" aria-label="${esc(h.linksLabel||'Pages')}">${h.links}</nav>`:''}`;
- if(THEME==='weasel')$('#heroBody').insertAdjacentHTML('afterbegin',`<div class="hero-mascot" aria-hidden="true">${weaselSVG('peek')}</div>`);
+ if(THEME==='weasel')$('#heroBody').insertAdjacentHTML('afterbegin',`<div class="hero-mascot" aria-hidden="true"><img src="weasel.jpg" alt=""></div>`);
  lineBreaks($('#heroBody'));
  const cur=$('#heroBody .hlinks [aria-current]');if(cur)cur.parentElement.scrollLeft=Math.max(0,cur.offsetLeft-cur.parentElement.offsetLeft-40);
 }
@@ -1171,36 +1177,7 @@ function applyTheme(){
 }
 const secIco=()=>THEME==='weasel'?weaselHead(18,'ball'):BALL;
 const WZ={O:'#3B2416',B:'#9A5B2E',C:'#F4E3C3',P:'#E9A3A3',K:'#1B1410'};
-function weaselHead(px,cls){const {O,B,C,P,K}=WZ;return `<svg ${cls?`class="${cls}"`:''} viewBox="0 0 40 40" width="${px}" height="${px}" aria-hidden="true"><circle cx="11" cy="9.5" r="4.6" fill="${B}" stroke="${O}" stroke-width="1.6"/><circle cx="11" cy="9.5" r="2.2" fill="${P}"/><circle cx="29" cy="9.5" r="4.6" fill="${B}" stroke="${O}" stroke-width="1.6"/><circle cx="29" cy="9.5" r="2.2" fill="${P}"/><path d="M6 19C6 10 12 5 20 5C28 5 34 10 34 19C34 28 27 35 20 37C13 35 6 28 6 19Z" fill="${B}" stroke="${O}" stroke-width="1.6"/><path d="M12 25C14.5 27 17 28 20 28C23 28 25.5 27 28 25C27 31 23.5 34.5 20 35.5C16.5 34.5 13 31 12 25Z" fill="${C}"/><circle cx="14.6" cy="18" r="2.3" fill="${K}"/><circle cx="25.4" cy="18" r="2.3" fill="${K}"/><circle cx="15.3" cy="17.2" r=".75" fill="#fff"/><circle cx="26.1" cy="17.2" r=".75" fill="#fff"/><ellipse cx="20" cy="25" rx="2.6" ry="1.9" fill="${K}"/></svg>`}
-let WN=0;
-/* An original cartoon weasel, drawn in code. Moods: smug, sad, sleep, sneaky, shock, pop, peek (no background). */
-function weaselSVG(mood){
- const {O,B,C,P,K}=WZ,id='wz'+(++WN);
- const BG={smug:['#FFE7A0','#F2B53A'],sad:['#B9D2F0','#6E93C8'],sleep:['#6766AE','#2C2A5C'],sneaky:['#C6EBB8','#64B062'],shock:['#FFC2AE','#EF6646'],pop:['#FFF4B0','#FFB627']}[mood];
- let back=BG?`<defs><radialGradient id="${id}" cx="50%" cy="42%" r="72%"><stop offset="0" stop-color="${BG[0]}"/><stop offset="1" stop-color="${BG[1]}"/></radialGradient></defs><rect width="200" height="200" fill="url(#${id})"/>`:'';
- if(mood==='sleep')back+=`<g fill="#fff" opacity=".75"><circle cx="28" cy="70" r="2"/><circle cx="176" cy="96" r="1.6"/><circle cx="40" cy="128" r="1.4"/><circle cx="160" cy="40" r="2.2"/><circle cx="20" cy="40" r="1.2"/></g>`;
- if(mood==='pop')back+=`<path d="M100 26l12 30 32-12-14 30 34 10-32 14 18 30-34-8-4 34-18-28-18 28-4-34-34 8 18-30-32-14 34-10-14-30 32 12z" fill="#fff" opacity=".6"/>`;
- const hole=mood==='pop'?`<ellipse cx="100" cy="204" rx="80" ry="22" fill="#3A2614"/><ellipse cx="100" cy="200" rx="64" ry="13" fill="#1E130A"/>`:'';
- // long tail with a dark tip, curling up beside the body
- const tail=mood==='pop'?'':`<path d="M120 204C150 200 168 180 166 154C164 136 172 122 184 118" fill="none" stroke="${O}" stroke-width="16" stroke-linecap="round"/><path d="M120 204C150 200 168 180 166 154C164 136 172 122 184 118" fill="none" stroke="${B}" stroke-width="9" stroke-linecap="round"/><circle cx="185" cy="118" r="8.5" fill="#2B1A14" stroke="${O}" stroke-width="2"/>`;
- // slim neck and body, cream front
- const body=`<path d="M72 212C74 178 84 150 90 134H110C116 150 126 178 128 212Z" fill="${B}" stroke="${O}" stroke-width="3.5"/><path d="M87 212C89 184 94 160 100 148C106 160 111 184 113 212Z" fill="${C}"/>`;
- // small ears, a head that narrows to a pointed snout, cream chin
- const head=`<circle cx="71" cy="57" r="9.5" fill="${B}" stroke="${O}" stroke-width="3.2"/><circle cx="71" cy="57" r="4.6" fill="${P}"/><circle cx="129" cy="57" r="9.5" fill="${B}" stroke="${O}" stroke-width="3.2"/><circle cx="129" cy="57" r="4.6" fill="${P}"/><path d="M62 88C62 63 79 50 100 50C121 50 138 63 138 88C138 110 121 132 100 138C79 132 62 110 62 88Z" fill="${B}" stroke="${O}" stroke-width="3.5"/><path d="M78 106C84 112 92 114 100 114C108 114 116 112 122 106C120 122 110 132 100 135C90 132 80 122 78 106Z" fill="${C}"/><ellipse cx="76" cy="102" rx="6" ry="3.6" fill="${P}" opacity=".55"/><ellipse cx="124" cy="102" rx="6" ry="3.6" fill="${P}" opacity=".55"/>`;
- const whisk=`<g stroke="${O}" stroke-width="1.6" stroke-linecap="round" opacity=".7"><path d="M88 113L58 106M88 117L56 119M112 113L142 106M112 117L144 119"/></g>`;
- const nose=`<ellipse cx="100" cy="108" rx="6.2" ry="4.4" fill="${K}"/><ellipse cx="98" cy="106.6" rx="1.9" ry="1.1" fill="#fff" opacity=".6"/><path d="M100 112V117" stroke="${O}" stroke-width="2.2" stroke-linecap="round"/>`;
- const bead=(x,dx=0)=>`<ellipse cx="${x+dx}" cy="88" rx="5.2" ry="6.2" fill="${K}"/><circle cx="${x+dx+1.8}" cy="85.8" r="1.7" fill="#fff"/>`;
- let eyes,mouth,extra='';
- switch(mood){
-  case 'smug':eyes=`<path d="M70 86H130" stroke="${K}" stroke-width="3.6"/><rect x="69" y="81" width="27" height="15" rx="6.5" fill="${K}"/><rect x="104" y="81" width="27" height="15" rx="6.5" fill="${K}"/><path d="M73 86l6-3M108 86l6-3" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".8"/>`;mouth=`<path d="M91 121Q103 127 112 116" fill="none" stroke="${O}" stroke-width="2.8" stroke-linecap="round"/>`;break;
-  case 'sad':eyes=bead(84)+bead(116)+`<path d="M75 81L90 76M125 81L110 76" stroke="${O}" stroke-width="3" stroke-linecap="round"/>`;mouth=`<path d="M91 125Q100 118 109 125" fill="none" stroke="${O}" stroke-width="2.8" stroke-linecap="round"/>`;extra=`<path d="M82 96q-6 12 0 17q6-5 0-17z" fill="#5FB4FF" stroke="#2E7BC4" stroke-width="1.2"/><path d="M119 96q-6 12 0 17q6-5 0-17z" fill="#5FB4FF" stroke="#2E7BC4" stroke-width="1.2"/>`;break;
-  case 'sleep':eyes=`<path d="M78 89Q84 95 90 89M110 89Q116 95 122 89" fill="none" stroke="${K}" stroke-width="3" stroke-linecap="round"/>`;mouth=`<ellipse cx="100" cy="123" rx="3.2" ry="2.6" fill="${K}"/>`;extra=`<g font-family="Anton,Impact,Arial Black,sans-serif" fill="#fff"><text x="140" y="100" font-size="14">z</text><text x="151" y="86" font-size="19">z</text><text x="163" y="69" font-size="25">Z</text></g>`;break;
-  case 'sneaky':eyes=`<ellipse cx="85" cy="89" rx="6" ry="4.6" fill="#fff"/><ellipse cx="115" cy="89" rx="6" ry="4.6" fill="#fff"/><circle cx="88.5" cy="90" r="3.2" fill="${K}"/><circle cx="118.5" cy="90" r="3.2" fill="${K}"/><path d="M77 85.5H93M107 85.5H123" stroke="${O}" stroke-width="3.2" stroke-linecap="round"/><path d="M75 77L91 83M125 77L109 83" stroke="${O}" stroke-width="3" stroke-linecap="round"/>`;mouth=`<path d="M88 118Q100 131 113 117Z" fill="${K}"/><path d="M94 120H107" stroke="#fff" stroke-width="2.8"/>`;extra=`<ellipse cx="91" cy="160" rx="9.5" ry="7" fill="${B}" stroke="${O}" stroke-width="3"/><ellipse cx="109" cy="160" rx="9.5" ry="7" fill="${B}" stroke="${O}" stroke-width="3"/>`;break;
-  case 'shock':case 'pop':eyes=`<circle cx="84" cy="87" r="9" fill="#fff" stroke="${K}" stroke-width="2"/><circle cx="116" cy="87" r="9" fill="#fff" stroke="${K}" stroke-width="2"/><circle cx="84" cy="88" r="3.3" fill="${K}"/><circle cx="116" cy="88" r="3.3" fill="${K}"/><path d="M73 71Q84 64 93 71M107 71Q116 64 127 71" fill="none" stroke="${O}" stroke-width="3" stroke-linecap="round"/>`;mouth=`<ellipse cx="100" cy="124" rx="6.5" ry="8" fill="${K}"/><ellipse cx="100" cy="128.5" rx="4" ry="2.8" fill="#E06C75"/>`;break;
-  default:eyes=bead(84,2)+bead(116,2);mouth=`<path d="M93 121Q100 125 107 121" fill="none" stroke="${O}" stroke-width="2.8" stroke-linecap="round"/>`;
- }
- return `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">${back}<g transform="translate(0 10)">${tail}${body}${head}${whisk}${eyes}${nose}${mouth}${extra}</g>${hole}</svg>`;
-}
+function weaselHead(px,cls){return `<img class="wz-ico${cls?' '+cls:''}" src="weasel-face.jpg" width="${px}" height="${px}" alt="" aria-hidden="true">`}
 /* ---------------- weekly prizes (Meme review) ---------------- */
 /* g: 1 glory, -1 shame, 0 neither. terms: GIPHY searches for that prize's GIF. */
 const PRIZES=[
@@ -1293,7 +1270,6 @@ function gifInto(f){
   v.addEventListener('error',()=>{if(g.img)v.replaceWith(img())},{once:true});box.prepend(v)}
  else if(g.img)box.prepend(img());
 }
-const MOOD_SAYS={smug:'looking smug in sunglasses',sad:'crying',sleep:'asleep',sneaky:'grinning sneakily and rubbing its paws',shock:'shocked',pop:'popping out of a hole, startled'};
 const BALL='<svg class="ball" viewBox="0 0 20 20" aria-hidden="true"><ellipse cx="10" cy="10" rx="8.5" ry="5.6" transform="rotate(-35 10 10)" fill="currentColor"/><path d="M7.3 12.7l5.4-5.4M8.3 9.9l1.8 1.8M9.6 8.6l1.8 1.8" stroke="var(--bg)" stroke-width="1.2" stroke-linecap="round"/></svg>';
 const slug=s=>String(s).toLowerCase().replace(/<[^>]+>/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const jump=items=>`<nav class="jump" aria-label="On this page">${items.filter(Boolean).map(([id,l])=>`<button type="button" data-jump="${id}">${esc(l)}</button>`).join('')}</nav>`;
@@ -1331,7 +1307,7 @@ const sec=(title,lede,body,right)=>`<section class="sec" id="s-${slug(title)}"><
 const teamSelect=(id,val)=>`<label>Team<select id="${id}">${S.rids.map(r=>`<option value="${r}" ${r===val?'selected':''}>${esc(tname(r))}${r===S.my?' (you)':''}</option>`).join('')}</select></label>`;
 
 /* ---------------- views ---------------- */
-function vStandings(){return vStandings0()+(S.doneReg.length?vSchedule():'')}
+function vStandings(){const last=S.doneAll.at(-1);return vStandings0()+(last?sec('Meme leaderboard',`Every Meme review prize won this season, through week ${last}. Sorted by shame; tap a column to re-sort.`,prizeBoard(last)):'')+(S.doneReg.length?vSchedule():'')}
 function vStandings0(){
  if(!S.doneReg.length)return noData();
  const st=standings(),rows=st.rows,mx=Math.max(...rows.map(x=>Math.abs(x.luck)),.5);
@@ -1406,6 +1382,12 @@ function vSchedule(){
  h+=sec('Head-to-head grid','Actual results between every pair this season (row team’s record)',`<div class="scroll"><table class="tbl heat"><thead><tr><th></th>${R.map(c=>hc(c,tname(c))).join('')}</tr></thead><tbody>${R.map(r=>`<tr><td>${tcell(r,false)}</td>${R.map(c=>{const z=H[r]&&H[r][c];return r===c?'<td></td>':z?dv((z.w-z.l)/2,`${z.w}-${z.l}`):'<td class="c sm">–</td>'}).join('')}</tr>`).join('')}</tbody></table></div>`);
  return h;
 }
+function bestAvailableSec(){
+ const w=S.complete?null:S.curWeek,P=w&&useProj()&&S.proj&&S.proj[w];
+ const A=agg();const fa=Object.values(A).filter(a=>a.own==null&&a.pos!=='?').map(a=>({...a,pj:P?(P[a.id]||0):null}));
+ const key=P?'pj':'l3';const list=fa.filter(a=>(P?a.pj:a.l3)>0&&!/^(IR|Out|PUP|Sus)$/i.test(a.inj||'')).sort((a,b)=>b[key]-a[key]).slice(0,15);
+ return sec('Best available',`Free agents ranked by ${P?`Sleeper's week ${w} projection`:'their average over the last three weeks'}.${S.stats?'':' Full NFL stats are still loading, so some may be missing.'}`,list.length?tbl('fa',[{k:'n',l:'Player',f:(v,x)=>`${psChip(x.pos)} ${esc(v)} <small>${esc(x.team||'FA')}${x.inj?` · <span class="dn">${esc(x.inj)}</span>`:''}</small>`},...(P?[{k:'pj',l:`Wk ${w} proj`,num:true,f:v=>fx(v,1)}]:[]),{k:'l3',l:'Last 3 avg',num:true,f:v=>fx(v,1)},{k:'tot',l:'Season',num:true,f:v=>fx(v,1)}],list,{k:P?'pj':'l3',d:-1}):'<p class="sm">Nothing to show yet.</p>');
+}
 function vPlayers(){
  const A=agg();let rows=Object.values(A).filter(a=>a.tot>0||a.own!=null);
  const poss=['ALL',...['QB','RB','WR','TE','K','DEF'].filter(p=>rows.some(a=>a.pos===p)),...[...new Set(rows.map(a=>a.pos))].filter(p=>!['QB','RB','WR','TE','K','DEF'].includes(p)&&p!=='?')];
@@ -1415,7 +1397,7 @@ function vPlayers(){
  const ctl=`<div class="ctl"><div class="chips">${poss.map(p=>`<button class="chip" data-pos="${esc(p)}" aria-pressed="${UI.pos===p}">${p==='ALL'?'All':esc(p)}</button>`).join('')}</div>
  <label>Rostered by<select id="ownSel"><option value="ALL">Anyone</option><option value="FA" ${UI.own==='FA'?'selected':''}>Free agents</option>${S.rids.map(r=>`<option value="${r}" ${String(r)===String(UI.own)?'selected':''}>${esc(tname(r))}</option>`).join('')}</select></label>
  <label>Search<input type="search" id="pq" value="${esc(UI.q)}" placeholder="Player name"></label></div>`;
- return sec('Players',`League scoring, through week ${S.doneAll.at(-1)||0}. ${S.stats?'Includes weeks players were unrostered.':'Counts weeks a player was rostered in this league; full NFL stats are still loading or unavailable.'} Showing up to 200.`,ctl+tbl('pl',[
+ return bestAvailableSec()+sec('Players',`League scoring, through week ${S.doneAll.at(-1)||0}. ${S.stats?'Includes weeks players were unrostered.':'Counts weeks a player was rostered in this league; full NFL stats are still loading or unavailable.'} Showing up to 200.`,ctl+tbl('pl',[
   {k:'n',l:'Player',f:(v,x)=>`${psChip(x.pos)} ${esc(v)} <small>${esc(x.team||'FA')}${x.inj?` · <span class="dn">${esc(x.inj)}</span>`:''}</small>`},
   {k:'own',l:'Team',f:v=>v==null?'<span class="sm">Free agent</span>':esc(tname(v)),s:x=>x.own==null?'~':tname(x.own)},
   {k:'tot',l:'Points',num:true,f:v=>fx(v)},{k:'gp',l:'Games',num:true},{k:'avg',l:'Per game',num:true,f:v=>fx(v)},{k:'l3',l:'Last 3',num:true,f:v=>fx(v)},
@@ -1852,7 +1834,7 @@ function vWeek(){
  const left=S.regEnd-w;if(!d.isPO&&left>0&&S.nPO)s.push(`${left} regular-season week${left>1?'s':''} left.`);
  HERO={kicker:`${S.league.name} · Week ${w}${d.isPO?' · Playoffs':''} · ${S.league.season} Season · ${S.N}-Team ${scoringLabel()}`,title,intro:s.join(' '),
   links:weeks.map(v=>`<a class="hlink" href="#week-${v}" ${v===w?'aria-current="page"':''}>Week ${v}</a>`).join('')+(S.curWeek&&!S.complete?`<a class="hlink" href="#next">Week ${S.curWeek} preview →</a>`:''),linksLabel:'Review weeks'};
- let h=jump([['s-meme-review','Memes'],['s-meme-leaderboard','Leaderboard'],['s-the-team-sheet','Awards'],['s-the-big-stories','Stories'],['s-the-results','Results'],['s-the-table','Table'],['s-what-the-bench-cost','Bench'],['s-the-wire','Pickups'],['s-trade-talk','Trade talk'],['s-also-this-week','Also this week'],latest?['s-the-medical-bay','Medical bay']:null]);
+ let h=jump([['s-meme-review','Memes'],['s-the-team-sheet','Awards'],['s-the-big-stories','Stories'],['s-the-results','Results'],['s-the-table','Table'],['s-what-the-bench-cost','Bench'],['s-the-wire','Pickups'],['s-trade-talk','Trade talk'],['s-also-this-week','Also this week'],latest?['s-the-medical-bay','Medical bay']:null]);
  const bv2=[...bv].sort((a,b)=>b-a),bRank=bv2.indexOf(d.benchTot)+1;
  h+=`<div class="kpis">${bestS?kpi(fx(bestS.s,2),`${esc(shortName(bestS.p))}, for ${esc(n(bestS.r))}`,`the best start of the week${d.sheet.find(x=>x.best===bestS&&x.seasonHigh)?', a season high at the position':''}`):''}
  ${kpi(fx(topT.sc,2),esc(n(top)),'the top score'+(d.highBefore>0&&topT.sc>d.highBefore?', a new season high':''))}
@@ -1861,15 +1843,14 @@ function vWeek(){
  {const P=weekPrizes(w);
   if(P.length){
    h+=sec('Meme review',`Week ${w}’s prizes.`,`<div class="memes${gifsOn()?' live':''}">${P.map(z=>{const D=PRIZE[z.id];return memeSlot(w,z.id,D,z)}).join('')}</div>${gifsOn()?'<p class="giphy-attr"><a href="https://giphy.com" target="_blank" rel="noopener">Powered by GIPHY</a></p>':''}`);
-   h+=sec('Meme leaderboard',`Every prize won this season, through week ${w}. Sorted by shame; tap a column to re-sort.`,prizeBoard(w));
   }}
  // team sheet
  h+=sec('The team sheet',`The best starter at every position in week ${w}.`,`<div class="sheet">${d.sheet.map(x=>{const b=x.best,i=pinfo(b.p),g=gameOf(b.r);
-  let txt=`${fx(b.s,2)}, the best ${POSNAME[x.pos]||x.pos} score anyone started${x.seasonHigh?', and the best at the position all season':''}.`;
+  let txt=`${fx(b.s,2)}, the best ${x.pos} score anyone started${x.seasonHigh?', and the best at the position all season':''}.`;
   if(g&&!g.tie){const won=g.win===b.r,opp=won?g.los:g.win;txt+=won?` ${n(b.r)} beat ${n(opp)} by ${fx(g.m,2)}${b.s>g.m?`, and ${shortName(b.p)} covered that margin alone`:''}.`:` ${n(b.r)} lost to ${n(opp)} by ${fx(g.m,2)} anyway.`}
   if(x.bb&&x.bb.s>b.s)txt+=` Meanwhile ${pname(x.bb.p)} scored ${fx(x.bb.s,2)} on ${poss(n(x.bb.r))} bench.`;
-  const tag=x.seasonHigh?`Season-high ${x.pos} start`:b.s>=30?'The thirty club':`${x.pos}1 of week ${w}`;
-  return `<article class="star"><div class="badge-pos">${esc(x.pos==='DEF'||x.pos==='K'?x.pos:x.pos+'1')}</div><div><div class="star-name">${esc(i.n)}</div><div class="star-meta">${esc(i.team||'FA')} · ${esc(n(b.r))}</div><div class="star-tag">${esc(tag)}</div></div><div class="pill">${fx(b.s,2)}</div><p class="star-txt">${esc(txt)}</p><div class="star-by">Started by ${esc(n(b.r))}</div></article>`}).join('')}</div>`);
+  const tag=x.seasonHigh?`Season-high ${x.pos} start`:b.s>=30?'The thirty club':`Top ${x.pos} of week ${w}`;
+  return `<article class="star"><div class="badge-pos">${esc(x.pos)}</div><div><div class="star-name">${esc(i.n)}</div><div class="star-meta">${esc(i.team||'FA')} · ${esc(n(b.r))}</div><div class="star-tag">${esc(tag)}</div></div><div class="pill">${fx(b.s,2)}</div><p class="star-txt">${esc(txt)}</p><div class="star-by">Started by ${esc(n(b.r))}</div></article>`}).join('')}</div>`);
  // stories
  let st='';
  {const g=gameOf(top),opp=g?(g.a===top?g.b:g.a):null,t3=topT.st.slice(0,3);
@@ -2015,7 +1996,7 @@ function vNext(){
  if(topProj!=null)intro.push(`${tname(topProj)} projects highest, ${fx(proj(topProj),1)}.`);
  if(S.my&&sim&&!isPO){const mp=sim.T[S.my].po;intro.push(mp>=1?`You're in.`:mp<=0?`You're out of the race.`:`You're at ${pc(mp)} to make the playoffs.`)}
  HERO={kicker:`${S.league.name} · Week ${w} preview · ${S.league.season} Season`,title:gotw?`${isPO?'':'Game of the week: '}${tname(gotw.g.a)} v ${tname(gotw.g.b)}`:`Week ${w} preview`,intro:intro.join(' '),links:`<a class="hlink" href="#week">← Week ${S.done} review</a><a class="hlink" href="#playoffs">Playoff machine</a>`};
- let h=jump([['s-the-games','Games'],sim&&!isPO?['s-road-to-glory','Road to glory']:null,sim&&!isPO?['s-what-each-of-you-needs','What you need']:null,['s-best-available','Best available']]);
+ let h=jump([['s-the-games','Games'],sim&&!isPO?['s-road-to-glory','Road to glory']:null,sim&&!isPO?['s-what-each-of-you-needs','What you need']:null]);
  if(!P)h+=`<p class="note warn">Sleeper's projections aren't loaded${S.proj?' (switched off in the playoff simulator)':''}, so projections here are estimates from each team's season.</p>`;
  // games
  const topStarter=r=>{if(!P)return null;const m=S.MP[w]&&S.MP[w][r];const list=(m&&m.starters.length?m.starters:(S.T[r].r.starters||[])).filter(p=>p&&p!=='0');return list.map(p=>({p,s:P[p]||0})).sort((a,b)=>b.s-a.s)[0]};
@@ -2059,10 +2040,6 @@ function vNext(){
    if(best)s+=` Also root for ${tname(best.want)} over ${tname(best.other)} (${pc1(best.hi)} against ${pc1(best.lo)}).`;return s};
   h+=sec('What each of you needs','',`<div class="txg">${rows.map(r=>`<div class="dcard" ${r===S.my?'style="border-color:var(--me-edge)"':''}><div class="gl-head"><span class="gl-name">${esc(tname(r))}</span><span class="gl-rec">${st.by[r]?esc(st.by[r].rec):''}</span></div><p style="margin:6px 0 0">${esc(need(r))}</p></div>`).join('')}</div>`);
  }
- // best available
- {const A=agg();const fa=Object.values(A).filter(a=>a.own==null&&a.pos!=='?').map(a=>({...a,pj:P?(P[a.id]||0):null}));
-  const key=P?'pj':'l3';const list=fa.filter(a=>(P?a.pj:a.l3)>0&&!/^(IR|Out|PUP|Sus)$/i.test(a.inj||'')).sort((a,b)=>b[key]-a[key]).slice(0,15);
-  h+=sec('Best available',`Free agents ranked by ${P?`Sleeper's week ${w} projection`:'their average over the last three weeks'}.${S.stats?'':' Full NFL stats are still loading, so some may be missing.'}`,list.length?tbl('fa',[{k:'n',l:'Player',f:(v,x)=>`${psChip(x.pos)} ${esc(v)} <small>${esc(x.team||'FA')}${x.inj?` · <span class="dn">${esc(x.inj)}</span>`:''}</small>`},...(P?[{k:'pj',l:`Wk ${w} proj`,num:true,f:v=>fx(v,1)}]:[]),{k:'l3',l:'Last 3 avg',num:true,f:v=>fx(v,1)},{k:'tot',l:'Season',num:true,f:v=>fx(v,1)}],list,{k:P?'pj':'l3',d:-1}):'<p class="sm">Nothing to show yet.</p>')}
  return h;
 }
 
