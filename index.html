@@ -1029,10 +1029,11 @@ const NAV=[
  ['moves','Economy','The league economy: trades, waivers, free agents and FAAB'],
  ['history','History','Champions and all-time records']];
 // the first two tabs name their week: "Wk 12 (Final)", "Wk 13 (Next)" or "(Live)" once scores start coming in
+const wkLive=w=>!!(S&&w&&S.rids.some(r=>S.MP[w]&&S.MP[w][r]&&S.MP[w][r].pts>0));
 function navLabel(k,l){
  if(!S)return l;
  if(k==='week'){const w=S.doneAll.at(-1);return w?`Wk ${w} (Final)`:l}
- if(k==='next'){if(S.complete)return 'Season over';const w=S.curWeek;if(!w)return l;const live=S.rids.some(r=>S.MP[w]&&S.MP[w][r]&&S.MP[w][r].pts>0);return `Wk ${w} (${live?'Live':'Next'})`}
+ if(k==='next'){if(S.complete)return 'Season over';const w=S.curWeek;if(!w)return l;return `Wk ${w} (${wkLive(w)?'Live':'Next'})`}
  return l;
 }
 const ALIAS={overview:'season',weekly:'week',schedule:'standings',transactions:'moves',crystal:'whatif',economy:'moves'};
@@ -1656,7 +1657,8 @@ function vPlayoffs(){
  const exPO=exactRace(sm.locks);
  const rows=S.rids.map(r=>({r,rec:st.by[r]?st.by[r].rec:'0-0',...sim.T[r],proj:sim.T[r].wins}));
  const cols=[{k:'r',l:'Team',f:v=>tcell(v,false),s:x=>tname(x.r)},{k:'rec',l:'Now',s:x=>st.by[x.r]?st.by[x.r].wv:0},{k:'proj',l:'Proj. wins',num:true,f:v=>fx(v)},
-  {k:'po',l:'Playoffs',num:true,f:(v,x)=>{const E=exPO&&exPO.teams[x.r];return E&&E.clinched?'<span class="badge ok">IN</span>':E&&E.eliminated?'<span class="badge out">OUT</span>':pc1(v)}}];
+  {k:'po',l:'Playoffs',num:true,f:(v,x)=>{const E=exPO&&exPO.teams[x.r];return E&&E.clinched?'<span class="badge ok">IN</span>':E&&E.eliminated?'<span class="badge out">OUT</span>':pc1(v)},
+   s:x=>{const E=exPO&&exPO.teams[x.r];return (E&&E.clinched?2:E&&E.eliminated?-1:x.po)+x.ch*1e-3+(x.proj||0)*1e-6}}];
  if(byes)cols.push({k:'bye',l:'Bye',num:true,f:v=>pc(v)});
  cols.push({k:'seed',l:'Seed odds (1 → '+S.N+')',f:v=>`<span class="seedd">${v.map((p,i)=>`<i class="hv" style="--v:${Math.min(1,p*1.6).toFixed(3)};${i===S.nPO-1?'margin-right:6px':''}" data-tip="Seed ${i+1}: ${pc(p)}"></i>`).join('')}</span>`,s:x=>x.seed.reduce((a,p,i)=>a+p*i,0)},
   {k:'fin',l:'Final',num:true,f:v=>pc(v)},{k:'ch',l:'Title',num:true,f:v=>pc(v)},{k:'last',l:'Last place',num:true,f:v=>pc(v)});
@@ -1665,23 +1667,17 @@ function vPlayoffs(){
  <label>Weight on current roster: <b>${Math.round(sm.ros*100)}%</b><input type="range" id="simRos" min="0" max="1" step=".05" value="${sm.ros}"></label>
  ${S.proj?`<label class="chk"><input type="checkbox" id="simProj" ${sm.proj?'checked':''}> Use Sleeper’s weekly projections for games still to play</label>`:''}
  ${Object.keys(sm.locks).length?`<button class="btn ghost" data-act="unlock">Clear ${Object.keys(sm.locks).length} picked result${Object.keys(sm.locks).length>1?'s':''}</button>`:''}</div>`;
- let h=sec('Playoff odds',`${sm.n.toLocaleString()} simulated finishes in ${ms} ms. ${S.remReg.length?`${S.remReg.length} regular-season week${S.remReg.length>1?'s':''} left.`:'Regular season is over.'} ${sim.api?'Uses Sleeper’s actual playoff bracket.':''}`,ctl+tbl('sim',cols,rows,{k:'ch',d:-1},{rowCls:x=>x.r===S.my?'me':''}));
+ let h=sec('Playoff odds',`${sm.n.toLocaleString()} simulated finishes in ${ms} ms. ${S.remReg.length?`${S.remReg.length} regular-season week${S.remReg.length>1?'s':''} left.`:'Regular season is over.'} ${sim.api?'Uses Sleeper’s actual playoff bracket.':''}`,ctl+tbl('sim',cols,rows,{k:'po',d:-1},{rowCls:x=>x.r===S.my?'me':''}));
  // playoff machine
  if(S.remReg.length){
   const wk=S.remReg.filter(w=>(S.SCHED[w]||[]).length);
   h+=sec('Playoff machine','Pick winners to lock results in. Odds above update instantly.',wk.length?`<div class="wkgrp">${wk.map(w=>`<div class="card"><h3>Week ${w}</h3><div class="mu">${S.SCHED[w].map(g=>{const key=`${w}:${g.a}:${g.b}`,L=sm.locks[key],p=winProb(model,g.a,g.b,w);
    return `<div class="lkrow"><button class="lk ${L===g.a?'on':''}" data-lock="${key}" data-w="${g.a}">${esc(tname(g.a))}<br><small>${pc(p)}</small></button><span class="vs">vs</span><button class="lk ${L===g.b?'on':''}" data-lock="${key}" data-w="${g.b}">${esc(tname(g.b))}<br><small>${pc(1-p)}</small></button></div>`}).join('')}</div></div>`).join('')}</div>`:'<p class="note">Sleeper hasn’t published the remaining schedule, so remaining weeks are simulated with random pairings.</p>');
-  // rooting guide
-  const f=sm.focus||S.my||S.rids[0],fi=sim.idx[f],n=sim.n;
-  const lev=sim.games.map((g,gi)=>{if(sm.locks[g.key]!=null)return null;let a=0,ap=0,b=0,bp=0;for(let s=0;s<n;s++){const won=sim.out[gi*n+s],po=sim.poF[fi*n+s];if(won){a++;ap+=po}else{b++;bp+=po}}
-   const pa=a?ap/a:0,pb=b?bp/b:0;return {g,pa,pb,d:Math.abs(pa-pb)}}).filter(x=>x&&x.d>.005).sort((x,y)=>y.d-x.d).slice(0,10);
-  h+=sec('Rooting guide',`Which results matter most for one team’s playoff chances`,`<div class="ctl">${teamSelect('focusSel',f)}</div>`+(lev.length?`<div class="mu">${lev.map(x=>{const want=x.pa>=x.pb?x.g.ra:x.g.rb,other=want===x.g.ra?x.g.rb:x.g.ra;const hi=Math.max(x.pa,x.pb),lo=Math.min(x.pa,x.pb);
-   return `<div class="game"><div>Week ${x.g.w}: root for <b>${esc(tname(want))}</b> over ${esc(tname(other))}</div><div></div><div class="r"><b>${pc(hi)}</b> <span class="sm">vs ${pc(lo)}</span></div></div>`}).join('')}</div>`:`<p class="sm">${sim.T[f].po>=1?'Already clinched. Smug.':sim.T[f].po<=0?'No path left in these simulations. It’s over.':'No single game moves the needle much.'}</p>`));
  }
  // bracket
  if(S.winB.length)h+=sec('Playoff bracket','Sleeper’s bracket',bracketHTML(S.winB,true));
  else if(S.doneReg.length){const seeds=st.seeds.slice(0,S.nPO);h+=sec('If the season ended today','Current seeds dropped into the bracket',bracketHTML(genBracket(seeds),false))}
- h+=`<details class="how"><summary>How the simulator works</summary><div><p>For weeks Sleeper has projected, each team’s expected score is Sleeper’s player projections in your league’s scoring: the lineup a manager has set for this week, and the best projected lineup from the current roster for later weeks. Otherwise the expected score blends its season average (pulled slightly toward the league average when there are few games), its last four weeks (the recency slider), and the best lineup its current roster can field using each healthy player’s recent average (the roster slider, scaled to league scoring). The spread is the team’s own week-to-week variation, blended with the league’s.</p><p>Remaining regular-season games are played out from Sleeper’s schedule${S.median?', including the weekly median game':''}. Seeds follow Sleeper’s defaults: record, then points for, then points against${S.divs>1?', with division winners taking the top seeds':''}. The playoff bracket is then played out too${S.reseed?', re-seeding each round':''}. Picked results are forced in every simulation, and the rooting guide compares simulations where each game went one way or the other.</p></div></details>`;
+ h+=`<details class="how"><summary>How the simulator works</summary><div><p>For weeks Sleeper has projected, each team’s expected score is Sleeper’s player projections in your league’s scoring: the lineup a manager has set for this week, and the best projected lineup from the current roster for later weeks. Otherwise the expected score blends its season average (pulled slightly toward the league average when there are few games), its last four weeks (the recency slider), and the best lineup its current roster can field using each healthy player’s recent average (the roster slider, scaled to league scoring). The spread is the team’s own week-to-week variation, blended with the league’s.</p><p>Remaining regular-season games are played out from Sleeper’s schedule${S.median?', including the weekly median game':''}. Seeds follow Sleeper’s defaults: record, then points for, then points against${S.divs>1?', with division winners taking the top seeds':''}. The playoff bracket is then played out too${S.reseed?', re-seeding each round':''}. Picked results are forced in every simulation.</p></div></details>`;
  return h;
 }
 
@@ -1884,16 +1880,14 @@ function vWeek(){
  else if(d.highBefore>0&&topT.sc>d.highBefore)title=`${n(top)} sets the season high and will not shut up about it`;
  else title=THEME==='weasel'?`${n(top)} is top weasel. The rest of you are roadkill`:`${n(top)} takes the game ball. Everyone else takes the L`;
  const s=[];const tg=gameOf(top);
- s.push(`${n(top)} had the top score of week ${w}, ${fx(topT.sc,2)}${tg&&!tg.tie?(tg.win===top?`, and beat ${n(tg.los)} by ${fx(tg.m,2)}`:`, and still lost to ${n(tg.win)}`):''}.`);
- if(bestS)s.push(`The best start was ${poss(pname(bestS.p))} ${fx(bestS.s,2)} for ${n(bestS.r)}.`);
- if(close)s.push(`The closest game: ${n(close.win)} over ${n(close.los)} by ${fx(close.m,2)}.`);
- s.push(`${n(low)} had the lowest score, ${fx(lowT.sc,2)}. Someone should check on them (nobody will).`);
+ // the prizes right below cover the top, closest and lowest scores, and the headline covers the best start
+ if(!(bestS&&bestS.s>=40)&&bestS)s.push(`The best start was ${poss(pname(bestS.p))} ${fx(bestS.s,2)} for ${n(bestS.r)}.`);
  const bv=d.benchBy.map(x=>x.b);
  s.push(`Benches held ${fx(d.benchTot,2)}${bv.length>2?(d.benchTot>=Math.max(...bv)?', the most of the season. Criminal':d.benchTot<=Math.min(...bv)?', the least of the season. Small mercies':''):''}.`);
  if(!d.isPO&&d.after.n){const L=d.after.seeds[0];s.push(`${n(L)} leads at ${recStr(d.after.T[L])}.`)}
  const left=S.regEnd-w;if(!d.isPO&&left>0&&S.nPO)s.push(`${left} regular-season week${left>1?'s':''} left.`);
  HERO={kicker:`${S.league.name} · Week ${w}${d.isPO?' · Playoffs':''} · ${S.league.season} Season · ${S.N}-Team ${scoringLabel()}`,title,intro:s.join(' '),
-  links:weeks.map(v=>`<a class="hlink" href="#week-${v}" ${v===w?'aria-current="page"':''}>Week ${v}</a>`).join('')+(S.curWeek&&!S.complete?`<a class="hlink" href="#next">Week ${S.curWeek} preview →</a>`:''),linksLabel:'Review weeks'};
+  links:weeks.map(v=>`<a class="hlink" href="#week-${v}" ${v===w?'aria-current="page"':''}>Week ${v}</a>`).join('')+(S.curWeek&&!S.complete?`<a class="hlink" href="#next">Week ${S.curWeek} ${wkLive(S.curWeek)?'(live)':'preview'} →</a>`:''),linksLabel:'Review weeks'};
  let h=jump([['s-prize-review','Prizes'],['s-the-team-sheet','Awards'],['s-the-big-stories','Stories'],['s-the-results','Results'],['s-the-table','Table'],['s-what-the-bench-cost','Bench'],['s-the-wire','Pickups'],['s-trade-talk','Trade talk'],['s-also-this-week','Also this week'],latest?['s-the-medical-bay','Medical bay']:null]);
  const bv2=[...bv].sort((a,b)=>b-a),bRank=bv2.indexOf(d.benchTot)+1;
  h+=`<div class="kpis">${bestS?kpi(fx(bestS.s,2),`${esc(shortName(bestS.p))}, for ${esc(n(bestS.r))}`,`the best start of the week${d.sheet.find(x=>x.best===bestS&&x.seasonHigh)?', a season high at the position':''}`):''}
@@ -1905,9 +1899,14 @@ function vWeek(){
    h+=sec('Prize review',`Week ${w}’s prizes.`,`<div class="memes${gifsOn()?' live':''}">${P.map(z=>{const D=PRIZE[z.id];return memeSlot(w,z.id,D,z)}).join('')}</div>${gifsOn()?'<p class="giphy-attr"><a href="https://giphy.com" target="_blank" rel="noopener">Powered by GIPHY</a></p>':''}`);
   }}
  // team sheet
+ const gk=g=>g?g.a+'v'+g.b:'';
+ const featG=new Set([gameOf(top),gameOf(low),close&&close.m<10?close:null,...real.filter(g=>d.team[g.los].opt>g.ws&&g!==close)].filter(Boolean).map(gk));
+ const sheetSaid=new Set();
  h+=sec('The team sheet',`The best starter at every position in week ${w}.`,`<div class="sheet">${d.sheet.map(x=>{const b=x.best,i=pinfo(b.p),g=gameOf(b.r);
   let txt=`${fx(b.s,2)}, the best ${x.pos} score anyone started${x.seasonHigh?', and the best at the position all season':''}.`;
-  if(g&&!g.tie){const won=g.win===b.r,opp=won?g.los:g.win;txt+=won?` ${n(b.r)} beat ${n(opp)} by ${fx(g.m,2)}${b.s>g.m?`, and ${shortName(b.p)} covered that margin alone`:''}.`:` ${n(b.r)} lost to ${n(opp)} by ${fx(g.m,2)} anyway.`}
+  const tsc=S.SC[b.r]&&S.SC[b.r][w];
+  if(g&&!g.tie&&(featG.has(gk(g))||sheetSaid.has(gk(g)))){if(tsc>0&&b.s/tsc>=.2)txt+=` That’s ${Math.round(b.s/tsc*100)}% of ${poss(n(b.r))} points.`}
+  else if(g&&!g.tie){sheetSaid.add(gk(g));const won=g.win===b.r,opp=won?g.los:g.win;txt+=won?` ${n(b.r)} beat ${n(opp)} by ${fx(g.m,2)}${b.s>g.m?`, and ${shortName(b.p)} covered that margin alone`:''}.`:` ${n(b.r)} lost to ${n(opp)} by ${fx(g.m,2)} anyway.`}
   if(x.bb&&x.bb.s>b.s)txt+=` Meanwhile ${pname(x.bb.p)} scored ${fx(x.bb.s,2)} on ${poss(n(x.bb.r))} bench.`;
   const tag=x.seasonHigh?`Season-high ${x.pos} start`:b.s>=30?'The thirty club':`Top ${x.pos} of week ${w}`;
   return `<article class="star"><div class="badge-pos">${esc(x.pos)}</div><div><div class="star-name">${esc(i.n)}</div><div class="star-meta">${esc(i.team||'FA')} · ${esc(n(b.r))}</div><div class="star-tag">${esc(tag)}</div></div><div class="pill">${fx(b.s,2)}</div><p class="star-txt">${esc(txt)}</p><div class="star-by">Started by ${esc(n(b.r))}</div></article>`}).join('')}</div>`);
@@ -1925,18 +1924,14 @@ function vWeek(){
    figs:[figT(fx(lowT.sc,2),'Total'),worst?figT(fx(worst.s,2),esc(shortName(worst.p))+', started'):'',bb?figT(fx(bb.s,2),esc(shortName(bb.p))+', benched'):'',figT(fx(lowT.opt,2),'Best possible')]})}
  if(close&&close.m<10){const lt=d.team[close.los],sw=lt.swap;
   st+=story({tag:'Photo finish',who:`${n(close.win)} ${fx(close.ws,2)} · ${n(close.los)} ${fx(close.ls,2)}`,head:`By ${fx(close.m,2)}. Brutal`,
-   p:[sw&&sw.g>close.m?`Starting ${pname(sw.inP)} (${fx(sw.inS,2)}) over ${pname(sw.out)} (${fx(sw.outS,2)}) would have won it for ${n(close.los)} by ${fx(sw.g-close.m,2)}.`:`${n(close.los)} had no single swap on the bench that wins it. The best possible lineup was ${fx(lt.opt,2)}.`,
-    blow&&blow!==close?`At the other end, ${n(blow.win)} beat ${n(blow.los)} by ${fx(blow.m,2)}, the biggest margin of the week.`:null]})}
+   p:[sw&&sw.g>close.m?`Starting ${pname(sw.inP)} (${fx(sw.inS,2)}) over ${pname(sw.out)} (${fx(sw.outS,2)}) would have won it for ${n(close.los)} by ${fx(sw.g-close.m,2)}.`:`${n(close.los)} had no single swap on the bench that wins it. The best possible lineup was ${fx(lt.opt,2)}.`]})}
  const shouldWin=real.filter(g=>d.team[g.los].opt>g.ws&&g!==close);
  if(shouldWin.length)st+=story({tag:'Self-inflicted',head:'Beaten by their own bench',p:shouldWin.map(g=>{const t=d.team[g.los];return `${n(g.los)} lost to ${n(g.win)} by ${fx(g.m,2)} with ${fx(t.opt,2)} available${t.swap?`: ${pname(t.swap.inP)} scored ${fx(t.swap.inS,2)} on the bench while ${pname(t.swap.out)} started and scored ${fx(t.swap.outS,2)}`:''}.`})});
- {const winners=real.map(g=>g.win),losers=real.map(g=>g.los);const lucky=[...winners].sort((a,b)=>d.rank[b]-d.rank[a])[0],tough=[...losers].sort((a,b)=>d.rank[a]-d.rank[b])[0];const half=Math.ceil(d.R.length/2);
-  const p=[];if(lucky!=null&&d.rank[lucky]>half)p.push(`${n(lucky)} won with the ${ordn(d.rank[lucky])}-best score of the week, ${fx(S.SC[lucky][w],2)}.`);
-  if(tough!=null&&d.rank[tough]<=3)p.push(`${n(tough)} scored the ${ordn(d.rank[tough])}-most points, ${fx(S.SC[tough][w],2)}, and lost.`);
-  if(p.length)st+=story({tag:'The schedule giveth',head:'Frauds and victims',p})}
+ // 'Frauds and victims' was dropped: the Robbed and Stole one prizes say the same thing
  {const worst=[...d.R].sort((a,b)=>d.team[b].bench-d.team[a].bench)[0],t=d.team[worst],g=gameOf(worst);
-  if(t&&t.bench>5)st+=story({tag:'Manager of the week (derogatory)',who:n(worst),head:`${fx(t.bench,2)} left rotting on the bench`,p:[`The most points left sitting in week ${w}.${t.swap?` The worst of it: ${pname(t.swap.inP)} scored ${fx(t.swap.inS,2)} on the bench while ${pname(t.swap.out)} started and scored ${fx(t.swap.outS,2)}.`:''}${g&&!g.tie?(g.win===worst?` ${n(worst)} won anyway.`:` ${n(worst)} lost by ${fx(g.m,2)}.`):''}`],figs:[figT(fx(t.sc,2),'Scored'),figT(fx(t.bench,2),'Benched'),figT(fx(t.opt,2),'Best possible')]})}
- const big=d.starters.filter(x=>x.s>=30),bigL=(big.length?big:d.starters.slice(0,7)).slice(0,10);
- st+=`<div class="dgrid"><div class="dcard"><h3>${big.length?'Thirty-point starters':'Top starters'}</h3><ul class="list mt8">${bigL.map(x=>`<li><span>${esc(pname(x.p))} <small>for ${esc(n(x.r))}</small></span><b>${fx(x.s,2)}</b></li>`).join('')}</ul></div>
+  if(t&&t.bench>5&&worst!==low)st+=story({tag:'Manager of the week (derogatory)',who:n(worst),head:`${fx(t.bench,2)} left rotting on the bench`,p:[`The most points left sitting in week ${w}.${t.swap?` The worst of it: ${pname(t.swap.inP)} scored ${fx(t.swap.inS,2)} on the bench while ${pname(t.swap.out)} started and scored ${fx(t.swap.outS,2)}.`:''}${g&&!g.tie&&g.win===worst?` ${n(worst)} won anyway.`:''}`],figs:[figT(fx(t.sc,2),'Scored'),figT(fx(t.bench,2),'Benched'),figT(fx(t.opt,2),'Best possible')]})}
+ const onSheet=new Set(d.sheet.map(x=>x.best.p)),big=d.starters.filter(x=>x.s>=30&&!onSheet.has(x.p)),bigL=(big.length?big:d.starters.filter(x=>!onSheet.has(x.p)).slice(0,6)).slice(0,10);
+ st+=`<div class="dgrid"><div class="dcard"><h3>${big.length?'Also over thirty':'Next best starters'}</h3><ul class="list mt8">${bigL.map(x=>`<li><span>${esc(pname(x.p))} <small>for ${esc(n(x.r))}</small></span><b>${fx(x.s,2)}</b></li>`).join('')}</ul></div>
  <div class="dcard"><h3>League average, by week</h3><p class="dc-sub">Week ${w}: ${fx(d.avgBy.at(-1).a,2)}</p>${colsChart(d.avgBy.map(x=>({x:'Wk '+x.w,k:x.w,v:x.a})),w,v=>fx(v,1))}</div></div>`;
  h+=sec('The big stories','',st);
  // results
@@ -1961,11 +1956,10 @@ function vWeek(){
     runs.push(`${n(+r)} is ${sg(net,2)} on points across ${per[r].length} trades, and ${W}-${Lx} since the first one.`)}
    body+=`<div class="dcard mt16"><h3>The ledger</h3><p class="dc-sub">Every trade so far, scored from the week it went through to week ${w}: every point each player scored for the team that got them, started or benched.</p>${led.map(x=>`<div class="gl" style="margin-top:10px"><div class="gl-head"><span class="gl-name" style="font-size:18px">Week ${twk(x.t)} · ${x.sides.map(sd=>esc(n(sd.r))).join(' ⇄ ')}</span><span class="gl-rec">${esc(n(x.lead.r))} +${fx(x.margin,2)}</span></div>${x.sides.map(sd=>`<div class="fix-row" style="align-items:flex-start"><span style="font-size:14px">${esc(n(sd.r))} got ${sd.got.map(p=>esc(pname(p))).join(', ')||'nothing but picks'}${sd.picks.length?` <small>+ ${sd.picks.length} pick${sd.picks.length>1?'s':''}</small>`:''}<br><small>${fx(sd.st,2)} of it started</small></span><b class="tbl-move">${fx(sd.tot,2)}</b></div>`).join('')}</div>`).join('')}${runs.length?`<p class="dc-note">${esc(runs.join(' '))}</p>`:''}</div>`}
   h+=sec('Trade talk',led.length?'':'No trades yet this season. A league of cowards.',body)}
- {const notes=[];const hiL=[...real].sort((a,b)=>b.ls-a.ls)[0],loW=[...real].sort((a,b)=>a.ws-b.ws)[0];
-  if(hiL)notes.push(`Highest score in a defeat: ${n(hiL.los)}, ${fx(hiL.ls,2)}, against ${n(hiL.win)}.`);
-  if(loW)notes.push(`Lowest winning score: ${n(loW.win)}, ${fx(loW.ws,2)}, over ${n(loW.los)}.`);
-  const perf=d.R.filter(r=>d.team[r].perfect);notes.push(perf.length?`${andList(perf.map(n))} started the best possible lineup.`:'Nobody started the best possible lineup.');
-  const neg=d.starters.filter(x=>x.s<0);if(neg.length)notes.push(`Below zero: ${andList(neg.map(x=>`${pname(x.p)} (${fx(x.s,2)}) for ${n(x.r)}`))}.`);
+ {const notes=[];const PZ=weekPrizes(w);
+  const perf=d.R.filter(r=>d.team[r].perfect);if(!PZ.some(z=>z.id==='brain'))notes.push(perf.length?`${andList(perf.map(n))} started the best possible lineup.`:'Nobody started the best possible lineup.');
+  const lw=[...lowT.st].sort((a,b)=>a.s-b.s)[0];
+  const neg=d.starters.filter(x=>x.s<0&&!(lw&&x.p===lw.p&&x.r===low));if(neg.length)notes.push(`Below zero: ${andList(neg.map(x=>`${pname(x.p)} (${fx(x.s,2)}) for ${n(x.r)}`))}.`);
   let bb=null;for(const r of d.R)for(const b of d.team[r].benchP)if(!bb||b.s>bb.s)bb={...b,r};if(bb&&bb.s>0)notes.push(`Best score on a bench: ${pname(bb.p)}, ${fx(bb.s,2)}, for ${n(bb.r)}.`);
   h+=sec('Also this week','',`<div class="dcard"><ul class="list">${notes.map(x=>`<li><span>${esc(x)}</span></li>`).join('')}</ul></div>`)}
  if(latest)h+=sec('The medical bay','Current injury reports for every rostered player, straight from Sleeper.',medicalBay());
@@ -2055,7 +2049,7 @@ function vNext(){
  const topProj=[...S.rids].filter(r=>games.some(g=>g.a===r||g.b===r)).sort((a,b)=>proj(b)-proj(a))[0];
  if(topProj!=null)intro.push(`${tname(topProj)} projects highest, ${fx(proj(topProj),1)}.`);
  if(S.my&&sim&&!isPO){const mp=sim.T[S.my].po;intro.push(mp>=1?`You're in.`:mp<=0?`You're out of the race.`:`You're at ${pc(mp)} to make the playoffs.`)}
- HERO={kicker:`${S.league.name} · Week ${w} preview · ${S.league.season} Season`,title:gotw?`${isPO?'':'Game of the week: '}${tname(gotw.g.a)} v ${tname(gotw.g.b)}`:`Week ${w} preview`,intro:intro.join(' '),links:`<a class="hlink" href="#week">← Week ${S.done} review</a><a class="hlink" href="#playoffs">Playoff machine</a>`};
+ HERO={kicker:`${S.league.name} · Week ${w} ${wkLive(w)?'(live)':'preview'} · ${S.league.season} Season`,title:gotw?`${isPO?'':'Game of the week: '}${tname(gotw.g.a)} v ${tname(gotw.g.b)}`:`Week ${w} ${wkLive(w)?'(live)':'preview'}`,intro:intro.join(' '),links:`<a class="hlink" href="#week">← Week ${S.done} review</a><a class="hlink" href="#playoffs">Playoff machine</a>`};
  let h=jump([['s-the-games','Games'],sim&&!isPO?['s-road-to-glory','Road to glory']:null,sim&&!isPO?['s-what-each-of-you-needs','What you need']:null]);
  if(!P)h+=`<p class="note warn">Sleeper's projections aren't loaded${S.proj?' (switched off in the playoff simulator)':''}, so projections here are estimates from each team's season.</p>`;
  // games
