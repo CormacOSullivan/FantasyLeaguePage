@@ -1,0 +1,19 @@
+name: Set up Discord command
+
+# Run once by hand after creating the Discord app: registers the /update command.
+# Needs the DISCORD_APP_ID and DISCORD_BOT_TOKEN repository secrets.
+on:
+  workflow_dispatch:
+
+jobs:
+  register:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: node scripts/discord-register.mjs
+        env:
+          DISCORD_APP_ID: ${{ secrets.DISCORD_APP_ID }}
+          DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}

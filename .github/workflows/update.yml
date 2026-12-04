@@ -1,0 +1,63 @@
+name: Post live update
+
+# A "where it stands" update for the week being played, posted to the same chat as the weekly recap:
+#   - automatically once a week, after Sunday's games (never twice for a week)
+#   - on request, when someone types /update in Discord (discord/worker.js starts this job);
+#     at most one every 15 minutes
+# Does nothing until the RECAP_WEBHOOK secret is set.
+on:
+  schedule:
+    # 05:50 UTC on Mondays: Sunday evening in Vancouver, after Sunday night's game
+    - cron: '50 5 * * 1'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: sunday or request
+        default: request
+      requested_by:
+        description: Who asked (shown in the post)
+        default: ''
+
+permissions:
+  contents: write
+
+concurrency:
+  group: discord-post
+  cancel-in-progress: false
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    env:
+      RECAP_WEBHOOK: ${{ secrets.RECAP_WEBHOOK }}
+      MODE: ${{ github.event_name == 'schedule' && 'sunday' || inputs.mode }}
+      REQUESTED_BY: ${{ inputs.requested_by }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Should it post?
+        id: check
+        run: node scripts/post-update.mjs --check
+      # Record it and push that BEFORE posting: if the push fails nothing is posted, so nothing can repeat.
+      - name: Record it first
+        if: steps.check.outputs.post == 'true'
+        run: |
+          node scripts/post-update.mjs --mark
+          git add updates-posted.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Live update posted" || exit 0
+          for i in 1 2 3 4 5; do git pull --rebase origin main && git push && exit 0; sleep 10; done
+          echo "Couldn't save updates-posted.json, so not posting"; exit 1
+      - name: Install the browser
+        if: steps.check.outputs.post == 'true'
+        run: |
+          npm i --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: Post the update
+        if: steps.check.outputs.post == 'true'
+        run: node scripts/post-update.mjs --send

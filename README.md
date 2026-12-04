@@ -38,8 +38,8 @@ The GIF and player-list jobs only change data files, so they commit to `main` di
 - `home-league.json`: the league the bare link opens. Written by `scripts/find-home-league.mjs`;
   add a `SLEEPER_USER` repository secret and the daily player job keeps it on each new season's league
 - `ball-head.webp`: the head in the Crystal ball (Weasels-themed leagues only)
-- `scripts/post-recap.mjs` and `.github/workflows/recap.yml`: post each finished week's prizes, GIF and
-  a link to the group chat. Off until you add a `RECAP_WEBHOOK` repository secret: a Discord or Slack
+- `scripts/post-recap.mjs` and `.github/workflows/recap.yml`: post each finished week's theme, prizes and
+  a link to the group chat (see Discord below). Off until you add a `RECAP_WEBHOOK` repository secret: a Discord or Slack
   webhook URL, `groupme:<bot id>`, or `telegram:<bot token>:<chat id>`. `recap-posted.json` remembers
   which weeks went out. Run "Post weekly recap" by hand with "force" to send the latest week again.
 - `week-themes.json`: each week's theme for Weasels leagues (one general story and one NFL story, the
@@ -66,6 +66,38 @@ Setup, once:
 1. In the repo, go to **Settings > Secrets and variables > Actions > New repository secret**.
    Name it `GIPHY_KEY` and paste your GIPHY API key.
 2. Go to **Actions > Fetch meme GIFs > Run workflow** to fill in the weeks already played.
+
+## Discord
+
+Everything posts through the `RECAP_WEBHOOK` secret, as "Weasel Lab" with `weasel-avatar.png`:
+
+- **Weekly recap** (`recap.yml`, `scripts/post-recap.mjs`): once per week, when every NFL game that
+  week is final. The week's theme and its two news lines, the headline, every prize, and a link.
+- **Sunday update** (`update.yml`, `scripts/post-update.mjs`): once a week after Sunday's games. Live
+  scores, projections, win chances and the live highlights for every matchup.
+- **/update on request**: anyone in the channel types `/update` and the same update arrives a minute or
+  two later. At most one every 15 minutes; the reply to the person asking is only visible to them.
+
+Each post is recorded in the repo before it's sent (`recap-posted.json`, `updates-posted.json`), so a
+hiccup can never post the same thing twice. Delete the webhook in Discord to stop everything at once.
+
+### Setting up /update (once, about 20 minutes)
+
+1. **Discord app.** At https://discord.com/developers/applications, make a New Application called
+   Weasel Lab (upload `weasel-avatar.png` as its picture). From General Information, copy the
+   **Application ID** and **Public Key**. On the Bot page, press Reset Token and copy the **token**.
+2. **Register the command.** In this repo's Settings → Secrets and variables → Actions, add
+   `DISCORD_APP_ID` and `DISCORD_BOT_TOKEN`. Then Actions → "Set up Discord command" → Run workflow.
+3. **GitHub token for the worker.** GitHub → Settings → Developer settings → Fine-grained tokens →
+   Generate: only this repository, permission **Actions: Read and write**, nothing else. Copy it.
+4. **Cloudflare Worker** (free). Workers & Pages → Create → Worker, name it `weasel-lab`, Deploy, then
+   Edit code: paste all of `discord/worker.js`, Deploy. In the worker's Settings → Variables and Secrets
+   add secrets `DISCORD_PUBLIC_KEY` and `GITHUB_TOKEN`, and a text variable `REPO` =
+   `CormacOSullivan/FantasyLeaguePage`. Copy the worker's URL.
+5. **Point Discord at it.** Back on the app's General Information page, paste the worker URL into
+   Interactions Endpoint URL and save (Discord checks it there and then).
+6. **Add it to the server.** On the app's Installation page, use the install link with the
+   `applications.commands` scope and pick your server. Type `/update` in the recap channel.
 
 ## Credits
 

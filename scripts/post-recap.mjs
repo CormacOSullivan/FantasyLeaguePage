@@ -1,4 +1,4 @@
-// Posts a week's recap (headline, every prize, the week's GIF, a link) to the league's group chat
+// Posts a week's recap (the week's theme, headline, every prize, a link) to the league's group chat
 // once that NFL week is final. The prizes are read off the site itself (rendered headless), so
 // the chat always says exactly what the site says.
 //
@@ -92,7 +92,7 @@ const kind = process.env.RECAP_KIND || (/discord(app)?\.com\/api\/webhooks/.test
 const post = async (url, body) => { const r = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }); if (!r.ok) throw new Error(`The chat answered ${r.status}: ${(await r.text()).slice(0, 200)}`); };
 if (kind === 'discord') {
   const content = text.length > 1900 ? text.slice(0, 1890) + '…' : text;
-  await post(HOOK, { username: 'Weasel Lab', content, embeds: gif ? [{ title: T ? `Week ${week} review: ${T.name}` : `Week ${week} review`, url: link, color, image: { url: gif }, footer: { text: 'GIF via GIPHY' } }] : [] });
+  await post(HOOK, { username: 'Weasel Lab', avatar_url: `${SITE}weasel-avatar.png`, content, allowed_mentions: { parse: [] }, embeds: [{ title: T ? `Week ${week} review: ${T.name}` : `Week ${week} review`, url: link, color }] });
 } else if (kind === 'slack') {
   await post(HOOK, { text: text + (gif ? `\n${gif}` : '') });
 } else if (kind === 'groupme') {
