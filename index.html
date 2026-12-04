@@ -995,7 +995,7 @@ function scoringLabel(){const s=S.scoring,rec=s.rec||0;let t=rec===1?'PPR':rec==
 const NAV=[
  ['week','This week','The latest week, reviewed: memes, awards, stories, results, the table'],
  ['next','Next week','Matchups, projections and playoff stakes'],
- ['standings','Standings','The full table, power rankings, schedule luck and the meme leaderboard'],
+ ['standings','Standings','The full table, power rankings, schedule luck and the prize leaderboard'],
  ['season','Season','The season so far: every score, luck, bench, form'],
  ['playoffs','Playoffs','Odds, the playoff machine and the bracket'],
  ['teams','Teams','One team at a time: roster, form, head to head'],
@@ -1314,7 +1314,7 @@ const sec=(title,lede,body,right)=>`<section class="sec" id="s-${slug(title)}"><
 const teamSelect=(id,val)=>`<label>Team<select id="${id}">${S.rids.map(r=>`<option value="${r}" ${r===val?'selected':''}>${esc(tname(r))}${r===S.my?' (you)':''}</option>`).join('')}</select></label>`;
 
 /* ---------------- views ---------------- */
-function vStandings(){const last=S.doneAll.at(-1);return vStandings0()+(last?sec('Meme leaderboard',`Every Meme review prize won this season, through week ${last}. Sorted by shame; tap a column to re-sort.`,prizeBoard(last)):'')+(S.doneReg.length?vSchedule():'')}
+function vStandings(){return vStandings0()+(S.doneReg.length?vSchedule():'')}
 function vStandings0(){
  if(!S.doneReg.length)return noData();
  const st=standings(),rows=st.rows,mx=Math.max(...rows.map(x=>Math.abs(x.luck)),.5);
@@ -1330,6 +1330,7 @@ function vStandings0(){
  if(S.divs>1){h+=sec('Divisions','',`<div class="grid">${range(1,S.divs).map(d=>`<div class="card"><h3>${esc(S.divName(d))}</h3>${tbl('dv'+d,[{k:'r',l:'Team',f:v=>tcell(v,false)},{k:'rec',l:'Record'},{k:'pf',l:'PF',num:true,f:v=>fx(v)}],rows.filter(x=>S.T[x.r].div===d),null)}</div>`).join('')}</div>`)}
  const pr=[...rows].sort((a,b)=>b.power-a.power),lk=[...rows].sort((a,b)=>b.luck-a.luck);
  h+=`<div class="grid">${sec('Power rankings','Who is actually good right now, ignoring the schedule',`<div class="bars">${pr.map((x,i)=>bar(`${i+1}. ${esc(tname(x.r))}`,x.power,100,x.power,{tip:`${tname(x.r)}\nSeason avg ${fx(x.avg)} · last 3 ${fx(x.last3)} · all-play ${pc(x.apPct)}`})).join('')}</div>`)}
+ ${S.doneAll.length?sec('Prize leaderboard',`Every Meme review prize won this season, through week ${S.doneAll.at(-1)}. Sorted by shame; tap a column to re-sort.`,prizeBoard(S.doneAll.at(-1))):''}
  ${sec('Luck','Wins gained or lost to the schedule, against the all-play expectation',`<div class="bars">${lk.map(x=>dbar(esc(tname(x.r)),x.luck,mx,sg(x.luck),`${tname(x.r)}\nActual ${x.w}${x.t?'.5':''} wins vs ${fx(x.expW)} expected`)).join('')}</div>`)}</div>`;
  const lm=[...rows].sort((a,b)=>b.eff-a.eff);
  h+=sec('Lineup management','Lineup accuracy is the points a team actually scored divided by the most it could have scored if it had started its best possible legal lineup every week, using only players on its roster that week. 100% means a manager never left a better player on the bench. 90% means about 1 point in 10 was left sitting.',
