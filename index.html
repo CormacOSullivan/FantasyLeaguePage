@@ -120,6 +120,7 @@ p.bl>.sl::before{content:'•';position:absolute;left:.15em;top:0;opacity:.75}
 .myask p{margin:0 0 10px}.myask-list{display:flex;flex-wrap:wrap;gap:8px}
 .myask .chip{display:inline-flex;align-items:center;gap:6px;min-height:40px}.myask .chip .av{width:22px;height:22px}
 .myask .chip.guess{border-color:var(--turf);font-weight:700}
+.myask .chip.look{background:var(--turf);color:var(--bg);border-color:var(--turf);font-weight:800}
 .wz-row{display:inline-block;vertical-align:middle;margin-left:6px;width:18px;height:18px}
 .tm:has(+.wz-row){display:inline-flex}
 .wz-oops{display:block;width:48px;height:48px;margin:0 0 8px}.load .wz-oops{margin:0 auto 10px}
@@ -1230,7 +1231,7 @@ function render(){
 const LB_SKIP=/(?:^|[\s(“"‘])(?:(?:[A-Z]\.)*[A-Z]\.|vs\.|v\.|e\.g\.|i\.e\.|etc\.|approx\.|Mr\.|Mrs\.|Ms\.|Dr\.|St\.|Jr\.|Sr\.|No\.|Wk\.|pts\.)$/;
 function myAskHTML(){
  const g=S.myGuess;
- return `<div class="myask" role="region" aria-label="Pick your team"><p><b>Which team is yours?</b> Then “you” on every page means you. You can change it any time in League &amp; settings.</p><div class="myask-list">${[...S.rids].sort((a,b)=>(b===g)-(a===g)||tname(a).localeCompare(tname(b))).map(r=>`<button type="button" class="chip${r===g?' guess':''}" data-myset="${r}">${av(S.T[r])}<span>${esc(tname(r))}</span></button>`).join('')}<button type="button" class="chip ghost" data-myset="0">Just looking</button></div></div>`;
+ return `<div class="myask" role="region" aria-label="Pick your team"><p><b>Which team is yours?</b> Then “you” on every page means you. You can change it any time in League &amp; settings.</p><div class="myask-list"><button type="button" class="chip look" data-myset="0">Just looking</button>${[...S.rids].sort((a,b)=>(b===g)-(a===g)||tname(a).localeCompare(tname(b))).map(r=>`<button type="button" class="chip${r===g?' guess':''}" data-myset="${r}">${av(S.T[r])}<span>${esc(tname(r))}</span></button>`).join('')}</div></div>`;
 }
 function lineBreaks(root){
  if(!UI.lines||!root)return;
@@ -2872,9 +2873,10 @@ document.addEventListener('mouseover',e=>{const el=e.target.closest&&e.target.cl
 document.addEventListener('mousemove',e=>{if(tip.hidden)return;const w=tip.offsetWidth,h=tip.offsetHeight;let x=e.clientX+14,y=e.clientY+14;if(x+w>innerWidth-8)x=e.clientX-w-14;if(y+h>innerHeight-8)y=e.clientY-h-14;tip.style.left=Math.max(4,x)+'px';tip.style.top=Math.max(4,y)+'px'});
 document.addEventListener('scroll',()=>{tip.hidden=true},{passive:true});
 window.addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&t.classList.contains('av')){const s=document.createElement('span');s.className='av ini';s.textContent=t.dataset.i||'';t.replaceWith(s)}},true);
-window.addEventListener('hashchange',()=>{if(!S)return;const before=UI.tab;route();if(UI.tab!==before||UI.tab==='week')window.scrollTo({top:0});else{const v=$('#view');if(scrollY>v.offsetTop)window.scrollTo({top:Math.max(0,v.offsetTop-60)})}});
+window.addEventListener('hashchange',()=>{if(!S)return;openSettings(false);const before=UI.tab;route();if(UI.tab!==before||UI.tab==='week')window.scrollTo({top:0});else{const v=$('#view');if(scrollY>v.offsetTop)window.scrollTo({top:Math.max(0,v.offsetTop-60)})}});
 window.addEventListener('scroll',()=>{const b=$('#topBtn');if(b)b.hidden=scrollY<900},{passive:true});
 document.addEventListener('click',e=>{
+ if(S&&e.target.closest('#tabs a,#nav a'))openSettings(false);
  const th=e.target.closest('th[data-tb]');if(th){const t=TB[th.dataset.tb],k=th.dataset.k;const c=t.cols.find(c=>c.k===k);t.sort={k,d:t.sort&&t.sort.k===k?-t.sort.d:(c&&c.num?-1:1)};UI.sort[th.dataset.tb]=t.sort;const tb=$('#tb_'+th.dataset.tb);tb.innerHTML=tblHTML(th.dataset.tb);const zb=tb.closest('.zbox');if(zb)zfit(zb);return}
  const b=e.target.closest('[data-league],[data-week],[data-pos],[data-tx],[data-dcol],[data-lock],[data-mode],[data-rm],[data-act],[data-replay],[data-rgwho],[data-rgwin],[data-rgpick],[data-jump],[data-gowk],[data-myset]');if(!b||b.disabled)return;
  const d=b.dataset;

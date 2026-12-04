@@ -56,6 +56,11 @@ try {
   // 1. a shared link, first visit: ask which team is theirs, every page renders, foldable sections start open
   { const { ctx, pg, errs, hits } = await open(browser, F0, `http://lab.test/?league=${LID}#week`);
     check(await pg.locator('.myask').count() === 1, 'first visit asks which team is yours');
+    check(await pg.locator('.myask-list .chip').first().getAttribute('data-myset') === '0' && await pg.locator('.myask .chip.look').evaluate(e => +getComputedStyle(e).fontWeight >= 700), 'Just looking comes first, in bold');
+    await pg.click('#setBtn'); check(await pg.isVisible('#settings'), 'League & settings opens');
+    await pg.evaluate(() => { location.hash = 'standings' }); await wait(700);
+    check(!(await pg.isVisible('#settings')), 'League & settings closes when another page is picked');
+    await pg.evaluate(() => { location.hash = 'week' }); await wait(700);
     check(await pg.locator('#foot a[href="https://github.com/JackCronin-JC/big-news-review"]').count() === 1, 'footer credits Jack’s Big News Review');
     check(!hits.includes('/v1/players/nfl'), 'player list comes from players.json, not Sleeper');
     check(await pg.evaluate(() => !localStorage.getItem('sll_players2')), 'no player list kept in phone storage');
