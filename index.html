@@ -111,6 +111,7 @@ p.bl>.sl::before{content:'•';position:absolute;left:.15em;top:0;opacity:.75}
 .cb-seer .sp{opacity:0;animation:pxTwinkle 2.6s steps(1,end) infinite}
 @keyframes pxTwinkle{0%{opacity:0}30%{opacity:1}55%{opacity:.4}70%{opacity:0}}
 @media(min-width:760px){.cb-seer{width:192px}}
+.cb-seer.cb-plain{width:104px}@media(min-width:760px){.cb-seer.cb-plain{width:130px}}
 @media (prefers-reduced-motion:reduce){.px-anim *,.cb-orb{animation:none!important}.cb-seer .sp{opacity:1}}
 @keyframes wzBlink{0%{opacity:0}88%{opacity:1}91%{opacity:0}}
 @keyframes wzGlint{0%{transform:translateX(4px)}16%,100%{transform:translateX(44px)}}
@@ -331,6 +332,7 @@ main.wrap{padding-top:26px;padding-bottom:56px}
 .mu-t td.mu-x.hi{color:var(--turf);font-weight:700}
 .mu-t td.mu-s{text-align:center;font:12px var(--disp);letter-spacing:.04em;color:var(--ink-2);background:var(--panel)}
 .mu-t tr.bn td{opacity:.72}
+.mu-box{margin-top:6px}.mu-box>summary{cursor:pointer;font-size:14px;color:var(--turf);padding:6px 0}
 .mu-t tr.mu-gap td{font:13px var(--disp);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);padding-top:12px;border-bottom:2px solid var(--line)}
 /* ---------- weekly review ---------- */
 .fix{background:var(--surface);border:2px solid var(--line);border-radius:4px}
@@ -400,7 +402,7 @@ main.wrap{padding-top:26px;padding-bottom:56px}
 /* ---------- medical bay: retro handheld RPG style, original artwork ---------- */
 .mb{--px:"Press Start 2P",ui-monospace,monospace;--vt:VT323,ui-monospace,monospace;background:light-dark(#f8f8e8,#10170f);border:4px solid light-dark(#2b2b2b,#d8e8c8);border-radius:6px;padding:16px;box-shadow:inset 0 0 0 4px light-dark(#d8d8c0,#24331f)}
 .mb-top{display:flex;align-items:center;gap:14px;margin-bottom:14px}
-.mb-top svg.nurse{width:72px;height:96px;flex:none;image-rendering:pixelated;align-self:flex-end}
+.mb-top svg.nurse{width:72px;height:auto;flex:none;image-rendering:pixelated;align-self:flex-end}
 .mb-who{display:block;font:10px/1 var(--px);color:light-dark(#2e8c55,#7fd8a4);margin-bottom:8px;letter-spacing:.05em}
 .mb-ball{flex:none;display:block;width:34px;height:34px}.mb-ball svg{display:block;width:34px;height:34px}
 .mb-foot{display:flex;align-items:center;gap:10px}
@@ -664,7 +666,7 @@ async function loadLeague(id,fromClick){
   UI.team=S.my||S.rids[0];UI.wi.team=UI.team;UI.wi.swaps=[];UI.wi.pick=null;UI.sim.locks={};UI.sim.focus=UI.team;UI.week=null;
   header();
   if(fromClick&&location.hash&&location.hash!=='#week')location.hash='week';else route();
-  loadStats();loadProj();loadHistory();loadKickoffs();
+  loadStats();loadProj();loadHistory();loadKickoffs();loadLive();
  }catch(e){fail(e)}
 }
 
@@ -1055,7 +1057,7 @@ const NAV=[
  ['season','Season','The season so far: every score, luck, bench, form'],
  ['playoffs','Playoffs','Odds, the playoff machine and the bracket'],
  ['teams','Teams','One team at a time: roster, form, head to head'],
- ['whatif','Crystal ball','What-ifs: redraft, perfect lineups, other schedules and formats, undone trades'],
+ ['whatif','Crystal ball','What-ifs: other schedules, perfect lineups, redraft, undone trades'],
  ['players','Players','The best free agents, and every player’s points in your league’s scoring'],
  ['draft','Draft','Draft board, grades, steals and regrets'],
  ['moves','Economy','The league economy: trades, waivers, free agents and FAAB'],
@@ -1120,6 +1122,7 @@ function render(){
  lineBreaks($('#view'));
  zoomify($('#view'));
  fillGifs($('#view'));
+ liveTick();
 }
 /* "Bullet points": split paragraphs into one bullet per sentence, but not after initials
    (D.J. Moore), abbreviations (vs., No. 1) or decimals. */
@@ -1222,7 +1225,7 @@ const PAGE_HERO={
  teams:['The teams','Pick a team for its form, its roster, where its points come from and how it has done against everyone.'],
  players:['The players','Every player’s points in your league’s scoring, rostered or not.'],
  draft:['The draft','Every pick, what it returned, and who you could have had instead.'],
- whatif:['The crystal ball','Peer into the seasons that never were: another draft pick, a perfect lineup every week, somebody else’s schedule, different rules, a trade undone.'],
+ whatif:['The crystal ball','Peer into the seasons that never were: somebody else’s schedule, a perfect lineup every week, another draft pick, a trade undone.'],
  moves:['The economy','Every trade, waiver claim and FAAB dollar, and who got fleeced.'],
  playoffs:['Road to glory','Thousands of simulated finishes, a playoff machine to pick your own results, and the bracket.'],
  history:['The history books','Every linked season: champions, runners-up and all-time manager records.']};
@@ -1744,6 +1747,41 @@ const andList=a=>a.length<=1?(a[0]||''):a.slice(0,-1).join(', ')+' and '+a[a.len
 const tiedNames=(rows,key,val)=>andList(rows.filter(x=>Math.abs(x[key]-val)<1e-9).map(x=>tname(x.r)));
 // Kickoff times (ESPN scoreboard) decide who could legally have started.
 const ESPN2SLEEPER={WSH:'WAS',LA:'LAR'};
+// Live state of this week's NFL games (ESPN): not started, in progress or final, and how much is left
+async function loadLive(){
+ if(!S||S.complete||!S.curWeek)return;
+ const s0=S,w=S.curWeek;
+ try{const d=await j(`https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?seasontype=2&week=${w}&dates=${S.league.season}`),T={};
+  for(const ev of (d&&d.events)||[]){const c0=(ev.competitions||[])[0]||{},st=ev.status||c0.status||{},state=(st.type&&st.type.state)||'pre',per=+st.period||0,clk=+st.clock||0;
+   const rem=state==='post'?0:state==='pre'?1:per>4?0:Math.max(0,Math.min(1,((4-per)*900+clk)/3600));
+   for(const c of c0.competitors||[]){const ab=c.team&&c.team.abbreviation;if(ab)T[ESPN2SLEEPER[ab]||ab]={st:state,rem}}}
+  if(S!==s0||!Object.keys(T).length)return;S.live={w,T};if(UI.tab==='next')rerenderKeep()}catch(e){}
+}
+// Re-fetch this week's scores from Sleeper (every minute while games are on and the page is open)
+async function refreshLive(){
+ const s0=S,w=S&&S.curWeek;if(!w)return;
+ try{const ms=await j(`${API}/league/${S.league.league_id}/matchups/${w}`);if(S!==s0||!Array.isArray(ms))return;
+  for(const m of ms){const x=S.MP[w]&&S.MP[w][m.roster_id];if(!x)continue;x.pts=m.custom_points!=null?+m.custom_points:+(m.points||0);x.sp=m.starters_points||x.sp;x.pp=m.players_points||x.pp;x.starters=m.starters||x.starters;x.players=m.players||x.players}
+  S._tp={}}catch(e){}
+ await loadLive();if(UI.tab==='next')rerenderKeep();
+}
+let liveTimer=null;
+function liveTick(){
+ clearTimeout(liveTimer);liveTimer=null;
+ if(!S||S.complete||!S.curWeek||UI.tab!=='next'||document.hidden)return;
+ const L=S.live&&S.live.w===S.curWeek?S.live.T:null,on=L?Object.values(L).some(g=>g.st==='in'):wkLive(S.curWeek);
+ if(on)liveTimer=setTimeout(refreshLive,60000);
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S&&UI.tab==='next'&&wkLive(S.curWeek))refreshLive();else liveTick()});
+// re-render without losing the scroll position or which box scores are open
+function rerenderKeep(){const y=scrollY,open=[...document.querySelectorAll('#view details[data-k][open]')].map(d=>d.dataset.k);render();open.forEach(k=>{const d=document.querySelector(`#view details[data-k="${k}"]`);if(d)d.open=true});scrollTo(0,y)}
+// points so far, plus Sleeper's projection for whatever each starter still has to play
+function liveTeam(r,w){
+ const m=S.MP[w]&&S.MP[w][r];if(!m)return null;
+ const P=S.proj&&S.proj[w],L=S.live&&S.live.w===w?S.live.T:null;let left=0,tot=0;
+ m.starters.forEach((p,i)=>{if(!p||p==='0')return;const pj=P?(P[p]||0):0,g=L&&L[teamOf(p)],rem=g?g.rem:((m.sp[i]||0)!==0?0:1);left+=pj*rem;tot+=pj});
+ return {pts:m.pts,proj:P?m.pts+left:null,share:tot>0?left/tot:0};
+}
 async function loadKickoffs(){
  if(!S||!S.doneAll.length)return;
  const s0=S,season=S.league.season,out={};
@@ -1802,9 +1840,14 @@ function exactRace(locks){
  const all=[];for(const w of S.remReg)for(const g of S.SCHED[w]||[])all.push({w,a:g.a,b:g.b,key:`${w}:${g.a}:${g.b}`});
  const sched=S.remReg.every(w=>(S.SCHED[w]||[]).length);
  const games=all.filter(g=>LK[g.key]==null||(+LK[g.key]!==g.a&&+LK[g.key]!==g.b));
- if(!sched||!all.length||games.length>16)return done(null);
+ if(!sched||!all.length||games.length>18)return done(null);
  const T=results((r,w)=>S.SC[r][w],S.doneReg),R=S.rids,N=R.length,idx={};R.forEach((r,i)=>idx[r]=i);
  const base=R.map(r=>T[r].wv);for(const g of all){const L=LK[g.key];if(L!=null&&(+L===g.a||+L===g.b))base[idx[+L]]++}
+ // ties on wins go to points for. A tie only counts against a team if the other side could realistically
+ // catch up on points: the gap is within (best week - worst week this season) x weeks left.
+ const scs=[];for(const w of S.doneAll)for(const r of R){const v=S.SC[r][w];if(v>0)scs.push(v)}
+ const reach=scs.length>1?(Math.max(...scs)-Math.min(...scs))*S.remReg.length:Infinity;
+ const tb=new Float64Array(N);{const o=R.map((r,i)=>({i,pf:T[r].pf})).sort((a,b)=>a.pf-b.pf);let cl=0;o.forEach((x,k)=>{if(k&&x.pf-o[k-1].pf>reach)cl++;tb[x.i]=cl});for(let i=0;i<N;i++)tb[i]=tb[i]/(cl+1)*.4}
  const G=games.length,nPO=Math.min(S.nPO,N),nBye=2**Math.ceil(Math.log2(nPO))-nPO,nw=S.remReg[0],first={};
  games.forEach((g,k)=>{if(g.w===nw){first[g.a]=k;first[g.b]=k}});
  const st=R.map(()=>({inn:true,out:true,byeIn:true,byeOut:true,winSure:true,losePossible:false}));
@@ -1815,7 +1858,7 @@ function exactRace(locks){
  const nWC=nPO-(useDiv?D:0),members=Object.fromEntries(divs.map(d=>[d,R.map((_,i)=>i).filter(i=>dv[i]===d)]));
  const maxIn=(d,skip)=>{let m=-Infinity;for(const j of members[d])if(j!==skip&&wins[j]>m)m=wins[j];return m};
  for(let m=0;m<(1<<G);m++){
-  for(let i=0;i<N;i++)wins[i]=base[i];
+  for(let i=0;i<N;i++)wins[i]=base[i]+tb[i];
   for(let k=0;k<G;k++){const g=games[k];wins[(m>>k)&1?idx[g.a]:idx[g.b]]++}
   for(let i=0;i<N;i++){let above=0,level=0;for(let j=0;j<N;j++){if(j===i)continue;if(wins[j]>wins[i])above++;else if(wins[j]===wins[i])level++}
    const s=st[i];let sure,maybe;
@@ -1883,12 +1926,12 @@ function matchupHTML(w,a,b){
  const A=S.MP[w]&&S.MP[w][a],B=S.MP[w]&&S.MP[w][b];if(!A||!B)return '';
  const nm=p=>{if(!p||p==='0')return '<span class="sm">Empty</span>';const n=pname(p),pp=n.split(' '),i=pinfo(p);
   return `<span class="mu-n" title="${esc(n)}">${esc(pp.length>1&&i.pos!=='DEF'?pp[0][0]+'. '+pp.slice(1).join(' '):n)}</span><span class="mu-p">${esc(i.pos||'')}${i.team?' · '+esc(i.team):''}</span>`};
- const pts=(m,i)=>m.sp&&m.sp[i]!=null?m.sp[i]:ptsOf(m.starters[i],w);
+ const pts=(m,i)=>m.sp&&m.sp[i]!=null?m.sp[i]:ptsOf(m.starters[i],w),bp=(m,p)=>m.pp&&m.pp[p]!=null?m.pp[p]:ptsOf(p,w),tot=r=>S.SC[r]&&S.SC[r][w]!=null?S.SC[r][w]:S.MP[w][r].pts;
  const row=(pa,xa,slot,xb,pb,bn)=>`<tr${bn?' class="bn"':''}><td class="mu-a">${pa}</td><td class="n mu-x${xa!=null&&xb!=null&&xa>xb?' hi':''}">${xa==null?'':fx(xa)}</td><td class="mu-s">${slot}</td><td class="n mu-x${xa!=null&&xb!=null&&xb>xa?' hi':''}">${xb==null?'':fx(xb)}</td><td class="mu-b">${pb}</td></tr>`;
  const st=S.slots.map((slot,i)=>row(nm(A.starters[i]),pts(A,i),esc(SLOT_LABEL[slot]||slot),pts(B,i),nm(B.starters[i])));
- const bench=m=>m.players.filter(p=>!m.starters.includes(p)).sort((x,y)=>ptsOf(y,w)-ptsOf(x,w));
- const ba=bench(A),bb=bench(B),bn=[];for(let i=0;i<Math.max(ba.length,bb.length);i++)bn.push(row(ba[i]?nm(ba[i]):'',ba[i]?ptsOf(ba[i],w):null,'BN',bb[i]?ptsOf(bb[i],w):null,bb[i]?nm(bb[i]):'',true));
- return `<table class="mu-t"><colgroup><col><col class="c-x"><col class="c-s"><col class="c-x"><col></colgroup><thead><tr><th colspan="2" class="mu-a">${esc(tname(a))}<b>${fx(S.SC[a][w],2)}</b></th><th></th><th colspan="2" class="mu-b">${esc(tname(b))}<b>${fx(S.SC[b][w],2)}</b></th></tr></thead><tbody>${st.join('')}${bn.length?`<tr class="mu-gap"><td colspan="5">Bench</td></tr>${bn.join('')}`:''}</tbody></table>`;
+ const bench=m=>m.players.filter(p=>!m.starters.includes(p)).sort((x,y)=>bp(m,y)-bp(m,x));
+ const ba=bench(A),bb=bench(B),bn=[];for(let i=0;i<Math.max(ba.length,bb.length);i++)bn.push(row(ba[i]?nm(ba[i]):'',ba[i]?bp(A,ba[i]):null,'BN',bb[i]?bp(B,bb[i]):null,bb[i]?nm(bb[i]):'',true));
+ return `<table class="mu-t"><colgroup><col><col class="c-x"><col class="c-s"><col class="c-x"><col></colgroup><thead><tr><th colspan="2" class="mu-a">${esc(tname(a))}<b>${fx(tot(a),2)}</b></th><th></th><th colspan="2" class="mu-b">${esc(tname(b))}<b>${fx(tot(b),2)}</b></th></tr></thead><tbody>${st.join('')}${bn.length?`<tr class="mu-gap"><td colspan="5">Bench</td></tr>${bn.join('')}`:''}</tbody></table>`;
 }
 function resultCard(w,g){const a=g.win,b=g.los;
  return `<details class="fix"><summary><div class="fix-row ${g.tie?'':'win'}"><span class="nm">${esc(tname(a))}</span><span class="sc">${fx(S.SC[a][w],2)}</span></div><div class="fix-row ${g.tie?'':'loss'}"><span class="nm">${esc(tname(b))}</span><span class="sc">${fx(S.SC[b][w],2)}</span></div><div class="fix-meta"><span>${g.tie?'Tie':'By '+fx(g.m,2)}${g.po?' · playoffs':''}</span><span><span class="chipf">Final</span> · box score</span></div></summary><div class="lineup">${matchupHTML(w,a,b)}</div></details>`}
@@ -2018,7 +2061,36 @@ function pixelPatient(){
 // original 24x32 pixel weasel doctor: head mirror, silver glasses, white coat, stethoscope, clipboard, tail
 const PX_DOC={pal:{"k":"#141012","F":"#8a5a36","f":"#5e3b22","C":"#ecd9b4","A":"#f0a030","E":"#120a06","H":"#ffffff","P":"#2a1512","p":"#d9879a","T":"#ffffff","W":"#f6f6f0","w":"#c9ccd2","B":"#7fc8d8","S":"#3b3f48","s":"#9aa3ae","M":"#dfe6ee","m":"#8e99a6","Y":"#e0b44a","R":"#c0392b","N":"#2b2f3a","c":"#d9b07a","l":"#7a6a50","t":"#3a2315"},
  rows:["........................",".....kkk..kkk..kkk......","....kFFFkkMMMkkFFFk.....","...kFppFkMHMMMkFppFk....","....kFpFFMMMMMFFpFk.....","....kSSSSSMMMmSSSSSk....",".....kFFFFFMmFFFFkk.....","....kFFFFFFFFFFFFFk.....","....kFFmmmmFFmmmmFk.....","....kFFmAHmmmmAHmFk.....","....kFFmAEmCCmAEmFk.....","....kFFmmmmCCmmmmFk.....",".....kFFCCCPPCCFFk......","......kFCCCffCCFk.......",".......kFCfCTfFk........","......kkkkkkkkkkkk..k...","...kkkwWWSBBBBSWWwkktk..","..kwWWwWWSwBBwSWWwWWttk.",".kkwWWwWWSwBBwWWWwWWFFk.","kccssccWWSwWWwWYWwWWkFFk","kcWWWWcWWSWWWWWRWwWWkFFk","kcWlRWcWWWSWWWwwwwWWkFFk","kcWllWFWWWsMsWWWWwWWkFFk","kcWllWFWWWWsWWWWWwWWkFFk","kcWWWWcWWWWWWWWWWwFFFFk.","kccccccWWWWWWWWWWwFFFk..",".kkkkkWWWWWWWWWWWWkkk...","......kNNNNkkNNNNk......","......kNNNNkkNNNNk......","......kNNNNkkNNNNk......",".....kkkkkkkkkkkkkk.....","......kkkkk..kkkkk......"]};
-function pixelNurse(){return `<svg class="nurse px-anim" viewBox="0 0 24 32" shape-rendering="crispEdges" role="img" aria-label="Pixel-art weasel doctor">${pxPaths(PX_DOC.rows,PX_DOC.pal)}<g class="px-shut"><path fill="${PX_DOC.pal.F}" d="M8 9h2v1h-2zM14 9h2v1h-2z"/><path fill="${PX_DOC.pal.L}" d="M8 10h2v1h-2zM14 10h2v1h-2z"/></g></svg>`}
+function pixelNurse(){if(THEME!=='weasel')return pixelNurseClassic();return `<svg class="nurse px-anim" viewBox="0 0 24 32" shape-rendering="crispEdges" role="img" aria-label="Pixel-art weasel doctor">${pxPaths(PX_DOC.rows,PX_DOC.pal)}<g class="px-shut"><path fill="${PX_DOC.pal.F}" d="M8 9h2v1h-2zM14 9h2v1h-2z"/><path fill="${PX_DOC.pal.L}" d="M8 10h2v1h-2zM14 10h2v1h-2z"/></g></svg>`}
+function pixelNurseClassic(){
+ // original 16x22 pixel nurse: league-green scrubs, white cap with a green cross, clipboard
+ const M=[
+ "......kkkk......",
+ ".....kwwwwk.....",
+ "....kwwggwwk....",
+ "....kwggggwk....",
+ "....kkwggwkk....",
+ "...khhhhhhhhk...",
+ "..khhssssssshk..",
+ "..khsseesseshk..",
+ "..khssssssssk...",
+ "...ksssmmsssk...",
+ "....kssssssk....",
+ "...kgggwwgggk...",
+ "..kggggwwggggk..",
+ ".ksggggggggcccck",
+ ".ksgggggggckllck",
+ "..kgggggggcccck.",
+ "..kgggggggggk...",
+ "...kgggkkgggk...",
+ "...kgggk.kgggk..",
+ "...ksssk.ksssk..",
+ "..kwwwwk.kwwwwk.",
+ "..kkkkk...kkkkk."];
+ const P={k:'#1d1d1d',w:'#f6f6f0',g:'#2e8c55',h:'#6b3f22',s:'#f2c79b',e:'#1d1d1d',m:'#c0392b',c:'#d9b07a',l:'#7a6a50'};
+ let r='';M.forEach((row,y)=>[...row].forEach((ch,x)=>{if(P[ch])r+=`<rect x="${x}" y="${y}" width="1" height="1" fill="${P[ch]}"/>`}));
+ return `<svg class="nurse" viewBox="0 0 16 22" shape-rendering="crispEdges" role="img" aria-label="Pixel-art nurse">${r}</svg>`;
+}
 function medicalBay(){
  const sev=s=>{s=String(s||'').toLowerCase();
   if(s==='questionable')return {c:'q',lab:'Q',hp:.62,col:'y',say:'Might play. Don’t bet your week on it.'};
@@ -2029,10 +2101,10 @@ function medicalBay(){
   return null};
  const parties=S.rids.map(r=>{const R=S.T[r].r,st=new Set(R.starters||[]);return {r,mons:(R.players||[]).map(p=>({p,i:pinfo(p),v:sev(pinfo(p).inj),st:st.has(p)})).filter(x=>x.v).sort((a,b)=>a.v.hp-b.v.hp)}}).filter(x=>x.mons.length).sort((a,b)=>b.mons.length-a.mons.length);
  const total=sum(parties.map(x=>x.mons.length)),starting=sum(parties.map(x=>x.mons.filter(m=>m.st).length));
- if(!total)return `<div class="mb"><div class="mb-top">${pixelNurse()}<div class="mb-say"><span class="mb-who">DR. WEASEL</span>The ward is empty. Everybody is fit to play!</div></div></div>`;
+ if(!total)return `<div class="mb"><div class="mb-top">${pixelNurse()}<div class="mb-say"><span class="mb-who">${THEME==='weasel'?'DR. WEASEL':'NURSE'}</span>The ward is empty. Everybody is fit to play!</div></div></div>`;
  const most=parties[0],tie=parties.filter(x=>x.mons.length===most.mons.length);
  const intro=`<b>${total}</b> patient${total>1?'s':''} from ${parties.length} team${parties.length>1?'s':''}.${most.mons.length>1?` Busiest: ${esc(andList(tie.map(x=>tname(x.r))))}, ${most.mons.length}${tie.length>1?' each':''}.`:''}${starting?` ${starting} ${starting===1?'is':'are'} in a starting lineup.`:''}`;
- return `<div class="mb"><div class="mb-top">${pixelNurse()}<div class="mb-say"><span class="mb-who">DR. WEASEL</span>Welcome to the ward: ${intro}</div></div><div class="mb-parties">${parties.map(x=>`<div class="party"><h4>${esc(poss(tname(x.r)))} party</h4>${x.mons.map(m=>{const name=m.i.n,hp=Math.round(m.v.hp*100);const line=(m.i.body?`${lastName(name)} hurt their ${m.i.body.toLowerCase()}. `:'')+m.v.say;
+ return `<div class="mb"><div class="mb-top">${pixelNurse()}<div class="mb-say"><span class="mb-who">${THEME==='weasel'?'DR. WEASEL':'NURSE'}</span>Welcome to the ward: ${intro}</div></div><div class="mb-parties">${parties.map(x=>`<div class="party"><h4>${esc(poss(tname(x.r)))} party</h4>${x.mons.map(m=>{const name=m.i.n,hp=Math.round(m.v.hp*100);const line=(m.i.body?`${lastName(name)} hurt their ${m.i.body.toLowerCase()}. `:'')+m.v.say;
   return `<div class="mon"><span class="mon-st ${m.v.c}">${m.v.lab}</span><div class="mon-name"><span>${esc(name)}${m.st?' <span class="mon-tag">STARTER</span>':''}</span><small>${esc(m.i.pos)} ${esc(m.i.team||'FA')}${m.i.age?' Lv'+esc(m.i.age):''}</small></div><div class="hp"><span>HP</span><span class="hp-rail"><i class="${m.v.hp>.5?'g':m.v.hp>.2?'y':'r'}" style="width:${hp}%"></i></span><span>${hp}/100</span></div><div class="mon-txt">${esc(line)}</div></div>`}).join('')}</div>`).join('')}</div><div class="mb-foot"><span class="mb-ball">${pixelPatient()}</span><span>Statuses are Sleeper's current injury designations. HP is just for fun: the worse the status, the lower it goes.</span></div></div>`;
 }
 
@@ -2060,7 +2132,7 @@ function vNext(){
  if(sim&&!isPO)intro.push(`${settled} of ${S.N} teams are already settled one way or the other in the simulations; ${S.N-settled} are still fighting over ${S.nPO-S.rids.filter(r=>sim.T[r].po>=.995).length} place${S.nPO-S.rids.filter(r=>sim.T[r].po>=.995).length===1?'':'s'}.`);
  const topProj=[...S.rids].filter(r=>games.some(g=>g.a===r||g.b===r)).sort((a,b)=>proj(b)-proj(a))[0];
  if(topProj!=null)intro.push(`${tname(topProj)} projects highest, ${fx(proj(topProj),1)}.`);
- if(S.my&&sim&&!isPO){const mp=sim.T[S.my].po;intro.push(mp>=1?`You're in.`:mp<=0?`You're out of the race.`:`You're at ${pc(mp)} to make the playoffs.`)}
+ if(S.my&&sim&&!isPO){const mp=sim.T[S.my].po,E0=(exactRace()||{teams:{}}).teams[S.my];intro.push(E0&&E0.clinched||mp>=1?`You're in.`:E0&&E0.eliminated||mp<=0?`You're out of the race.`:`You're at ${pc1(mp)} to make the playoffs.`)}
  HERO={kicker:`${S.league.name} · Week ${w} ${wkLive(w)?'(live)':'preview'} · ${S.league.season} Season`,title:gotw?`${isPO?'':'Game of the week: '}${tname(gotw.g.a)} v ${tname(gotw.g.b)}`:`Week ${w} ${wkLive(w)?'(live)':'preview'}`,intro:intro.join(' '),links:`<a class="hlink" href="#week">← Week ${S.done} review</a><a class="hlink" href="#playoffs">Playoff machine</a>`};
  let h=jump([['s-the-games','Games'],sim&&!isPO?['s-road-to-glory','Road to glory']:null,sim&&!isPO?['s-what-each-of-you-needs','What you need']:null]);
  if(!P)h+=`<p class="note warn">Sleeper's projections aren't loaded${S.proj?' (switched off in the playoff simulator)':''}, so projections here are estimates from each team's season.</p>`;
@@ -2071,10 +2143,12 @@ function vNext(){
  const done=r=>sim&&(exR&&exR.teams[r]&&exR.teams[r].clinched||sim.T[r].po>=.9995);
  const gLabel=g=>{if(isPO)return 'Playoffs';if(!sim)return 'The fixture';const a=alive(g.a),b=alive(g.b);if(a&&b)return 'The knockout';if(a||b){const other=a?g.b:g.a;return done(other)?'The gatekeeper':'The spoiler'}
   if(done(g.a)&&done(g.b))return 2**Math.ceil(Math.log2(S.nPO))-S.nPO?'The bye battle':'The dress rehearsal';return 'For pride'};
- const gameCard=x=>{const g=x.g,ta=topStarter(g.a),tb=topStarter(g.b);const stake=(r,c)=>c&&c.win!=null&&c.lose!=null&&alive(r)?`<div class="sm">Playoff odds: ${pc1(c.win)} with a win, ${pc1(c.lose)} with a defeat</div>`:'';
-  const side=(r,p,c,t,right)=>`<div class="${right?'r':''}">${tcell(r,st.by[r]?st.by[r].rec:false)}<div class="s">${fx(proj(r),1)}</div><div class="sm">${P?'projected':'estimated'} · ${pc(p)} to win</div>${stake(r,c)}</div>`;
-  return `<article class="game" style="align-items:start"><div style="grid-column:1/-1"><span class="story-tag">${esc(gLabel(g))}: ${esc(tname(g.a))} v ${esc(tname(g.b))}</span></div>${side(g.a,x.p,x.ca,ta)}<div class="sm" style="padding-top:8px">v</div>${side(g.b,1-x.p,x.cb,tb,true)}<div style="grid-column:1/-1" class="pbar" data-tip="${esc(tname(g.a)+' '+pc(x.p)+' · '+tname(g.b)+' '+pc(1-x.p))}"><i style="width:${(x.p*100).toFixed(1)}%"></i></div></article>`};
- h+=sec('The games',games.length?`Ordered by how much they swing the playoff race${P?'. Projections are Sleeper’s, for the lineups as set, in your league’s scoring':''}.`:'Sleeper hasn’t set the matchups for this week yet.',`<div class="mu">${[...stakes].sort((a,b)=>b.sw-a.sw||Math.abs(a.p-.5)-Math.abs(b.p-.5)).map(gameCard).join('')}</div>`);
+ const live=wkLive(w),LT=live?Object.fromEntries(S.rids.map(r=>[r,liveTeam(r,w)])):{};
+ if(live)stakes.forEach(x=>{const A=LT[x.g.a],B=LT[x.g.b];if(!A||!B)return;const ma=A.proj!=null?A.proj:A.pts+proj(x.g.a)*A.share,mb=B.proj!=null?B.proj:B.pts+proj(x.g.b)*B.share,sd=Math.sqrt(model.sd[x.g.a]**2*A.share+model.sd[x.g.b]**2*B.share);x.p=sd<1e-6?(ma>mb?1:ma<mb?0:.5):Phi((ma-mb)/sd)});
+ const gameCard=x=>{const g=x.g,ta=topStarter(g.a),tb=topStarter(g.b);const stake=(r,c)=>{if(!(c&&c.win!=null&&c.lose!=null&&alive(r)))return '';const E=exR&&exR.teams[r];return `<div class="sm">Playoff odds: ${E&&E.winIn?'in':pc1(c.win)} with a win, ${E&&E.loseOut?'out':pc1(c.lose)} with a defeat</div>`};
+  const side=(r,p,c,t,right)=>{const L=LT[r];return `<div class="${right?'r':''}">${tcell(r,st.by[r]?st.by[r].rec:false)}${live&&L?`<div class="s">${fx(L.pts,2)}</div><div class="sm">${L.proj!=null?`Projected ${fx(L.proj,1)}`:'So far'} · ${pc(p)} to win</div>`:`<div class="s">${fx(proj(r),1)}</div><div class="sm">${P?'projected':'estimated'} · ${pc(p)} to win</div>`}${stake(r,c)}</div>`};
+  return `<article class="game" style="align-items:start"><div style="grid-column:1/-1"><span class="story-tag">${esc(gLabel(g))}: ${esc(tname(g.a))} v ${esc(tname(g.b))}</span></div>${side(g.a,x.p,x.ca,ta)}<div class="sm" style="padding-top:8px">v</div>${side(g.b,1-x.p,x.cb,tb,true)}<div style="grid-column:1/-1" class="pbar" data-tip="${esc(tname(g.a)+' '+pc(x.p)+' · '+tname(g.b)+' '+pc(1-x.p))}"><i style="width:${(x.p*100).toFixed(1)}%"></i></div>${live?`<details class="mu-box" data-k="${g.a}-${g.b}" style="grid-column:1/-1"><summary>Live box score</summary>${matchupHTML(w,g.a,g.b)}</details>`:''}</article>`};
+ h+=sec('The games',games.length?(live?`Live scores from Sleeper${P?', with each team’s projected final underneath: points so far plus Sleeper’s projections for what’s left to play':''}. Ordered by how much they swing the playoff race.`:`Ordered by how much they swing the playoff race${P?'. Projections are Sleeper’s, for the lineups as set, in your league’s scoring':''}.`):'Sleeper hasn’t set the matchups for this week yet.',`<div class="mu">${[...stakes].sort((a,b)=>b.sw-a.sw||Math.abs(a.p-.5)-Math.abs(b.p-.5)).map(gameCard).join('')}</div>`);
  // road to glory + needs
  if(sim&&!isPO){
   const ex=exactRace(),prevW=S.doneReg.length>1?S.doneReg.at(-2):null;
@@ -2092,7 +2166,7 @@ function vNext(){
    const tag=E&&E.clinched?`<span class="tag in">${E.byeClinched?'Bye clinched':'Clinched'}</span>`:E&&E.eliminated?'<span class="tag out">Eliminated</span>':'';
    const val=oddsLabel(r,T.po,ex),w2=E&&E.clinched?100:E&&E.eliminated?0:T.po*100;
    const bits=[];if(opp!=null&&c&&c.win!=null&&c.lose!=null&&!(E&&(E.clinched||E.eliminated)))bits.push(`Week ${w} v ${esc(tname(opp))}: win ${E&&E.winIn?'in':pc1(c.win)}, lose ${E&&E.loseOut?'out':pc1(c.lose)}`);
-   if(nBye&&!(E&&E.eliminated))bits.push(`Bye ${E&&E.byeClinched?'clinched':E&&E.byeGone?'gone':pc1(T.bye)}`);
+   if(nBye&&!(E&&E.eliminated))bits.push(`${E&&E.byeClinched?'Bye clinched':E&&E.byeGone?'Bye out of reach':'Bye '+pc1(T.bye)}`);
    if(prev)bits.push(`After week ${prevW}: ${pc1(prev.T[r].po)}`);
    return `<div class="gl"><div class="gl-head"><span class="gl-name">${esc(tname(r))}<small>${esc(S.T[r].sub)}</small>${tag}</span><span class="gl-rec">${st.by[r]?esc(st.by[r].rec):''}</span></div><div class="gl-track"><span class="gl-rail"><i style="width:${w2.toFixed(1)}%"></i></span><span class="gl-val">${val}</span></div>${bits.length?`<ul class="gl-sub gl-list">${bits.map(b=>`<li>${b}</li>`).join('')}</ul>`:''}</div>`}).join('')}</div>`);
   const need=r=>{const T=sim.T[r],E=ex&&ex.teams[r],x=gameFor(r),c=x?(x.g.a===r?x.ca:x.cb):null,opp=x?(x.g.a===r?x.g.b:x.g.a):null;
@@ -2101,7 +2175,7 @@ function vNext(){
    let s='';
    if(E&&E.winIn)s+=`Beat ${tname(opp)} and you're in. `;
    if(E&&E.loseOut)s+=`Lose to ${tname(opp)} and you're out. `;
-   if(c&&c.win!=null&&c.lose!=null)s+=`${pc1(c.win)} with a win, ${pc1(c.lose)} with a defeat.`;else s+=`${pc1(T.po)} to make it.`;
+   if(c&&c.win!=null&&c.lose!=null){const bits=[];if(!(E&&E.winIn))bits.push(`${pc1(c.win)} with a win`);if(!(E&&E.loseOut))bits.push(`${pc1(c.lose)} with a defeat`);if(bits.length)s+=bits.join(', ').replace(/^./,x=>x.toUpperCase())+'.'}else s+=`${oddsLabel(r,T.po,ex)} to make it.`;
    let best=null;stakes.forEach(o=>{if(o===x||o.i<0)return;const ti=sim.idx[r],n=sim.n;let a=0,ap=0,b=0,bp=0;for(let k=0;k<n;k++){const won=sim.out[o.i*n+k],po=sim.poF[ti*n+k];if(won){a++;ap+=po}else{b++;bp+=po}}const pa=a?ap/a:0,pb=b?bp/b:0,dd=Math.abs(pa-pb);if(dd>.02&&(!best||dd>best.d))best={d:dd,want:pa>=pb?o.g.a:o.g.b,other:pa>=pb?o.g.b:o.g.a,hi:Math.max(pa,pb),lo:Math.min(pa,pb)}});
    if(best)s+=` Also root for ${tname(best.want)} over ${tname(best.other)} (${pc1(best.hi)} against ${pc1(best.lo)}).`;return s};
   h+=sec('What each of you needs','',`<div class="txg">${rows.map(r=>`<div class="dcard" ${r===S.my?'style="border-color:var(--me-edge)"':''}><div class="gl-head"><span class="gl-name">${esc(tname(r))}</span><span class="gl-rec">${st.by[r]?esc(st.by[r].rec):''}</span></div><p style="margin:6px 0 0">${esc(need(r))}</p></div>`).join('')}</div>`);
@@ -2165,7 +2239,7 @@ function vSeason(){
 }
 
 /* ---------------- the crystal ball: what-ifs ---------------- */
-const CB_VIEWS=[['draft','Redraft'],['lineups','Perfect lineups'],['schedules','Other schedules'],['formats','Other formats'],['trades','Undo a trade'],['prophecy','The prophecy']];
+const CB_VIEWS=[['schedules','Other schedules'],['lineups','Perfect lineups'],['draft','Redraft'],['trades','Undo a trade'],['prophecy','The prophecy']];
 const FORTUNES={
  crown:['I see a trophy. I also see you never shutting up about it.','Gold in the glass. Your friends will hate you by February.','The stars bow. They’d rather not, but rules are rules.','A parade forms in the mist. Nobody asked for it.','The spirits are engraving your name, and spelling it wrong out of spite.'],
  safe:['Your ticket is punched. Try not to choke on it.','The playoffs are written in the stars. So is your first-round exit.','You’re in. Enjoy it while it lasts.','Safe, for now. The ball has seen you play in December.','A seat at the table is yours. The table is on fire.'],
@@ -2187,9 +2261,12 @@ const CB_SAY={draft:'Pick again, and see exactly how badly you blew it.',
 // the ball is Doncitrique's head (ball-head.webp: from a photo they supplied, warped round at the edges only, face untouched).
 const PX_SEER={pal:{"k":"#120a1c","F":"#8a5a36","f":"#5e3b22","L":"#3a2315","C":"#ecd9b4","A":"#f0a030","E":"#120a06","P":"#2a1512","p":"#d9879a","T":"#ffffff","U":"#7a45b8","u":"#4c2884","Y":"#f2c14e","y":"#a8782a","R":"#e0435a","Q":"#4fd1c5","q":"#2c8f87","V":"#3b2b82","v":"#251a58","X":"#7a2160","x":"#4a1240","O":"#b794f6","o":"#5b34b0","Z":"#f3e8ff"},
  rows:[".....................kkkkkQk....................","..................kkkUUUUQQkkk..................","................kkUUUUUQqQUUUUkk................","...............kUUuUUUUUQqUUUuUUk...............","..............kUUuUUUuUUQUuUUUuUUk..............","..............kUUUUUuUUYYUUuUUUUUk..............","..............kUUUUuUUYRRYUUuUUUUk..............","..............kUuUUUUUUYYUUUUUUuUk..............",".............kFFUUUUUUuUUuUUUUUUFFk.............",".............kFuuuuuuuuuuuuuuuuuuuk.............",".............kFpFFLLFFFFFFFFLLFFpFk.............","..............kkkFFLLLFFFFLLLFFkkk..............","..............kYFFFAEAFFFFAEAFFFk...............",".............kYkYFFFFFCCCCFFFFFFk...............","..............kYkFFFCCCCCCCCFFFk................","...............kkFFFCCCPPCCCFFFk................","................kFFFCCCCfCCCFFFk................",".................kFFCffCCffCFFk.................","..................kkFCCffTCFkk..................","..................kkkooooookkk..................",".................kYooooooooooYk.................","...............kkoOOOOOOOOoooookk...............","..........kkkkkVoOOOOOOOOOOoooooVkkkkk..........",".........kvvvvVoOOOZZZOOOOOOoooooVvvvvk.........","........kvvvvvVoOOZZZZZOOOOOoooooVvvvvvk........",".......kvvvvvvoOOOZZZZZOOOOOOooooovvvvvvk.......",".......kvvvvvvoOOOZZZZZOOOOOOooooovvvvvvk.......",".......kvvvvvvoOOOZZZZZOOOOOOooooovvvvvvk.......",".......kvvvFvvoOOOOZZZOOOOOOOooooovvFvvvk.......",".......kvFFFFooOOOOOOOOOOOOOOooooooFFFFvk.......",".......kvFFFFFooOOOOOOOOOOOOooooooFFFFFvk.......","........kFFFFFooOOOOOOOOOOOOooooooFFFFFk........","........kvCFCvoooOOOOOOOOOOoooooooVCFCvk........","........kvvvvvooooOOOOOOOOooooooooVvvvvk........","........kvvvvvVooooooooooooooooooVVvvvvk........","........kvvvvvVooooooooooooooooooVVvvvvk........",".........kvvvvVVooooooooooooooooVVVvvvk.........",".........kvvvvVVVooooooooooooooVVVVvvvk.........",".........kvvvvVVVVVooooooooooVVVVVVvvvk.........","..........kvvvVVVVYYYYYYYYYYYYYVVVVvvk..........","...........kvvVVVVyYYYYYYYYYYYyVVVVvk...........","kkkkkkkkkkkkkvVVyyyyyyyyyyyyyyyyyVVkkkkkkkkkkkkk","YYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYY","XxXXXxXXXxXXXxXXXxXXXxXXXxXXXxXXXxXXXxXXXxXXXxXX","XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX","xXxXxXxXxXxXxXxXxXxXxXxXxXxXxXxXxXxXxXxXxXxXxXxX"]};
+const PX_BALL={pal:{"k":"#120a1c","O":"#b794f6","o":"#5b34b0","Z":"#f3e8ff","Y":"#f2c14e","y":"#a8782a","I":"#2a1660"},rows:["..........kkkkkk..........","........kkooooookk........","......kkooooooooookk......",".....koOOOOOOOOoooook.....","....koOOOOOOOOOOoooook....","...koOOOZZZOOOOOOoooook...","...koOOZZZZZOOOOOoooook...","..koOOOZZZZZOOOOOOoooook..","..koOOOZZZZZOOOOOOoooook..","..koOOOZZZZZOOOOOOoooook..","..koOOOOZZZOOOOOOOoooook..",".kooOOOOOOOOOOOOOOooooook.","..kooOOOOOOOOOOOOooooook..","..kooOOOOOOOOOOOOOoooook..","..koooOOOOOOOOOOooOooook..","..kooooOOOOOOOOooooOoook..","...kooooooooooooooooook...","...kooooooooooooooooook...","....kooooooooooooooook....",".....kooooooooooooook.....","......kkooooooooookk......","......kYYYYYYYYYYYYYk.....",".....kkyYYYYYYYYYYYykk....","....kyyyyyyyyyyyyyyyyyk...",".....kkkkkkkkkkkkkkkkk....","..........................",".........................."]};
 const CB_FACE=/^doncitrique$/i,CB_HEAD={src:'ball-head.webp',cx:24,cy:29,d:20};
-function cbFace(){if(!S)return null;const t=Object.values(S.T).find(t=>t.hasU&&CB_FACE.test(t.mgr||''));return t?{name:t.mgr}:null}
+function cbFace(){if(!S||THEME!=='weasel')return null;const t=Object.values(S.T).find(t=>t.hasU&&CB_FACE.test(t.mgr||''));return t?{name:t.mgr}:null}
 function crystalBall(){
+ if(THEME!=='weasel'){const sp=[[3,4],[23,6],[2,19],[24,18]].map(([x,y],i)=>`<path class="sp" style="animation-delay:${(i*.45).toFixed(2)}s" d="M${x} ${y-1}h1v3h-1zM${x-1} ${y}h3v1h-3z"/>`).join('');
+  return `<div class="cb-seer cb-plain px-anim" role="img" aria-label="Pixel-art crystal ball"><svg viewBox="0 0 26 27" shape-rendering="crispEdges" aria-hidden="true">${pxPaths(PX_BALL.rows,PX_BALL.pal)}<g fill="#f2c14e">${sp}</g></svg></div>`}
  const f=cbFace(),pc=(v,of)=>(v/of*100).toFixed(3)+'%',H=CB_HEAD;
  const spark=[[11,19],[37,21],[9,37],[39,36],[31,15],[16,14]].map(([x,y],i)=>`<path class="sp" style="animation-delay:${(i*.37).toFixed(2)}s" d="M${x} ${y-1}h1v3h-1zM${x-1} ${y}h3v1h-3z"/>`).join('');
  const pal=f?{...PX_SEER.pal,o:PX_SEER.pal.k,O:PX_SEER.pal.k,Z:PX_SEER.pal.k}:PX_SEER.pal;
@@ -2198,9 +2275,9 @@ function crystalBall(){
  // the head sits inside the ball; if the picture can't load, the plain ball stays
  return `<div class="cb-seer px-anim" role="img" aria-label="Pixel-art weasel fortune teller with ${esc(poss(f.name))} head in the crystal ball">${svg}<span class="cb-orb" style="left:${pc(H.cx-H.d/2,48)};top:${pc(H.cy-H.d/2,46)};width:${pc(H.d,48)};height:${pc(H.d,46)}"><img src="${H.src}" alt="" draggable="false" onerror="const s=this.closest('.cb-seer');if(s)s.setAttribute('aria-label','Pixel-art weasel fortune teller with a crystal ball');this.parentNode.remove()"></span></div>`}
 function vWhatIf(){
- const v=CB_VIEWS.some(x=>x[0]===UI.cb)?UI.cb:'draft';UI.cb=v;
- const top=`<div class="cb-top">${crystalBall()}<div class="cb-top-txt"><p class="cb-say"><span class="cb-who">MYSTIC WEASEL</span>${esc(CB_SAY[v])}</p><nav class="chips" aria-label="Readings">${CB_VIEWS.map(([k,l])=>`<a class="chip" href="#whatif-${k}" aria-pressed="${k===v}">${l}</a>`).join('')}</nav></div></div>`;
- let body;try{body={draft:vRedraft,lineups:cbLineups,schedules:cbSchedules,formats:cbFormats,trades:cbTrades,prophecy:cbProphecy}[v]()}catch(e){console.error(e);body=`<p class="note warn">The ball clouded over: ${esc(e.message)}</p>`}
+ const v=CB_VIEWS.some(x=>x[0]===UI.cb)?UI.cb:CB_VIEWS[0][0];UI.cb=v;
+ const top=`<div class="cb-top">${crystalBall()}<div class="cb-top-txt"><p class="cb-say"><span class="cb-who">${THEME==='weasel'?'MYSTIC WEASEL':'THE CRYSTAL BALL'}</span>${esc(CB_SAY[v])}</p><nav class="chips" aria-label="Readings">${CB_VIEWS.map(([k,l])=>`<a class="chip" href="#whatif-${k}" aria-pressed="${k===v}">${l}</a>`).join('')}</nav></div></div>`;
+ let body;try{body={draft:vRedraft,lineups:cbLineups,schedules:cbSchedules,trades:cbTrades,prophecy:cbProphecy}[v]()}catch(e){console.error(e);body=`<p class="note warn">The ball clouded over: ${esc(e.message)}</p>`}
  return `<div class="cb">${top}${body}</div>`;
 }
 const flipRow=x=>x.r0!==x.r1?'flip':'';
