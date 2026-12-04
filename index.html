@@ -1312,8 +1312,8 @@ const secIco=()=>{if(THEME!=='weasel')return BALL;
  const t=UI.tab,k={standings:'king',playoffs:'champ',draft:'scout',moves:'banker',history:'archivist',next:'reporter',awards:'host'}[t];
  if(k)return castSprite(k,'wz-ico ball',false,24);
  // the doctor and the fortune teller are bigger pictures: their icon is a crop of the head
- if(t==='medbay')return `<svg class="wz-ico ball" viewBox="0 0 24 24" width="24" height="24" shape-rendering="crispEdges" aria-hidden="true" focusable="false">${pxPaths(PX_DOC.rows.slice(0,24),PX_DOC.pal)}</svg>`;
- if(t==='whatif')return `<svg class="wz-ico ball" viewBox="10 0 28 28" width="24" height="24" shape-rendering="crispEdges" aria-hidden="true" focusable="false">${pxPaths(PX_SEER.rows,PX_SEER.pal)}</svg>`;
+ if(t==='medbay')return `<svg class="wz-ico ball" viewBox="0 0 24 24" width="24" height="24" style="overflow:hidden" shape-rendering="crispEdges" aria-hidden="true" focusable="false">${pxPaths(PX_DOC.rows.slice(0,24),PX_DOC.pal)}</svg>`;
+ if(t==='whatif')return `<svg class="wz-ico ball" viewBox="10 0 28 28" width="24" height="24" style="overflow:hidden" shape-rendering="crispEdges" aria-hidden="true" focusable="false">${pxPaths(PX_SEER.rows,PX_SEER.pal)}</svg>`;
  return weaselHead(24,'ball')};
 const WZ={O:'#3B2416',B:'#9A5B2E',C:'#F4E3C3',P:'#E9A3A3',K:'#1B1410'};
 /* Pixel-art helmet weasel (32x32). Head and body are separate layers so the head can bob. */
