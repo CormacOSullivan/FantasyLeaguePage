@@ -1002,7 +1002,7 @@ const NAV=[
  ['whatif','Crystal ball','What-ifs: redraft, perfect lineups, other schedules and formats, undone trades'],
  ['players','Players','The best free agents, and every player’s points in your league’s scoring'],
  ['draft','Draft','Draft board, grades, steals and regrets'],
- ['moves','Moves','Trades, waiver claims and FAAB'],
+ ['moves','Economy','The league economy: trades, waivers, free agents and FAAB'],
  ['history','History','Champions and all-time records']];
 // the first two tabs name their week: "Wk 12 (Final)", "Wk 13 (Next)" or "(Live)" once scores start coming in
 function navLabel(k,l){
@@ -1011,7 +1011,7 @@ function navLabel(k,l){
  if(k==='next'){if(S.complete)return 'Season over';const w=S.curWeek;if(!w)return l;const live=S.rids.some(r=>S.MP[w]&&S.MP[w][r]&&S.MP[w][r].pts>0);return `Wk ${w} (${live?'Live':'Next'})`}
  return l;
 }
-const ALIAS={overview:'season',weekly:'week',schedule:'standings',transactions:'moves',crystal:'whatif'};
+const ALIAS={overview:'season',weekly:'week',schedule:'standings',transactions:'moves',crystal:'whatif',economy:'moves'};
 let HERO=null;
 function leagueKicker(){return `${S.league.name} · ${S.league.season} Season · ${S.N}-Team ${scoringLabel()}`}
 function setHero(h){
@@ -1166,7 +1166,7 @@ const PAGE_HERO={
  players:['The players','Every player’s points in your league’s scoring, rostered or not.'],
  draft:['The draft','Every pick, what it returned, and who you could have had instead.'],
  whatif:['The crystal ball','Peer into the seasons that never were: another draft pick, a perfect lineup every week, somebody else’s schedule, different rules, a trade undone.'],
- moves:['Moves','Every trade, waiver claim and free-agent signing, and how they worked out.'],
+ moves:['The economy','Every trade, waiver claim and FAAB dollar, and who got fleeced.'],
  playoffs:['Road to glory','Thousands of simulated finishes, a playoff machine to pick your own results, and the bracket.'],
  history:['The history books','Every linked season: champions, runners-up and all-time manager records.']};
 const noData=()=>`<div class="load"><h2>No completed weeks yet</h2><p class="lede" style="margin:auto">Once week 1 is scored this fills in. The draft pages work now if your draft is done.</p></div>`;
@@ -1229,7 +1229,7 @@ function weekPrizes(w){
  if(x.v>=.3){const r=x.ids[0],b=T[r].st[0];add('carried',x.ids,`${Math.round(x.v*100)}% from ${shortName(b.p)}`,`${esc(pname(b.p))} scored ${fx(b.s,1)} of <b>${esc(poss(tname(r)))}</b> ${fx(T[r].sc,1)}.`)}
  const pf=R.filter(r=>T[r].perfect);if(pf.length&&pf.length<=R.length/3)add('brain',pf,'Started the perfect lineup',`${nm(pf)} started the best lineup ${pf.length>1?'they':'it'} could have.`);
  let wz=null;for(const t of d.tx){if(t.type!=='waiver'&&t.type!=='free_agent')continue;for(const [p,r] of Object.entries(t.adds||{})){const e=S.pp[p]&&S.pp[p][w];if(e&&e.rid===r&&e.st&&(!wz||e.pts>wz.pts))wz={p,r,pts:e.pts}}}
- if(wz&&wz.pts>=8)add('wire',[wz.r],`${fx(wz.pts,1)} from ${shortName(wz.p)}`,`${nm([wz.r])} picked up ${esc(pname(wz.p))} and started him for ${fx(wz.pts,1)}.`);
+ if(wz&&wz.pts>=8)add('wire',[wz.r],`${fx(wz.pts,1)} from ${shortName(wz.p)}`,`${nm([wz.r])} picked up ${esc(pname(wz.p))} and got ${fx(wz.pts,1)} out of the start.`);
  const ord=Object.fromEntries(PRIZES.map((p,i)=>[p.id,i]));out.sort((a,b)=>ord[a.id]-ord[b.id]);
  return S._pz[w]=out;
 }
@@ -1617,7 +1617,7 @@ function vPlayoffs(){
  const sim=simulate({n:sm.n,locks:sm.locks,model,track:true});
  const ms=Math.round(performance.now()-t0);
  const byes=2**Math.ceil(Math.log2(S.nPO))-S.nPO;
- const exPO=Object.keys(sm.locks).length?null:exactRace();
+ const exPO=exactRace(sm.locks);
  const rows=S.rids.map(r=>({r,rec:st.by[r]?st.by[r].rec:'0-0',...sim.T[r],proj:sim.T[r].wins}));
  const cols=[{k:'r',l:'Team',f:v=>tcell(v,false),s:x=>tname(x.r)},{k:'rec',l:'Now',s:x=>st.by[x.r]?st.by[x.r].wv:0},{k:'proj',l:'Proj. wins',num:true,f:v=>fx(v)},
   {k:'po',l:'Playoffs',num:true,f:(v,x)=>{const E=exPO&&exPO.teams[x.r];return E&&E.clinched?'<span class="badge ok">IN</span>':E&&E.eliminated?'<span class="badge out">OUT</span>':pc1(v)}}];
@@ -1727,20 +1727,25 @@ function optimalTW(r,w){
  return S._opt[key]={tot:isFinite(best)?best:0,picks:bestPick.filter(Boolean)};
 }
 // Exact clinch and elimination: every win-loss outcome of the games left, tiebreaks assumed lost (or won).
-function exactRace(){
- if(S._ex!==undefined)return S._ex;
- if(S.median||S.nPO<2||!S.remReg.length)return S._ex=null;
- const games=[];for(const w of S.remReg)for(const g of S.SCHED[w]||[])games.push({w,a:g.a,b:g.b});
+function exactRace(locks){
+ // locks: results picked in the playoff machine ("week:a:b" -> winner); picked games are settled, the rest are enumerated
+ const LK=locks||{},sig=Object.keys(LK).sort().map(k=>k+'>'+LK[k]).join('|');S._exL=S._exL||{};
+ if(!sig){if(S._ex!==undefined)return S._ex}else if(sig in S._exL)return S._exL[sig];
+ const done=v=>sig?(S._exL[sig]=v):(S._ex=v);
+ if(S.median||S.nPO<2||!S.remReg.length)return done(null);
+ const all=[];for(const w of S.remReg)for(const g of S.SCHED[w]||[])all.push({w,a:g.a,b:g.b,key:`${w}:${g.a}:${g.b}`});
  const sched=S.remReg.every(w=>(S.SCHED[w]||[]).length);
- if(!sched||!games.length||games.length>16)return S._ex=null;
+ const games=all.filter(g=>LK[g.key]==null||(+LK[g.key]!==g.a&&+LK[g.key]!==g.b));
+ if(!sched||!all.length||games.length>16)return done(null);
  const T=results((r,w)=>S.SC[r][w],S.doneReg),R=S.rids,N=R.length,idx={};R.forEach((r,i)=>idx[r]=i);
- const base=R.map(r=>T[r].wv),G=games.length,nPO=Math.min(S.nPO,N),nBye=2**Math.ceil(Math.log2(nPO))-nPO,nw=S.remReg[0],first={};
+ const base=R.map(r=>T[r].wv);for(const g of all){const L=LK[g.key];if(L!=null&&(+L===g.a||+L===g.b))base[idx[+L]]++}
+ const G=games.length,nPO=Math.min(S.nPO,N),nBye=2**Math.ceil(Math.log2(nPO))-nPO,nw=S.remReg[0],first={};
  games.forEach((g,k)=>{if(g.w===nw){first[g.a]=k;first[g.b]=k}});
  const st=R.map(()=>({inn:true,out:true,byeIn:true,byeOut:true,winSure:true,losePossible:false}));
  const wins=new Float64Array(N);
  // divisions: each division's top team is seeded first, the rest compete for nPO-D wildcard places
  const dv=R.map(r=>(S.divs>1&&S.T[r].div)||0),divs=[...new Set(dv.filter(Boolean))],D=divs.length,useDiv=D>1;
- if(useDiv&&nPO<D)return S._ex=null;
+ if(useDiv&&nPO<D)return done(null);
  const nWC=nPO-(useDiv?D:0),members=Object.fromEntries(divs.map(d=>[d,R.map((_,i)=>i).filter(i=>dv[i]===d)]));
  const maxIn=(d,skip)=>{let m=-Infinity;for(const j of members[d])if(j!==skip&&wins[j]>m)m=wins[j];return m};
  for(let m=0;m<(1<<G);m++){
@@ -1761,7 +1766,7 @@ function exactRace(){
    if(!sure)s.inn=false;if(maybe)s.out=false;
    const k=first[R[i]];if(k!=null){const g=games[k],won=((m>>k)&1)?g.a===R[i]:g.b===R[i];if(won){if(!sure)s.winSure=false}else if(maybe)s.losePossible=true}}}
  const teams={};R.forEach((r,i)=>{const s=st[i];teams[r]={clinched:s.inn,eliminated:s.out,byeClinched:nBye>0&&s.byeIn,byeGone:nBye>0&&s.byeOut,winIn:first[r]!=null&&s.winSure&&!s.inn,loseOut:first[r]!=null&&!s.losePossible&&!s.out}});
- return S._ex={teams,games:G,outcomes:2**G};
+ return done({teams,games:G,outcomes:2**G,picked:all.length-G});
 }
 function oddsLabel(r,p,ex){
  if(ex&&ex.teams[r]){if(ex.teams[r].clinched)return 'IN';if(ex.teams[r].eliminated)return 'OUT'}
