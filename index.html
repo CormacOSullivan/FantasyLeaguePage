@@ -46,6 +46,19 @@
 --bg:light-dark(#FCF8F1,#120D09);--surface:light-dark(#FFFFFF,#1B140F);--panel:light-dark(#F6EEE2,#241A13);
 --line:light-dark(#E4D8C8,#3A2C21);--ink:light-dark(#22160E,#F3EADF);--ink-2:light-dark(#6B5A4C,#B8A796);
 --axis:light-dark(#CDBFAE,#4A3A2D);--dv-mid:light-dark(#F1EBE2,#2A2019)}
+:root[data-lt=weasel][data-wkt]{
+--hero-a:var(--wkt-a);--hero-b:var(--wkt-b);
+--turf:light-dark(var(--wkt-a),color-mix(in oklab,var(--wkt-acc) 80%,white));--turf-2:light-dark(var(--wkt-b),var(--wkt-acc));
+--flag:var(--wkt-acc);--on-flag:#141012;
+--btn:light-dark(var(--wkt-a),var(--wkt-acc));--on-btn:light-dark(#FFFFFF,#141012);
+--bg:light-dark(color-mix(in oklab,var(--wkt-a) 6%,white),color-mix(in oklab,var(--wkt-a) 45%,#050505));
+--surface:light-dark(#FFFFFF,color-mix(in oklab,var(--wkt-a) 30%,#101010));
+--panel:light-dark(color-mix(in oklab,var(--wkt-a) 10%,white),color-mix(in oklab,var(--wkt-a) 50%,#101010));
+--line:light-dark(color-mix(in oklab,var(--wkt-a) 18%,white),color-mix(in oklab,var(--wkt-a) 55%,#3a3a3a));
+--ink:light-dark(color-mix(in oklab,var(--wkt-a) 40%,#101010),#EEF2F7);--ink-2:light-dark(color-mix(in oklab,var(--wkt-a) 35%,#5f6670),#A9B3C1);
+--axis:light-dark(color-mix(in oklab,var(--wkt-a) 28%,#c8c8c8),color-mix(in oklab,var(--wkt-a) 50%,#555));
+--dv-mid:light-dark(color-mix(in oklab,var(--wkt-a) 8%,#f2f2f2),color-mix(in oklab,var(--wkt-a) 45%,#222))}
+:root[data-lt=weasel][data-wkt] .av.ini{background:var(--wkt-a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:64px}
@@ -1539,7 +1552,7 @@ async function loadWeekThemes(){
  if(WKT&&S&&UI.tab==='week')rerenderKeep();
 }
 const wkTheme=w=>THEME==='weasel'&&WKT&&S&&w?((WKT[S.league.league_id]||{})[w]||null):null;
-const heroWeek=()=>!S?null:UI.tab==='week'?(S.doneAll.length?(UI.wk&&S.hasW[UI.wk]?UI.wk:S.doneAll.at(-1)):null):UI.tab==='next'&&!S.complete?S.curWeek||null:null;
+const heroWeek=()=>!S?null:UI.tab==='week'?(S.doneAll.length?(UI.wk&&S.hasW[UI.wk]?UI.wk:S.doneAll.at(-1)):null):!S.complete?S.curWeek||null:null;
 function wkTok(t,w){if(!t)return '';if(!S.hasW[w]&&!(S.MP[w]&&S.rids.some(r=>S.SC[r][w]!=null)))return t;const d=wkData(w);if(!d||!d.R.length)return t;
  const top=d.order[0],low=d.order.at(-1),real=d.games.filter(g=>!g.tie),cl=[...real].sort((a,b)=>a.m-b.m)[0],bw=[...d.R].sort((a,b)=>d.team[b].bench-d.team[a].bench)[0];
  const V={top:tname(top),low:tname(low),topScore:fx(d.team[top].sc,2),lowScore:fx(d.team[low].sc,2),lowBest:fx(d.team[low].opt,2),bench:tname(bw),benchPts:fx(d.team[bw].bench,2),closeW:cl?tname(cl.win):'',closeL:cl?tname(cl.los):'',margin:cl?fx(cl.m,2):''};
@@ -1558,12 +1571,14 @@ const PX_PROPS={"present":{"rows":["..................","....kkkk..kkkk....","..
 function wkProp(T){const P=T&&T.prop&&PX_PROPS[T.prop];if(!P)return '';const W=P.rows[0].length,H=P.rows.length;return `<svg class="wkt-prop" viewBox="0 0 ${W} ${H}" shape-rendering="crispEdges" aria-hidden="true" focusable="false">${pxPaths(P.rows,P.pal)}</svg>`}
 function themeHero(){
  const hero=document.querySelector('.hero');if(!hero)return null;
- const T=wkTheme(heroWeek());
+ const T=wkTheme(heroWeek()),R=document.documentElement,P=(T&&T.palette)||{},ok=c=>/^#[0-9a-f]{6}$/i.test(c||'');
+ const on=!!(T&&ok(P.a)&&ok(P.b)&&ok(P.accent));
  hero.classList.toggle('wkt',!!T);
- for(const k of ['--hero-a','--hero-b','--wkt-bg','--wkt-bs','--wkt-acc'])hero.style.removeProperty(k);
+ for(const k of ['--wkt-bg','--wkt-bs'])hero.style.removeProperty(k);
+ if(on){R.dataset.wkt='';R.style.setProperty('--wkt-a',P.a);R.style.setProperty('--wkt-b',P.b);R.style.setProperty('--wkt-acc',P.accent)}
+ else{delete R.dataset.wkt;for(const k of ['--wkt-a','--wkt-b','--wkt-acc'])R.style.removeProperty(k)}
+ const m=document.querySelector('meta[name=theme-color]');if(m)m.content=on?P.a:THEME?THEMES[THEME].bar:'#0E3B24';
  if(!T)return null;
- const P=T.palette||{},ok=c=>/^#[0-9a-f]{3,8}$/i.test(c||'');
- if(ok(P.a))hero.style.setProperty('--hero-a',P.a);if(ok(P.b))hero.style.setProperty('--hero-b',P.b);if(ok(P.accent))hero.style.setProperty('--wkt-acc',P.accent);
  const bg=(T.bg||[]).map(k=>WKT_BG[k]).filter(Boolean);
  if(bg.length){hero.style.setProperty('--wkt-bg',bg.map(b=>b[0]).join(','));hero.style.setProperty('--wkt-bs',bg.map(b=>b[1]).join(','))}
  return T;
