@@ -53,13 +53,13 @@ async function everyTab(pg, label, extra) {
 
 const browser = await chromium.launch();
 try {
-  // 1. a shared link, first visit: ask which team is theirs, every page renders, long sections start folded
+  // 1. a shared link, first visit: ask which team is theirs, every page renders, foldable sections start open
   { const { ctx, pg, errs, hits } = await open(browser, F0, `http://lab.test/?league=${LID}#week`);
     check(await pg.locator('.myask').count() === 1, 'first visit asks which team is yours');
     check(await pg.locator('#foot a[href="https://github.com/JackCronin-JC/big-news-review"]').count() === 1, 'footer credits Jack’s Big News Review');
     check(!hits.includes('/v1/players/nfl'), 'player list comes from players.json, not Sleeper');
     check(await pg.evaluate(() => !localStorage.getItem('sll_players2')), 'no player list kept in phone storage');
-    check(await pg.locator('.sec.fold details:not([open])').count() === 2, 'The wire and What the bench cost start folded');
+    check(await pg.locator('.sec.fold details[open]').count() === 2, 'The wire and What the bench cost start open (and can be folded)');
     check(!(await pg.innerText('#view')).includes('Also this week') && await pg.locator('.mb').count() === 0, 'This week: no Also this week, no medical bay');
     await pg.evaluate(() => { location.hash = 'medbay' }); await wait(700);
     check(await pg.locator('.mb').count() === 1, 'the medical bay has its own tab');
@@ -93,10 +93,10 @@ try {
     check(!/Toilet Cup/.test(await pg.textContent('#view')), 'other leagues: no Toilet Cup');
     check(await pg.getAttribute('[data-roast="std"]', 'aria-pressed') === 'true', 'other leagues: standard roasts by default');
     check(errs.length === 0, `no page errors ${errs.slice(0, 2)}`); await ctx.close(); }
-  // 3a. Season is part of Standings now: old links land there, deep dives start folded
+  // 3a. Season is part of Standings now: old links land there, everything starts open
   { const { ctx, pg, errs } = await open(browser, clone(F0), `http://lab.test/?league=${LID}#season`);
     check(await pg.locator('#s-every-score-every-week').count() === 1 && await pg.locator('#s-standings').count() === 1, 'old Season link opens Standings with every score');
-    check(await pg.locator('#view section.fold').count() === 4 && await pg.locator('#s-prize-leaderboard').count() === 0 && await pg.locator('.bm-ax').count() > 0, 'Season: four folded sections, prizes on Awards only, chart axes');
+    check(await pg.locator('#view section.fold details[open]').count() === 3 && await pg.locator('#view section.fold details:not([open])').count() === 0 && await pg.locator('#s-records-so-far').count() === 0 && await pg.locator('#s-prize-leaderboard').count() === 0 && await pg.locator('.bm-at').count() > 0, 'Season: everything open, no records, prizes on Awards only, labelled chart axes');
     check(errs.length === 0, `no page errors ${errs.slice(0, 2)}`); await ctx.close(); }
   // 3b. Weasels league, live week: the reporter wears the LIVE tag; before games it doesn't
   { const F = clone(F0); F[L].name = 'Weasels';

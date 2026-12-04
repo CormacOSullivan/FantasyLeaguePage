@@ -549,7 +549,7 @@ details.how div{color:var(--ink-2);max-width:75ch;font-size:15px}
  .heat td.hv,.heat td.dv{min-width:36px;font-size:13.5px}
 }
 .toilet-art{flex:none;width:64px;height:64px;margin-left:8px;image-rendering:pixelated}
-.bm-ax{font-size:7px;fill:var(--ink-2)}
+.bm-ax{font-size:6.5px;fill:var(--ink-2)}.bm-at{font-size:7px;fill:var(--ink-2);font-weight:600;letter-spacing:.04em}
 .hero.wkt::before{content:'';position:absolute;inset:0;background-image:var(--wkt-bg);background-size:var(--wkt-bs);pointer-events:none;z-index:0;opacity:.85;-webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,.18) 0,rgba(0,0,0,.18) 55%,#000 90%);mask-image:linear-gradient(90deg,rgba(0,0,0,.18) 0,rgba(0,0,0,.18) 55%,#000 90%)}
 .hero.wkt .hero-body{text-shadow:0 1px 2px rgba(0,0,0,.6),0 0 14px rgba(0,0,0,.35)}
 .hero.wkt .hero-body .wkt-tag,.hero.wkt .hero-body .hlink[aria-current]{text-shadow:none}
@@ -558,6 +558,7 @@ details.how div{color:var(--ink-2);max-width:75ch;font-size:15px}
 :root[data-lt=weasel][data-wkt] body{background-image:var(--wkt-page,none);background-size:220px 220px}
 .hero.wkt .hero-pad{position:relative;z-index:1;height:50px;background-image:var(--wkt-strip,none);background-repeat:repeat-x;background-position:left max(4vw,16px) bottom 6px;background-size:auto 38px}
 .aw-pics{display:flex;flex:none}.aw-pics .aw-pic{flex:none;border:3px solid var(--surface);box-sizing:content-box}.aw-pics .aw-pic+.aw-pic{margin-left:-16px}.aw-pics.n2 .aw-pic{width:52px;height:52px}.aw-pics.n3 .aw-pic{width:44px;height:44px}
+.ax.at{font-weight:600;letter-spacing:.04em}
 </style>
 </head>
 <body>
@@ -1661,12 +1662,15 @@ function tblHTML(id){const t=TB[id];let rows=t.rows;
 function ticks(lo,hi,n){const span=hi-lo||1,s0=span/n,mag=10**Math.floor(Math.log10(s0)),st=[1,2,2.5,5,10].map(k=>k*mag).find(s=>s>=s0);const a=Math.floor(lo/st)*st,b=Math.ceil(hi/st)*st,t=[];for(let v=a;v<=b+1e-9;v+=st)t.push(+v.toFixed(6));return t}
 function lineFig(id,xs,series,opt){CH[id]={xs,series,opt:opt||{}};return `<div class="legend">${series.map(s=>`<span><i class="${s.dash?'dash':''}" style="--c:${s.c}"></i>${esc(s.n)}</span>`).join('')}</div><div class="fig" id="${id}" style="min-height:${(opt&&opt.h)||260}px"><svg role="img" aria-label="${esc((opt&&opt.label)||'chart')}"></svg></div>`}
 function drawLine(el){const c=CH[el.id];if(!c)return;const svg=el.querySelector('svg'),W=el.clientWidth,H=el.clientHeight;if(!W||!H)return;
- const small=W<520,m={l:small?34:42,r:12,t:10,b:26};
+ const small=W<520,m={l:small?46:54,r:12,t:10,b:40};
  const vals=c.series.flatMap(s=>s.v).filter(v=>v!=null&&isFinite(v));if(!vals.length){svg.innerHTML='';return}
  const tk=ticks(Math.min(...vals),Math.max(...vals),4),lo=tk[0],hi=tk[tk.length-1],n=c.xs.length;
  const X=i=>m.l+(n<2?(W-m.l-m.r)/2:i*(W-m.l-m.r)/(n-1)),Y=v=>m.t+(1-(v-lo)/(hi-lo||1))*(H-m.t-m.b);
  let h='';tk.forEach(v=>{h+=`<line class="gl" x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}"/><text class="ax" x="${m.l-6}" y="${Y(v)+4}" text-anchor="end">${v}</text>`});
- const every=Math.ceil(n/(small?6:14));c.xs.forEach((x,i)=>{if(i%every===0||i===n-1)h+=`<text class="ax" x="${X(i)}" y="${H-7}" text-anchor="middle">${esc(x)}</text>`});
+ const gap=n>1?(W-m.l-m.r)/(n-1):99,short=gap<30,every=gap<14?2:1;   // every week labelled; just the number when they're close together
+ c.xs.forEach((x,i)=>{if(i%every===0||i===n-1)h+=`<text class="ax" x="${X(i)}" y="${H-22}" text-anchor="middle">${esc(short?String(x).replace(/^W/,''):x)}</text>`});
+ if(c.opt.xt)h+=`<text class="ax at" x="${(m.l+W-m.r)/2}" y="${H-5}" text-anchor="middle">${esc(c.opt.xt)}</text>`;
+ if(c.opt.yt)h+=`<text class="ax at" transform="translate(12 ${(m.t+H-m.b)/2}) rotate(-90)" text-anchor="middle">${esc(c.opt.yt)}</text>`;
  c.series.forEach(s=>{let d='',on=false;s.v.forEach((v,i)=>{if(v==null){on=false;return}d+=(on?'L':'M')+X(i).toFixed(1)+','+Y(v).toFixed(1);on=true});
   h+=`<path d="${d}" fill="none" stroke="${s.c}" stroke-width="2" ${s.dash?'stroke-dasharray="5 4"':''} stroke-linejoin="round" stroke-linecap="round"/>`;
   if(s.dots)s.v.forEach((v,i)=>{if(v==null)return;h+=`<circle cx="${X(i)}" cy="${Y(v)}" r="4.5" fill="${s.dots(i)?s.c:'var(--card)'}" stroke="${s.c}" stroke-width="2"/>`})});
@@ -1681,8 +1685,8 @@ const hv=(v,txt,tip)=>`<td class="hv ${v>.58?'hi':''}" style="--v:${Math.max(0,M
 const dv=(v,txt,tip)=>{const a=Math.min(1,Math.abs(v));return `<td class="dv ${v<0?'neg':''} ${a>.6?'hi':''}" style="--a:${a.toFixed(3)}" ${tip?`data-tip="${esc(tip)}"`:''}>${txt}</td>`};
 const wl=x=>`<span class="wl ${x}">${x}</span>`;
 const sec=(title,lede,body,right)=>`<section class="sec" id="s-${slug(title)}"><header><div><h2 class="sec-head">${secIco(title)}${title}</h2>${lede?`<p class="lede">${lede}</p>`:''}</div>${right||''}</header>${body}</section>`;
-// a section that starts closed: tap the heading to open it
-const secF=(title,lede,body,right)=>`<section class="sec fold" id="s-${slug(title)}"><details class="fold-d"><summary><header><div><h2 class="sec-head">${secIco(title)}${title}<span class="fold-cue" aria-hidden="true"></span></h2>${lede?`<p class="lede">${lede}</p>`:''}</div>${right||''}</header></summary>${body}</details></section>`;
+// a section that can be folded away: it starts open, tap the heading to fold it
+const secF=(title,lede,body,right)=>`<section class="sec fold" id="s-${slug(title)}"><details class="fold-d" open><summary><header><div><h2 class="sec-head">${secIco(title)}${title}<span class="fold-cue" aria-hidden="true"></span></h2>${lede?`<p class="lede">${lede}</p>`:''}</div>${right||''}</header></summary>${body}</details></section>`;
 document.addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classList.contains('fold-d')&&d.open){d.querySelectorAll('.zbox').forEach(zfit);lineBreaks(d)}},true);
 const teamSelect=(id,val)=>`<label>Team<select id="${id}">${S.rids.map(r=>`<option value="${r}" ${r===val?'selected':''}>${esc(tname(r))}${r===S.my?' (you)':''}</option>`).join('')}</select></label>`;
 
@@ -1702,8 +1706,8 @@ function vStandings(){
   tbl('st',cols,rows,{k:'seed',d:1},{rowCls:r=>r.r===S.my?'me':''})+(mism.length?`<p class="note warn">Sleeper’s official record differs for ${mism.map(x=>esc(tname(x.r))).join(', ')}, probably a commissioner edit. These numbers are rebuilt from the weekly matchups.</p>`:''));
  if(S.divs>1){h+=sec('Divisions','',`<div class="grid">${range(1,S.divs).map(d=>`<div class="card"><h3>${esc(S.divName(d))}</h3>${tbl('dv'+d,[{k:'r',l:'Team',f:v=>tcell(v,false)},{k:'rec',l:'Record'},{k:'pf',l:'PF',num:true,f:v=>fx(v)}],rows.filter(x=>S.T[x.r].div===d),null)}</div>`).join('')}</div>`)}
  const P=seasonParts(),Q=schedParts(),id=t=>'s-'+slug(t);
- const T={pow:'Power rankings',pos:'Where the points come from',heat:'Every score, every week',luck:'Luck',bench:'Lineups and the bench',rec:'Records so far',form:'The table, week by week',h2h:'Head-to-head'};
- h=jump([[id(T.pow),'Power'],[id(T.pos),'Positions'],[id(T.heat),'Scores'],[id(T.luck),'Luck'],[id(T.bench),'Bench'],[id(T.rec),'Records'],[id(T.form),'Form'],[id(T.h2h),'Head-to-head']])+h;
+ const T={pow:'Power rankings',pos:'Where the points come from',heat:'Every score, every week',luck:'Luck',bench:'Lineups and the bench',form:'The table, week by week',h2h:'Head-to-head'};
+ h=jump([[id(T.pow),'Power'],[id(T.pos),'Positions'],[id(T.heat),'Scores'],[id(T.luck),'Luck'],[id(T.bench),'Bench'],[id(T.form),'Form'],[id(T.h2h),'Head-to-head']])+h;
  const pr=[...rows].sort((a,b)=>b.power-a.power);
  h+=sec(T.pow,'Who is actually good right now, ignoring the schedule: 45% season scoring, 30% all-play, 25% the last 3 weeks',`<div class="bars">${pr.map((x,i)=>bar(`${i+1}. ${esc(tname(x.r))}`,x.power,100,x.power,{tip:`${tname(x.r)}\nSeason avg ${fx(x.avg)} · last 3 ${fx(x.last3)} · all-play ${pc(x.apPct)}`})).join('')}</div>`);
  h+=sec(T.pos,'Season points scored by starters at each position. Bar length is points for.',P.posC);
@@ -1714,7 +1718,6 @@ function vStandings(){
  h+=secF(T.bench,'Lineup accuracy is the points a team scored divided by the most it could have scored with its best legal lineup each week. 100% means a manager never left a better player on the bench.',
   `<div class="bars">${lm.map(x=>bar(esc(tname(x.r)),x.eff,1,`${pc(x.eff)}`,{tip:`${tname(x.r)}\nScored ${fx(x.pf)} of a possible ${fx(x.ppf)}\n${fx(x.bench)} points left on the bench (${fx(x.bench/Math.max(1,S.doneReg.length))} a week)`})).join('')}</div>`+
   `<h3 class="mt16">Left on the bench</h3><p class="sm">Points left on the bench across ${S.doneReg.length} weeks: the best legal lineup minus what was actually started.</p>${P.bench}`);
- h+=secF(T.rec,'The best and worst of the season so far',P.kpis);
  h+=secF(T.form,P.formSub,P.mult);
  h+=secF(T.h2h,'Actual results between every pair this season (row team’s record)',Q.h2h);
  return h;
@@ -1734,7 +1737,7 @@ function vTeams(){
  <div class="tile"><div class="k">Points against</div><div class="v">${fx(x.pa)}</div><div class="d">rank ${[...st.rows].sort((a,b)=>b.pa-a.pa).findIndex(y=>y.r===r)+1} most faced</div></div>
  <div class="tile"><div class="k">All-play</div><div class="v">${pc(x.apPct)}</div><div class="d">Luck ${sg(x.luck)} wins</div></div>
  <div class="tile"><div class="k">Lineup accuracy</div><div class="v">${pc(x.eff)}</div><div class="d">${fx(x.bench)} pts left on bench</div></div></div>`;
- h+=sec('Week by week','Filled dots are wins, hollow are losses',lineFig('tchart',ws.map(w=>'W'+w),[{n:t.name,v:my,c:'var(--s1)',dots:won},{n:'League median',v:medS,c:'var(--mut)',dash:true},{n:'Opponent',v:opp,c:'var(--s2)'}],{label:`${t.name} weekly scores`,xl:i=>`Week ${ws[i]}${S.OPP[ws[i]][r]!=null?' vs '+tname(S.OPP[ws[i]][r]):''}`}));
+ h+=sec('Week by week','Filled dots are wins, hollow are losses',lineFig('tchart',ws.map(w=>'W'+w),[{n:t.name,v:my,c:'var(--s1)',dots:won},{n:'League median',v:medS,c:'var(--mut)',dash:true},{n:'Opponent',v:opp,c:'var(--s2)'}],{xt:'Week',yt:'Points',label:`${t.name} weekly scores`,xl:i=>`Week ${ws[i]}${S.OPP[ws[i]][r]!=null?' vs '+tname(S.OPP[ws[i]][r]):''}`}));
  // positional strength
  const posPts=(q)=>{const o={};for(const w of S.doneReg){const m=S.MP[w][q];if(!m)continue;m.starters.forEach((p,i)=>{if(!p||p==='0')return;const ps=pinfo(p).pos;o[ps]=(o[ps]||0)+(m.sp[i]!=null?m.sp[i]:ptsOf(p,w))})}for(const k in o)o[k]/=Math.max(1,S.doneReg.length);return o};
  const all=S.rids.map(q=>({q,o:posPts(q)})),mine=posPts(r);
@@ -2706,9 +2709,9 @@ function seasonParts(){
  // position by week small multiples
  const reg=S.doneReg,posBy={};S.rids.forEach(r=>posBy[r]=[]);
  reg.forEach(w=>{const sa=standAfter(w);sa.overall.forEach((r,i)=>posBy[r].push(i+1))});
- const mult=reg.length>1?`<div class="bm-grid">${rows.map(x=>{const p=posBy[x.r],Wd=140,Ht=70,N=S.N;const X=i=>i*(Wd/(p.length-1)),Y=v=>(v-1)/(N-1||1)*Ht;
-  const yT=[...new Set([1,Math.ceil(N/2),N])],L=p.length-1,stp=Math.max(1,Math.ceil(L/4)),xT=[...new Set([...Array(L+1).keys()].filter(i=>i===L||(i%stp===0&&L-i>=stp)))];const d=p.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+','+Y(v).toFixed(1)).join('');
-  return `<figure class="bm" data-tip="${esc(`${n(x.r)}: ${p.map(ordn).join(', ')} after weeks ${reg[0]} to ${reg.at(-1)}`)}"><figcaption><b>${esc(n(x.r))}</b><span>${ordn(p[0])} → ${ordn(p.at(-1))}</span></figcaption><svg viewBox="-24 -6 ${Wd+30} ${Ht+22}" role="img" aria-label="${esc(n(x.r))} position by week">${yT.map(v=>`<line x1="0" x2="${Wd}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="var(--line)"${v===1||v===N?'':' stroke-dasharray="2 3"'}/><text x="-4" y="${(Y(v)+2.5).toFixed(1)}" text-anchor="end" class="bm-ax">${ordn(v)}</text>`).join('')}${p.map((_,i)=>`<line x1="${X(i).toFixed(1)}" x2="${X(i).toFixed(1)}" y1="${Ht}" y2="${Ht+3}" stroke="var(--line)"/>`).join('')}${xT.map(i=>`<text x="${X(i).toFixed(1)}" y="${Ht+12}" text-anchor="middle" class="bm-ax">W${reg[i]}</text>`).join('')}<path d="${d}" fill="none" stroke="var(--bar)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>${p.slice(0,-1).map((v,i)=>`<circle cx="${X(i).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="2" fill="var(--bar)"/>`).join('')}<circle cx="${X(p.length-1)}" cy="${Y(p.at(-1))}" r="4" fill="var(--bar)" stroke="var(--bg)" stroke-width="2"/></svg></figure>`}).join('')}</div>`:'<p class="sm">Needs two weeks.</p>';
+ const mult=reg.length>1?`<div class="bm-grid">${rows.map(x=>{const p=posBy[x.r],Wd=150,Ht=110,N=S.N;const X=i=>i*(Wd/(p.length-1)),Y=v=>(v-1)/(N-1||1)*Ht;
+  const yT=[...Array(N).keys()].map(i=>i+1),yG=new Set([1,Math.ceil(N/2),N]),L=p.length-1,xT=[...Array(L+1).keys()];const d=p.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+','+Y(v).toFixed(1)).join('');
+  return `<figure class="bm" data-tip="${esc(`${n(x.r)}: ${p.map(ordn).join(', ')} after weeks ${reg[0]} to ${reg.at(-1)}`)}"><figcaption><b>${esc(n(x.r))}</b><span>${ordn(p[0])} → ${ordn(p.at(-1))}</span></figcaption><svg viewBox="-34 -6 ${Wd+40} ${Ht+30}" role="img" aria-label="${esc(n(x.r))} position by week">${yT.map(v=>`${yG.has(v)?`<line x1="0" x2="${Wd}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="var(--line)"${v===1||v===N?'':' stroke-dasharray="2 3"'}/>`:`<line x1="-2" x2="0" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="var(--line)"/>`}<text x="-4" y="${(Y(v)+2.2).toFixed(1)}" text-anchor="end" class="bm-ax">${ordn(v)}</text>`).join('')}<text class="bm-at" transform="translate(-29 ${(Ht/2).toFixed(1)}) rotate(-90)" text-anchor="middle">Place</text><text class="bm-at" x="${(Wd/2).toFixed(1)}" y="${Ht+24}" text-anchor="middle">Week</text>${p.map((_,i)=>`<line x1="${X(i).toFixed(1)}" x2="${X(i).toFixed(1)}" y1="${Ht}" y2="${Ht+3}" stroke="var(--line)"/>`).join('')}${xT.map(i=>`<text x="${X(i).toFixed(1)}" y="${Ht+11}" text-anchor="middle" class="bm-ax">${reg[i]}</text>`).join('')}<path d="${d}" fill="none" stroke="var(--bar)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>${p.slice(0,-1).map((v,i)=>`<circle cx="${X(i).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="2" fill="var(--bar)"/>`).join('')}<circle cx="${X(p.length-1)}" cy="${Y(p.at(-1))}" r="4" fill="var(--bar)" stroke="var(--bg)" stroke-width="2"/></svg></figure>`}).join('')}</div>`:'<p class="sm">Needs two weeks.</p>';
  const delta=r=>posBy[r][0]-posBy[r].at(-1),dmax=reg.length>1?Math.max(...S.rids.map(delta)):0,dmin=reg.length>1?Math.min(...S.rids.map(delta)):0;
  const moveTxt=v=>andList(S.rids.filter(r=>delta(r)===v).map(r=>`${n(r)} (${ordn(posBy[r][0])} to ${ordn(posBy[r].at(-1))})`));
  // boom or bust
