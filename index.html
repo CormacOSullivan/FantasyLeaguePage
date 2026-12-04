@@ -92,8 +92,12 @@ p.bl>.sl::before{content:'•';position:absolute;left:.15em;top:0;opacity:.75}
 :root[data-lt=weasel] .av.ini{background:#6B3A1F}
 .wz-ico{flex:none;display:inline-block;vertical-align:middle;overflow:visible}
 .brand .wz-ico{width:32px;height:32px}
+.wz-row{display:inline-block;vertical-align:middle;margin-left:6px;width:18px;height:18px}
+.tm:has(+.wz-row){display:inline-flex}
+.wz-oops{display:block;width:48px;height:48px;margin:0 0 8px}.load .wz-oops{margin:0 auto 10px}
 #heroBody:has(.hero-mascot){position:relative}
-.hero-mascot{position:absolute;right:0;top:0;width:64px;pointer-events:none}
+.hero-mascot{position:absolute;right:0;top:0;width:var(--hmw,64px);pointer-events:none}
+.hero-mascot .cb-seer{width:100%}.hero-mascot svg.nurse{width:100%;height:auto}
 .hero-mascot svg{display:block;width:100%;height:auto;filter:drop-shadow(0 4px 8px rgba(0,0,0,.4))}
 .wz-anim .wz-head{animation:wzBob 1.8s steps(1,end) infinite}
 .wz-anim .wz-shut{opacity:0;animation:wzBlink 4.4s steps(1,end) infinite}
@@ -116,8 +120,8 @@ p.bl>.sl::before{content:'•';position:absolute;left:.15em;top:0;opacity:.75}
 @keyframes wzBlink{0%{opacity:0}88%{opacity:1}91%{opacity:0}}
 @keyframes wzGlint{0%{transform:translateX(4px)}16%,100%{transform:translateX(44px)}}
 @media (prefers-reduced-motion:reduce){.wz-anim *{animation:none!important}}
-#heroBody:has(.hero-mascot)>h1,#heroBody:has(.hero-mascot)>.intro,#heroBody:has(.hero-mascot)>.kicker,#heroBody:has(.hero-mascot)>.pastnote{margin-right:80px}
-@media(min-width:760px){.hero-mascot{width:160px}#heroBody:has(.hero-mascot)>h1,#heroBody:has(.hero-mascot)>.intro,#heroBody:has(.hero-mascot)>.kicker,#heroBody:has(.hero-mascot)>.pastnote{margin-right:180px}}
+#heroBody:has(.hero-mascot)>h1,#heroBody:has(.hero-mascot)>.intro,#heroBody:has(.hero-mascot)>.kicker,#heroBody:has(.hero-mascot)>.pastnote{margin-right:calc(var(--hmw,64px) + 16px)}
+@media(min-width:760px){.hero-mascot{width:var(--hmd,160px)}#heroBody:has(.hero-mascot)>h1,#heroBody:has(.hero-mascot)>.intro,#heroBody:has(.hero-mascot)>.kicker,#heroBody:has(.hero-mascot)>.pastnote{margin-right:calc(var(--hmd,160px) + 20px)}}
 .pastnote{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0 0 14px;font-size:14px}
 .pastbtn{min-height:36px;padding:0 12px;border:2px solid currentColor;border-radius:3px;background:none;color:inherit;font:15px var(--disp);letter-spacing:.03em;cursor:pointer}
 .pastbtn:hover{background:#fff;color:#0E3B24}
@@ -1058,9 +1062,9 @@ const NAV=[
  ['playoffs','Playoffs','Odds, the playoff machine and the bracket'],
  ['teams','Teams','One team at a time: roster, form, head to head'],
  ['whatif','Crystal ball','What-ifs: other schedules, perfect lineups, redraft, undone trades'],
+ ['moves','Economy','The league economy: trades, waivers, free agents and FAAB'],
  ['players','Players','The best free agents, and every player’s points in your league’s scoring'],
  ['draft','Draft','Draft board, grades, steals and regrets'],
- ['moves','Economy','The league economy: trades, waivers, free agents and FAAB'],
  ['history','History','Champions and all-time records']];
 // the first two tabs name their week: "Wk 12 (Final)", "Wk 13 (Next)" or "(Live)" once scores start coming in
 const wkLive=w=>!!(S&&w&&S.rids.some(r=>S.MP[w]&&S.MP[w][r]&&S.MP[w][r].pts>0));
@@ -1077,7 +1081,7 @@ function setHero(h){
  h=h||{};
  const nw=S.newer&&S.newer.at(-1),past=nw?`<p class="pastnote">Old news: this is the ${esc(S.league.season)} season. <button type="button" class="pastbtn" data-league="${esc(nw.lg.league_id)}">Back to ${esc(nw.lg.season)} →</button></p>`:'';
  $('#heroBody').innerHTML=past+`<p class="kicker">${esc(h.kicker||leagueKicker())}</p><h1>${esc(h.title||S.league.name)}</h1>${h.intro?`<p class="intro">${esc(h.intro)}</p>`:''}${h.links?`<nav class="hlinks" aria-label="${esc(h.linksLabel||'Pages')}">${h.links}</nav>`:''}`;
- if(THEME==='weasel')$('#heroBody').insertAdjacentHTML('afterbegin',`<div class="hero-mascot" aria-hidden="true">${wzSprite(0,'',true)}</div>`);
+ if(THEME==='weasel'){const a=heroArt(UI.tab),hb=$('#heroBody');hb.style.setProperty('--hmw',a.w*2+'px');hb.style.setProperty('--hmd',(a.w<=32?a.w*5:a.w*4)+'px');hb.insertAdjacentHTML('afterbegin',`<div class="hero-mascot hm-${esc(UI.tab)}" aria-hidden="true">${a.html}</div>`)}
  lineBreaks($('#heroBody'));
  const cur=$('#heroBody .hlinks [aria-current]');if(cur)cur.parentElement.scrollLeft=Math.max(0,cur.offsetLeft-cur.parentElement.offsetLeft-40);
 }
@@ -1114,7 +1118,7 @@ function render(){
  for(const k in TB)delete TB[k];for(const k in CH)delete CH[k];
  HERO=null;
  const f={week:vWeek,next:vNext,season:vSeason,standings:vStandings,teams:vTeams,players:vPlayers,draft:vDraft,whatif:vWhatIf,moves:vTx,playoffs:vPlayoffs,history:vHistory}[UI.tab];
- let h;try{h=f()}catch(e){console.error(e);h=`<p class="note warn">This section hit an error: ${esc(e.message)}</p>`}
+ let h;try{h=f()}catch(e){console.error(e);h=`<p class="note warn">${wzOops()}This section hit an error: ${esc(e.message)}</p>`}
  const d=PAGE_HERO[UI.tab];
  setHero(HERO||(d?{title:d[0],intro:typeof d[1]==='function'?d[1]():d[1]}:null));
  $('#view').innerHTML=h;
@@ -1229,7 +1233,7 @@ const PAGE_HERO={
  moves:['The economy','Every trade, waiver claim and FAAB dollar, and who got fleeced.'],
  playoffs:['Road to glory','Thousands of simulated finishes, a playoff machine to pick your own results, and the bracket.'],
  history:['The history books','Every linked season: champions, runners-up and all-time manager records.']};
-const noData=()=>`<div class="load"><h2>No completed weeks yet</h2><p class="lede" style="margin:auto">Once week 1 is scored this fills in. The draft pages work now if your draft is done.</p></div>`;
+const noData=()=>`<div class="load">${wzOops()}<h2>No completed weeks yet</h2><p class="lede" style="margin:auto">Once week 1 is scored this fills in. The draft pages work now if your draft is done.</p></div>`;
 /* ---------------- league themes ---------------- */
 /* A theme switches on by league name (Auto), or by choice in settings, per league. */
 const THEMES={weasel:{label:'Weasels',brand:'Weasel Lab',bar:'#4A2A18',match:/w[ea]{1,2}s[ea]{1,2}l|weasle/i}};
@@ -1258,6 +1262,20 @@ function wzSprite(px,cls,anim){
  const id='wzc'+(++wzN),shell=WZP.head.slice(0,13).map(r=>r.replace(/[^NndOoW]/g,'.'));
  let gl='';for(let y=0;y<13;y++)gl+=`M${-y} ${y}h2v1h-2zM${3-y} ${y}h1v1h-1z`;
  return `<svg class="${cls||''} wz-anim" viewBox="0 0 32 32"${px?` width="${px}" height="${px}"`:''} shape-rendering="crispEdges" aria-hidden="true" focusable="false"><defs><clipPath id="${id}">${wzPaths(shell,'#000')}</clipPath></defs>${wzPaths(WZP.body)}<g class="wz-head">${wzPaths(WZP.head)}<g clip-path="url(#${id})"><path class="wz-glint" fill="#fff" fill-opacity=".55" d="${gl}"/></g><g class="wz-shut"><path fill="${WZP.pal.F}" d="M10 16h3v1h-3zM19 16h3v1h-3z"/><path fill="${WZP.pal.L}" d="M10 17h3v1h-3zM19 17h3v1h-3z"/></g></g></svg>`}
+// the weasel cast: king (standings), referee (playoffs), scout (draft), banker (economy), archivist (history),
+// a confused weasel for errors, and 16px crowned/crying heads for the top and bottom of the table
+const PX_CAST={pal:{"k":"#141012","F":"#8a5a36","f":"#5e3b22","L":"#3a2315","C":"#ecd9b4","A":"#f0a030","E":"#120a06","H":"#ffffff","P":"#2a1512","p":"#d9879a","T":"#ffffff","Y":"#f2c14e","y":"#a8782a","R":"#c0392b","r":"#7d1f16","W":"#f6f6f0","N":"#22325a","n":"#3d5590","O":"#f07a1c","G":"#3fae6a","g":"#1f6b3e","M":"#dfe6ee","m":"#8e99a6","S":"#2c2f3a","s":"#9aa3ae","c":"#d9b07a","l":"#7a6a50","B":"#5bc0eb","X":"#7a2848","x":"#4e1830"},spr:{"king":{"rows":[".........kYkkYkYYkYkkYk.........",".........kYYYYYYYYYYYYk.........","........kkYYRYYBBYYRYYkk........",".......kFFYYYYYYYYYYYYFFk.......","......kFFpyyyyyyyyyyyypFFk......","......kFppFFFFFFFFFFFFppFk......","......kFFFFFFFFFFFFFFFFFFk......",".......kkFFFFFFFFFFFFFFkk.......","........kFLLFFFFFFFFLLFk........",".......kFFFFLLFFFFLLFFFFk..k....",".......kFFFAEHFFFFAEHFFFk.kYk...",".......kFFFAEECCCCAEEFFFkkYRYk..",".......kFFFFCCCCCCCCFFFFkkYYYk..",".......kFFFFCCCPPPPCFFFFk.kYk...","........kFFCCCCCPPCCCFFk..kyk...","........kFFFCCCCffCCFFFk..kyk...",".........kFFCCffCCffFFk...kyk...","..........kFFCCCCCTFFk....kyk...",".........kkkkFFFFFFkkkkk..kyk...","........kWWWWWWWWWWWWWWWk.kyk...","........kWWkWWWkWWWkWWkWk.kyk...",".......krRRRRRRRRRRRRRRRk.kyk...","......krrRRRRRRRRRRRRRRRrkkyk...",".....krrrRRRRRRRRRRRRRRRFFFyk...","....krrrrRRRRRRRRRRRRRRRFFFyk...","....krrrrRRRRRRRRRRRRRRRFFFyk...","...krrrrrRRRRRRRRRRRRRRRrrryk...","...krrrrrRRRRRRRRRRRRRRRrrryk...","...krrrrrRRRRRRRRRRRRRRRrrryk...","...krrrrrRRRRRRRRRRRRRRRrrryk...","...krrrrrRRRRRRRRRRRRRRRrrrrk...","...krrrrrRRRRRRRRRRRRRRRrrrrk..."],"eye":[16,10]},"ref":{"rows":["............kkkkkkkk............","..........kkWWWWWWWWkk..........","........kkWWWWWWWWWWWWkk........",".......kFFWWWWWWWWWWWWFFk.......","......kFFpWWWWWWWWWWWWpFFk......","......kFpSSSSSSSSSSSSSSpFk......","......kFFFFFFFFFFFFFFFFFFk......",".......kkFFFFFFFFFFFFFFkk.......","........kFLLFFFFFFFFLLFk..kkkkk.",".......kFFFFLLFFFFLLFFFFkklYYYYk",".......kFFFAEHFFFFAEHFFFkklYYYYk",".......kFFFAEECCCCAEEFFFkklYYYYk",".......kFFFFCCCCCCCCFFFFkklYYYYk",".......kFFFFCCCPPPPCFFFFkklYYkk.","........kFFCCCCCPPCCCFFk.klkk...","........kFFFCCCCffCCFFFk.klk....",".........kFFCCffCCfMmFk..klk....","..........kFFCCCCMMMFk...klk....","...........kkFFFFFFkk....klk....","..........kkSSkWSSWkkk...klk....","........kkWWSSWkSSkWSSkkkklk....",".......kSSWWSSWWkkWWSSWWFFFk....","......kWSSWWSSWWSSWWSSWWFFFk....",".....kWWSSWWSSWWSSWWSSWWFFFk....","....kSWWSSWWSSWWSSWWSSWWSSlk....","....kSWWSSWWSSWWSSWWSSWWSSlk....","...kSSWWSSWWSSWWSSWWSSWWSSlWk...","...kSSWWSSWWSSWWSSWWSSWWSSlWk...","...kSSWWSSWWSSWWSSWWSSWWSSWWk...","...kSSWWSSWWSSWWSSWWSSWWSSWWk...","...kSSWWSSWWSSWWSSWWSSWWSSWWk...","...kSSWWSSWWSSWWSSWWSSWWSSWWk..."],"eye":[16,10]},"scout":{"rows":["...........kkkkkkkkkk...........","..........kNNNNNNNNNNk..........","........kkNNNNNOONNNNNkk........",".......kFNNNNNNOONNNNNNFk.......","......kFFNNNNNNNNNNNNNNFFk......","......kFpnnnnnnnnnnnnnnnnnk.....","......kFFFFFFFFFFnnnnnnnnnk.....",".......kkFFFFFFFFFFFFFFkkk......","........kFLLFFFFFFFFLLFk........",".......kFFFFLLFFFFLLFFFFk.......",".......kFFFAEHFFFFAEHFFFk.......",".......kFFFAEECCCCAEEFFFk.......",".......kFFFFCCCCCCCCFFFFk.......",".......kFFFFCCCPPPPCFFFFk.......","........kFFCCCCCPPCCCFFk........","........kFFFCCCCffCCFFFk........",".........kFFCCffCCffFFk.........","..........kFFCCCCCTFFk..........","...........kkFFFFFFkkk..........","..........kSNNNNNNNNkSk.........","........kkNSNNNNNNNNNSkk........",".kkkkkkknNNNSSNNNNSSNNNNk.......","kccsssccnNNSSsSSSSSsSNNNnk......","kcWWWWWcnNNNSSNNNNSSNNNNnnk.....","kcWOWWWcnNNNNNNNNNNNNNNNnnnk....","kcWlllWcnNNNNNNNNNNNNNNNnnnk....","kcWWWWFFFNNNNNNNNNNNNNNNnnnnk...","kcWlllFFFNNNNNNNNNNNNNNNnnnnk...","kcWWWWFFFNNNNNNNNNNNNNNNnnnnk...","kcWWWWWcnNNNNNNNNNNNNNNNnnnnk...","kcccccccnNNNNNNNNNNNNNNNnnnnk...",".kkknnnnnNNNNNNNNNNNNNNNnnnnk..."],"eye":[16,10]},"banker":{"rows":["................................","................................","........kkk..........kkk........",".......kFFFk.kkkkkk.kFFFk.......","......kFFpFkkFFFFFFkkFpFFk......","......kFGGGGGGGGGGGGGGGGFk......","......kFGGGGGGGGGGGGGGGGFk......",".......kggggggggggggggggk.......","........kFLLFFFFFFFFLLFk........",".......kFFFFLLFFFFLLFFFFk.......",".......kFFFAEHFFFFAEHFFFk.......",".......kFFFAEECCCCAEEFFFk.......",".......kFFFFCCCCCCCCFFFFk.......",".......kFFFFCCCPPPPCFFFFk.......","........kFFCCCCCPPCCCFFk........","........kFFFCCCCffCCFFFk........",".........kFFCCffCCffFFk.........","..........kFFCCCCCTFFk..........","...........kkRFFFFRkk...........","..........kkWWRRRRWWkk..........","........kkSSSWWrrWWSSSkk..k.....",".......kSSSSSWWWWWWSSSSSkkck....","......kSSSSSSWWYWWWSSSSSSlllk...",".....kSSSSSSSWWWWWWSSSSSclllk...","..kkkSSSSSSSSWWYWWWSSSScccgcck..",".kYYYYYSSSSSSWWWWWWSSSccccgccck.",".kyYYYySSSSSSWWYWWWSSScccgcgcck.",".kYYYYYSSSSSSWWWWWWSSSccccgccck.",".kyYYYySSSSSSWWYWWWSSScccccgcck.",".kYYYYYSSSSSSWWWWWWSSSSccggcck..",".kyYYYySSSSSSWWWWWWSSSSSccgck...","..kkSSSSSSSSSWWWWWWSSSSSSSSSk..."],"eye":[16,10]},"archivist":{"rows":["................................","................................","........kkk..........kkk........",".......kFFFk.kkkkkk.kFFFk.......","......kFFpFkkFFFFFFkkFpFFk......","......kFppFFFFFFFFFFFFppFk......","......kFFFFFFFFFFFFFFFFFFk......",".......kkFFFFFFFFFFFFFFkk.......","........kFLLLFFFFFFLLLFk........",".......kFFYYYYYFFYYYYYFFk.......",".......kFFYAEHYFYYAEHYFFk.......",".......kFFYAEEYCCYAEEYFFk.......",".......kFFYYYYYCCYYYYYFFk.......",".......kFFFFCCCPPPPCFFFFk.......","........kFFCCCCCPPCCCFFk........","........kFFFCCCCffCCFFFk........",".........kFFCCffCCffFFk.........","..........kFFCCCCCTFFk....kkkk..","...........kkFFFFFFkk....kYYYYk.","..........kkXXXXXXXXkk..kYYYYYYk","........kkXXXXXXXXXXXXkkkYYYYYYk",".......kxXXXXXXXXXXXXXXXkkYYYYk.","......kccXXXXXXXXXXXXXXcckkYYk..",".....kxccCCCCCCCCCCCCCCccxkYYk..","....kxxccCllllllllllllCccxxYYk..","....kxFccCCCCCCCCCCCCCCccFyyyyk.","...kxxxccCllllllllllllCccxyyyyk.","...kxxxccCCCCCCCCCCCCCCccxxxkk..","...kxxxccXXXXXXXXXXXXXXccxxxk...","...kxxxxxXXXXXXXXXXXXXXXxxxxk...","...kxxxxxXXXXXXXXXXXXXXXxxxxk...","...kxxxxxXXXXXXXXXXXXXXXxxxxk..."],"eye":[16,10]},"confused":{"rows":["kYYk...............kYYk.","YkkYk.............kYkkYk","k.kYk..............k.kYk",".kYkkkk..........kkkkYk.","kYkkFFFk.kkkkkk.kFFFYk..",".kkFFpFkkFFFFFFkkFpFFk..","kYkFppFFFFFFFFFFFFppYk..",".kkFFFFFFFFFFFFFFFFFFk..","...kkFFFLFFFFFFFLFFkk...","....kFFLFLFFFFFLFLFkBk..","...kFFFFFFFFFFFFFFFFBBk.","...kFFFAEHFFFFAEHFFFkk..","...kFFFAEECCCCAEEFFFk...","...kFFFFCCCCCCCCFFFFk...","...kFFFFCCCPPPPCFFFFk...","....kFFCCCCCPPCCCFFk....","....kFFFCCCfffCCFFFk....",".....kFFCCfffCffFFk.....","......kFFCCCCCCFFk......",".....kFFFFFFFFFFFFk.....","....kFFFFFFFFFFFFFFk....","...kFFFFFFFFFFFFFFFFk...","..kFFFFFFFFFFFFFFFFFFk..","..kFFFFFFFFFFFFFFFFFFk.."],"eye":[12,11]},"crown16":{"rows":["....k..kk..k....","...kYkkYYkkYk...","...kYYYYYYYYk...","..kkYYRYYRYYkk..",".kFFYYYYYYYYFFk.",".kFFFFFFFFFFFFk.","..kFFFFFFFFFFk..","..kFLLFFFFLLFk..","..kFFEAFFFEAFk..",".kFFFFCCCCFFFFk.","..kFFCCCCCCFFk..","..kFFCCPPCCFFk..","..kFFCCCCCCFFk..","...kFFffffFFk...","....kkFFFTkk....","......kkkk......"],"eye":null},"sob16":{"rows":["................","................","................","..kkk.kkkk.kkk..",".kFFFkFFFFkFFFk.",".kFFFFFFFFFFFFk.","..kFFLFFFFLFFk..","..kFLFFFFFFLFk..","..kFFEFFFFEFFk..",".kFFFBCCCCBFFFk.","..kFFBCCCCBFFk..","..kFBCCPPCCBFk..","..kFFCCffCCFFk..","...kFFfCCfFFk...","....kkFFFFkk....","......kkkk......"],"eye":null}}};
+function castSprite(name,cls,anim,px){const d=PX_CAST.spr[name],W=d.rows[0].length,H=d.rows.length,e=d.eye;
+ const shut=anim&&e?`<g class="px-shut"><path fill="${PX_CAST.pal.F}" d="M${e[0]-5} ${e[1]}h3v1h-3zM${e[0]+2} ${e[1]}h3v1h-3z"/><path fill="${PX_CAST.pal.L}" d="M${e[0]-5} ${e[1]+1}h3v1h-3zM${e[0]+2} ${e[1]+1}h3v1h-3z"/></g>`:'';
+ return `<svg class="${cls||''}${anim?' px-anim':''}" viewBox="0 0 ${W} ${H}"${px?` width="${px}" height="${px*H/W}"`:''} shape-rendering="crispEdges" aria-hidden="true" focusable="false">${pxPaths(d.rows,PX_CAST.pal)}${shut}</svg>`}
+// the big header weasel for each page (weasel-themed leagues only); w is the sprite's width in pixels
+function heroArt(tab){
+ if(tab==='whatif')return {html:crystalBall(),w:48};
+ if(tab==='teams')return {html:pixelNurse(),w:24};
+ const k={standings:'king',playoffs:'ref',draft:'scout',moves:'banker',history:'archivist'}[tab];
+ return k?{html:castSprite(k,'',true),w:32}:{html:wzSprite(0,'',true),w:32};
+}
+const wzOops=()=>THEME==='weasel'?castSprite('confused','wz-oops',true,48):'';
 function weaselHead(px,cls,anim){return wzSprite(px,'wz-ico'+(cls?' '+cls:''),anim)}
 /* ---------------- weekly prizes (Prize review) ---------------- */
 /* g: 1 glory, -1 shame, 0 neither. terms: GIPHY searches for that prize's GIF. */
@@ -1392,7 +1410,7 @@ function vStandings(){return vStandings0()+(S.doneReg.length?vSchedule():'')}
 function vStandings0(){
  if(!S.doneReg.length)return noData();
  const st=standings(),rows=st.rows,mx=Math.max(...rows.map(x=>Math.abs(x.luck)),.5);
- const cols=[{k:'seed',l:'#',num:true},{k:'r',l:'Team',f:(v)=>tcell(v),s:r=>tname(r.r)},{k:'rec',l:'Record',s:r=>r.wv,tip:S.median?'Includes wins and losses against the weekly league median':''},
+ const cols=[{k:'seed',l:'#',num:true},{k:'r',l:'Team',f:(v,r)=>tcell(v)+(THEME==='weasel'&&r.seed===1?castSprite('crown16','wz-row',false,18):THEME==='weasel'&&r.seed===rows.length?castSprite('sob16','wz-row',false,18):''),s:r=>tname(r.r)},{k:'rec',l:'Record',s:r=>r.wv,tip:S.median?'Includes wins and losses against the weekly league median':''},
   {k:'pf',l:'PF',num:true,f:v=>fx(v)},{k:'pa',l:'PA',num:true,f:v=>fx(v)},{k:'avg',l:'Avg',num:true,f:v=>fx(v)},{k:'ppf',l:'Max PF',num:true,f:v=>fx(v),tip:'Best possible lineup every week'},
   {k:'eff',l:'Lineup %',num:true,f:v=>pc(v),tip:'Lineup accuracy: points scored ÷ points from the best possible lineup each week'},{k:'ap',l:'All-play',num:true,f:(v,r)=>`${fx(r.ap,r.ap%1?1:0)}-${fx(r.apg-r.ap,(r.apg-r.ap)%1?1:0)}`,s:r=>r.apPct,tip:'Record if you played every team every week'},
   {k:'luck',l:'Luck',num:true,f:v=>`<span class="${v>0?'up':v<0?'dn':''}">${sg(v)}</span>`,tip:'Actual wins minus all-play expected wins'},
@@ -2276,8 +2294,8 @@ function crystalBall(){
  return `<div class="cb-seer px-anim" role="img" aria-label="Pixel-art weasel fortune teller with ${esc(poss(f.name))} head in the crystal ball">${svg}<span class="cb-orb" style="left:${pc(H.cx-H.d/2,48)};top:${pc(H.cy-H.d/2,46)};width:${pc(H.d,48)};height:${pc(H.d,46)}"><img src="${H.src}" alt="" draggable="false" onerror="const s=this.closest('.cb-seer');if(s)s.setAttribute('aria-label','Pixel-art weasel fortune teller with a crystal ball');this.parentNode.remove()"></span></div>`}
 function vWhatIf(){
  const v=CB_VIEWS.some(x=>x[0]===UI.cb)?UI.cb:CB_VIEWS[0][0];UI.cb=v;
- const top=`<div class="cb-top">${crystalBall()}<div class="cb-top-txt"><p class="cb-say"><span class="cb-who">${THEME==='weasel'?'MYSTIC WEASEL':'THE CRYSTAL BALL'}</span>${esc(CB_SAY[v])}</p><nav class="chips" aria-label="Readings">${CB_VIEWS.map(([k,l])=>`<a class="chip" href="#whatif-${k}" aria-pressed="${k===v}">${l}</a>`).join('')}</nav></div></div>`;
- let body;try{body={draft:vRedraft,lineups:cbLineups,schedules:cbSchedules,trades:cbTrades,prophecy:cbProphecy}[v]()}catch(e){console.error(e);body=`<p class="note warn">The ball clouded over: ${esc(e.message)}</p>`}
+ const top=`<div class="cb-top">${THEME==='weasel'?'':crystalBall()}<div class="cb-top-txt"><p class="cb-say"><span class="cb-who">${THEME==='weasel'?'MYSTIC WEASEL':'THE CRYSTAL BALL'}</span>${esc(CB_SAY[v])}</p><nav class="chips" aria-label="Readings">${CB_VIEWS.map(([k,l])=>`<a class="chip" href="#whatif-${k}" aria-pressed="${k===v}">${l}</a>`).join('')}</nav></div></div>`;
+ let body;try{body={draft:vRedraft,lineups:cbLineups,schedules:cbSchedules,trades:cbTrades,prophecy:cbProphecy}[v]()}catch(e){console.error(e);body=`<p class="note warn">${wzOops()}The ball clouded over: ${esc(e.message)}</p>`}
  return `<div class="cb">${top}${body}</div>`;
 }
 const flipRow=x=>x.r0!==x.r1?'flip':'';
