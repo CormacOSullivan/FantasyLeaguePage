@@ -1,14 +1,14 @@
 {
-  "top": ["mic drop", "flex", "too easy", "victory dance", "built different", "i am the best"],
-  "low": ["dumpster fire", "fail", "facepalm", "embarrassing", "trash", "disappointed"],
-  "nap": ["asleep at the wheel", "sleeping on the job", "wake up", "snoring", "fell asleep"],
-  "ghost": ["ghost", "nobody home", "where is he", "empty room", "crickets"],
-  "close": ["phew", "close call", "sweating", "nervous sweat", "that was close"],
-  "heart": ["heartbroken", "so close", "nooo", "devastated", "crying"],
-  "blow": ["destroyed", "obliterated", "rekt", "knocked out", "brutal", "bodied"],
-  "robbed": ["robbed", "unfair", "why me", "outrage", "this is rigged"],
-  "thief": ["lucky", "got away with it", "sneaky", "phew lucky", "nailed it"],
-  "carried": ["carry", "one man army", "carrying the team", "hero", "doing everything"],
-  "brain": ["big brain", "genius", "smart", "galaxy brain", "calculated"],
-  "wire": ["found it", "jackpot", "treasure", "money", "gold"]
+  "top": ["bow down", "flex", "mic drop", "too easy", "i am the king", "gloating"],
+  "low": ["dumpster fire", "this is fine", "trash", "disgusting", "cringe", "delete this"],
+  "nap": ["asleep at the wheel", "zombie", "snoring", "dead inside", "sleeping on the job"],
+  "ghost": ["ghost", "nobody home", "empty chair", "crickets", "tumbleweed"],
+  "close": ["phew", "barely survived", "sweating", "nervous sweat", "close call"],
+  "heart": ["crying", "devastated", "nooo", "emotional damage", "pain"],
+  "blow": ["fatality", "destroyed", "obliterated", "rest in peace", "wasted", "rekt"],
+  "robbed": ["robbed", "rigged", "this is rigged", "scam", "why me", "outrage"],
+  "thief": ["fraud", "got away with it", "lucky", "scammer", "sneaky"],
+  "carried": ["carrying the team", "dead weight", "one man army", "carry", "doing everything"],
+  "brain": ["galaxy brain", "big brain", "genius", "calculated", "nailed it"],
+  "wire": ["jackpot", "found it", "treasure", "lucky find", "money"]
 }

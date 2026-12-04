@@ -1004,6 +1004,13 @@ const NAV=[
  ['draft','Draft','Draft board, grades, steals and regrets'],
  ['moves','Moves','Trades, waiver claims and FAAB'],
  ['history','History','Champions and all-time records']];
+// the first two tabs name their week: "Wk 12 (Final)", "Wk 13 (Next)" or "(Live)" once scores start coming in
+function navLabel(k,l){
+ if(!S)return l;
+ if(k==='week'){const w=S.doneAll.at(-1);return w?`Wk ${w} (Final)`:l}
+ if(k==='next'){if(S.complete)return 'Season over';const w=S.curWeek;if(!w)return l;const live=S.rids.some(r=>S.MP[w]&&S.MP[w][r]&&S.MP[w][r].pts>0);return `Wk ${w} (${live?'Live':'Next'})`}
+ return l;
+}
 const ALIAS={overview:'season',weekly:'week',schedule:'standings',transactions:'moves',crystal:'whatif'};
 let HERO=null;
 function leagueKicker(){return `${S.league.name} · ${S.league.season} Season · ${S.N}-Team ${scoringLabel()}`}
@@ -1024,12 +1031,12 @@ function header(){
  <div class="seg"><span class="lbl" id="linesLbl">Paragraphs</span><div class="chips" role="group" aria-labelledby="linesLbl"><button class="chip" type="button" data-lines="1" aria-pressed="${UI.lines}">Bullet points</button><button class="chip" type="button" data-lines="0" aria-pressed="${!UI.lines}">Normal</button></div></div>
  <div class="seg"><span class="lbl" id="ltLbl">Theme for this league</span><div class="chips" role="group" aria-labelledby="ltLbl">${[['auto','Auto'],['classic','Classic'],...Object.entries(THEMES).map(([k,v])=>[k,v.label])].map(([k,l])=>`<button class="chip" type="button" data-ltheme="${k}" aria-pressed="${themePick()===k}">${l}</button>`).join('')}</div></div>
  ${web?'<button class="btn ghost" id="share" type="button">Copy league link</button>':''}`;
- $('#tabs').innerHTML=NAV.map(([k,l])=>`<a href="#${k}" data-tab="${k}">${l}</a>`).join('');
- $('#menuGrid').innerHTML=NAV.map(([k,l,d])=>`<a href="#${k}" data-tab="${k}"><b>${l}</b><span>${d}</span></a>`).join('');
+ $('#tabs').innerHTML=NAV.map(([k,l])=>`<a href="#${k}" data-tab="${k}">${navLabel(k,l)}</a>`).join('');
+ $('#menuGrid').innerHTML=NAV.map(([k,l,d])=>`<a href="#${k}" data-tab="${k}"><b>${navLabel(k,l)}</b><span>${d}</span></a>`).join('');
  $('#nav').hidden=false;openSettings(false);
  const sel=$('#season');if(sel&&[...sel.options].some(o=>o.value===String(L.season)))sel.value=String(L.season);
  $('#foot').hidden=false;
- $('#foot').innerHTML=`<div class="wrap"><nav class="foot-nav" aria-label="All sections">${NAV.map(([k,l])=>`<a href="#${k}">${l}</a>`).join('')}<button type="button" data-act="top">Top ↑</button></nav><p class="foot-meta">${esc(L.name)} · ${esc(L.season)} · compiled live from the Sleeper API · league ${esc(L.league_id)}</p></div>`;
+ $('#foot').innerHTML=`<div class="wrap"><nav class="foot-nav" aria-label="All sections">${NAV.map(([k,l])=>`<a href="#${k}">${navLabel(k,l)}</a>`).join('')}<button type="button" data-act="top">Top ↑</button></nav><p class="foot-meta">${esc(L.name)} · ${esc(L.season)} · compiled live from the Sleeper API · league ${esc(L.league_id)}</p></div>`;
 }
 function openSettings(on){$('#settings').hidden=!on;$('#setBtn').setAttribute('aria-expanded',String(on))}
 function openMenu(on){$('#menu').hidden=!on;$('#menuBtn').setAttribute('aria-expanded',String(on))}
@@ -1098,7 +1105,7 @@ function abbrs(R){
 const ZM={},ZMAX=2.5,zof=el=>el._z||1;
 const zparts=box=>{const pan=box.querySelector('.zpan'),sz=pan.firstElementChild;return {pan,sz,el:sz.firstElementChild}};
 function zoomify(root){
- const cnt={},coarse=matchMedia('(pointer:coarse)').matches,hint=(THEME==='weasel'?'Beady eyes? ':'Squinting? ')+(coarse?'Pinch to zoom':'Zoom in');
+ const cnt={},coarse=matchMedia('(pointer:coarse)').matches,hint=(THEME==='weasel'?'Beady eyes? ':'Eyes as bad as your drafting? ')+(coarse?'Pinch to zoom':'Zoom in');
  for(const el of [...root.querySelectorAll('.scroll,.brk')]){
   if(el.parentElement.classList.contains('zsz'))continue;
   const sec=el.closest('section'),sid=(sec&&sec.id)||UI.tab;cnt[sid]=(cnt[sid]||0)+1;
@@ -1181,18 +1188,18 @@ function weaselHead(px,cls){return `<img class="wz-ico${cls?' '+cls:''}" src="we
 /* ---------------- weekly prizes (Meme review) ---------------- */
 /* g: 1 glory, -1 shame, 0 neither. terms: GIPHY searches for that prize's GIF. */
 const PRIZES=[
- {id:'top',e:'🏆',name:'Top dog',g:1,bottom:'Built different',terms:['mic drop','flex','too easy','victory dance','built different','i am the best']},
- {id:'low',e:'🥄',name:'Wooden spoon',g:-1,bottom:'Absolute stinker',terms:['dumpster fire','fail','facepalm','embarrassing','trash','disappointed']},
- {id:'nap',e:'🪑',name:'Bench warmer',g:-1,bottom:'Asleep at the wheel',terms:['asleep at the wheel','sleeping on the job','wake up','snoring','fell asleep']},
- {id:'ghost',e:'👻',name:'Ghost starter',g:-1,bottom:'Nobody home',terms:['ghost','nobody home','where is he','empty room','crickets']},
- {id:'close',e:'😅',name:'Escape artist',g:1,bottom:'Survived',terms:['phew','close call','sweating','nervous sweat','that was close']},
- {id:'heart',e:'💔',name:'Heartbreaker',g:-1,bottom:'So close',terms:['heartbroken','so close','nooo','devastated','crying']},
- {id:'blow',e:'🚜',name:'Flattened',g:-1,bottom:'Got absolutely bodied',terms:['destroyed','obliterated','rekt','knocked out','brutal','bodied']},
- {id:'robbed',e:'🦹',name:'Robbed',g:-1,bottom:'Daylight robbery',terms:['robbed','unfair','why me','outrage','this is rigged']},
- {id:'thief',e:'🍀',name:'Stole one',g:1,bottom:'Lucky, lucky',terms:['lucky','got away with it','sneaky','phew lucky','nailed it']},
- {id:'carried',e:'🎒',name:'Carried',g:0,bottom:'One-man team',terms:['carry','one man army','carrying the team','hero','doing everything']},
- {id:'brain',e:'🧠',name:'Big brain',g:1,bottom:'Big brain time',terms:['big brain','genius','smart','galaxy brain','calculated']},
- {id:'wire',e:'🧙',name:'Wire wizard',g:1,bottom:'Found him on the wire',terms:['found it','jackpot','treasure','money','gold']}
+ {id:'top',e:'🏆',name:'Top dog',g:1,bottom:'Bow down, peasants',terms:['mic drop','flex','too easy','victory dance','built different','i am the best']},
+ {id:'low',e:'🥄',name:'Wooden spoon',g:-1,bottom:'Delete the app',terms:['dumpster fire','fail','facepalm','embarrassing','trash','disappointed']},
+ {id:'nap',e:'🪑',name:'Bench warmer',g:-1,bottom:'Managed from the grave',terms:['asleep at the wheel','sleeping on the job','wake up','snoring','fell asleep']},
+ {id:'ghost',e:'👻',name:'Ghost starter',g:-1,bottom:'Started a corpse',terms:['ghost','nobody home','where is he','empty room','crickets']},
+ {id:'close',e:'😅',name:'Escape artist',g:1,bottom:'Didn’t deserve it',terms:['phew','close call','sweating','nervous sweat','that was close']},
+ {id:'heart',e:'💔',name:'Heartbreaker',g:-1,bottom:'Pathetic, but close',terms:['heartbroken','so close','nooo','devastated','crying']},
+ {id:'blow',e:'🚜',name:'Flattened',g:-1,bottom:'Call the coroner',terms:['destroyed','obliterated','rekt','knocked out','brutal','bodied']},
+ {id:'robbed',e:'🦹',name:'Robbed',g:-1,bottom:'The universe hates you',terms:['robbed','unfair','why me','outrage','this is rigged']},
+ {id:'thief',e:'🍀',name:'Stole one',g:1,bottom:'Fraud alert',terms:['lucky','got away with it','sneaky','phew lucky','nailed it']},
+ {id:'carried',e:'🎒',name:'Carried',g:0,bottom:'Carrying dead weight',terms:['carry','one man army','carrying the team','hero','doing everything']},
+ {id:'brain',e:'🧠',name:'Big brain',g:1,bottom:'Even a broken clock',terms:['big brain','genius','smart','galaxy brain','calculated']},
+ {id:'wire',e:'🧙',name:'Wire wizard',g:1,bottom:'Saved from yourself',terms:['found it','jackpot','treasure','money','gold']}
 ];
 const PRIZE=Object.fromEntries(PRIZES.map(p=>[p.id,p]));
 function weekPrizes(w){
@@ -1632,7 +1639,7 @@ function vPlayoffs(){
   const lev=sim.games.map((g,gi)=>{if(sm.locks[g.key]!=null)return null;let a=0,ap=0,b=0,bp=0;for(let s=0;s<n;s++){const won=sim.out[gi*n+s],po=sim.poF[fi*n+s];if(won){a++;ap+=po}else{b++;bp+=po}}
    const pa=a?ap/a:0,pb=b?bp/b:0;return {g,pa,pb,d:Math.abs(pa-pb)}}).filter(x=>x&&x.d>.005).sort((x,y)=>y.d-x.d).slice(0,10);
   h+=sec('Rooting guide',`Which results matter most for one team’s playoff chances`,`<div class="ctl">${teamSelect('focusSel',f)}</div>`+(lev.length?`<div class="mu">${lev.map(x=>{const want=x.pa>=x.pb?x.g.ra:x.g.rb,other=want===x.g.ra?x.g.rb:x.g.ra;const hi=Math.max(x.pa,x.pb),lo=Math.min(x.pa,x.pb);
-   return `<div class="game"><div>Week ${x.g.w}: root for <b>${esc(tname(want))}</b> over ${esc(tname(other))}</div><div></div><div class="r"><b>${pc(hi)}</b> <span class="sm">vs ${pc(lo)}</span></div></div>`}).join('')}</div>`:`<p class="sm">${sim.T[f].po>=1?'Already clinched.':sim.T[f].po<=0?'No path left in these simulations.':'No single game moves the needle much.'}</p>`));
+   return `<div class="game"><div>Week ${x.g.w}: root for <b>${esc(tname(want))}</b> over ${esc(tname(other))}</div><div></div><div class="r"><b>${pc(hi)}</b> <span class="sm">vs ${pc(lo)}</span></div></div>`}).join('')}</div>`:`<p class="sm">${sim.T[f].po>=1?'Already clinched. Smug.':sim.T[f].po<=0?'No path left in these simulations. It’s over.':'No single game moves the needle much.'}</p>`));
  }
  // bracket
  if(S.winB.length)h+=sec('Playoff bracket','Sleeper’s bracket',bracketHTML(S.winB,true));
@@ -1819,17 +1826,17 @@ function vWeek(){
  const close=[...real].sort((a,b)=>a.m-b.m)[0],blow=[...real].sort((a,b)=>b.m-a.m)[0];
  const gameOf=r=>d.games.find(g=>g.a===r||g.b===r);
  let title;
- if(bestS&&bestS.s>=40)title=`${pname(bestS.p)} drops ${fx(bestS.s,2)} for ${n(bestS.r)}`;
- else if(close&&close.m<1)title=`${n(close.win)} by ${fx(close.m,2)}`;
- else if(d.highBefore>0&&topT.sc>d.highBefore)title=`${n(top)} sets the season high`;
- else title=THEME==='weasel'?`${n(top)} is top weasel`:`${n(top)} takes the game ball`;
+ if(bestS&&bestS.s>=40)title=`${pname(bestS.p)} drops ${fx(bestS.s,2)} and ruins everyone’s week`;
+ else if(close&&close.m<1)title=`${n(close.win)} steals it by ${fx(close.m,2)}`;
+ else if(d.highBefore>0&&topT.sc>d.highBefore)title=`${n(top)} sets the season high and will not shut up about it`;
+ else title=THEME==='weasel'?`${n(top)} is top weasel. The rest of you are roadkill`:`${n(top)} takes the game ball. Everyone else takes the L`;
  const s=[];const tg=gameOf(top);
  s.push(`${n(top)} had the top score of week ${w}, ${fx(topT.sc,2)}${tg&&!tg.tie?(tg.win===top?`, and beat ${n(tg.los)} by ${fx(tg.m,2)}`:`, and still lost to ${n(tg.win)}`):''}.`);
  if(bestS)s.push(`The best start was ${poss(pname(bestS.p))} ${fx(bestS.s,2)} for ${n(bestS.r)}.`);
  if(close)s.push(`The closest game: ${n(close.win)} over ${n(close.los)} by ${fx(close.m,2)}.`);
- s.push(`${n(low)} had the lowest score, ${fx(lowT.sc,2)}.`);
+ s.push(`${n(low)} had the lowest score, ${fx(lowT.sc,2)}. Someone should check on them (nobody will).`);
  const bv=d.benchBy.map(x=>x.b);
- s.push(`Benches held ${fx(d.benchTot,2)}${bv.length>2?(d.benchTot>=Math.max(...bv)?', the most of the season':d.benchTot<=Math.min(...bv)?', the least of the season':''):''}.`);
+ s.push(`Benches held ${fx(d.benchTot,2)}${bv.length>2?(d.benchTot>=Math.max(...bv)?', the most of the season. Criminal':d.benchTot<=Math.min(...bv)?', the least of the season. Small mercies':''):''}.`);
  if(!d.isPO&&d.after.n){const L=d.after.seeds[0];s.push(`${n(L)} leads at ${recStr(d.after.T[L])}.`)}
  const left=S.regEnd-w;if(!d.isPO&&left>0&&S.nPO)s.push(`${left} regular-season week${left>1?'s':''} left.`);
  HERO={kicker:`${S.league.name} · Week ${w}${d.isPO?' · Playoffs':''} · ${S.league.season} Season · ${S.N}-Team ${scoringLabel()}`,title,intro:s.join(' '),
@@ -1854,27 +1861,27 @@ function vWeek(){
  // stories
  let st='';
  {const g=gameOf(top),opp=g?(g.a===top?g.b:g.a):null,t3=topT.st.slice(0,3);
-  st+=story({feature:true,tag:'Game ball',who:`${n(top)} ${fx(topT.sc,2)}${opp!=null?` · ${n(opp)} ${fx(S.SC[opp][w],2)}`:''}`,head:`The top score of week ${w}`,
+  st+=story({feature:true,tag:'Game ball',who:`${n(top)} ${fx(topT.sc,2)}${opp!=null?` · ${n(opp)} ${fx(S.SC[opp][w],2)}`:''}`,head:`Top score of week ${w}. Insufferable now`,
    p:[`${t3.map(x=>`${pname(x.p)} ${fx(x.s,2)}`).join(', ')}. ${topT.perfect?`${n(top)} started the best possible lineup, too.`:`${n(top)} still left ${fx(topT.bench,2)} on the bench${topT.swap?`, with ${pname(topT.swap.inP)} (${fx(topT.swap.inS,2)}) sitting while ${pname(topT.swap.out)} (${fx(topT.swap.outS,2)}) started`:''}.`}`,
     g&&!g.tie?(g.win===top?`${n(top)} beat ${n(opp)} by ${fx(g.m,2)}${d.after.n&&!d.isPO?` and is ${recStr(d.after.T[top])}`:''}.`:`And ${n(top)} lost anyway, to ${n(opp)}, by ${fx(g.m,2)}. Some weeks.`):null],
    figs:[figT(fx(topT.sc,2),'Total'),t3[0]?figT(fx(t3[0].s,2),esc(shortName(t3[0].p))):'',figT(fx(topT.bench,2),'On the bench'),figT(d.after.n&&!d.isPO?recStr(d.after.T[top]):ordn(d.rank[top]),d.after.n&&!d.isPO?'Record':'Rank')]})}
  {const g=gameOf(low),opp=g?(g.a===low?g.b:g.a):null,worst=[...lowT.st].sort((a,b)=>a.s-b.s)[0],bb=lowT.benchP[0];
   const oppS=opp!=null?S.SC[opp][w]:null;
-  st+=story({tag:'The wooden spoon',who:n(low),head:`${fx(lowT.sc,2)}, the lowest score of the week`,
+  st+=story({tag:'The wooden spoon',who:n(low),head:`${fx(lowT.sc,2)}. Genuinely embarrassing`,
    p:[`${worst?`${pname(worst.p)} started and scored ${fx(worst.s,2)}.`:''}${bb&&bb.s>0?` On the bench, ${pname(bb.p)} had ${fx(bb.s,2)}.`:''} ${poss(n(low))} best possible lineup was ${fx(lowT.opt,2)}${oppS!=null?`, which ${lowT.opt>oppS?`would have beaten ${n(opp)}`:`still loses to ${poss(n(opp))} ${fx(oppS,2)}`}`:''}.`],
    figs:[figT(fx(lowT.sc,2),'Total'),worst?figT(fx(worst.s,2),esc(shortName(worst.p))+', started'):'',bb?figT(fx(bb.s,2),esc(shortName(bb.p))+', benched'):'',figT(fx(lowT.opt,2),'Best possible')]})}
  if(close&&close.m<10){const lt=d.team[close.los],sw=lt.swap;
-  st+=story({tag:'Photo finish',who:`${n(close.win)} ${fx(close.ws,2)} · ${n(close.los)} ${fx(close.ls,2)}`,head:`By ${fx(close.m,2)}`,
+  st+=story({tag:'Photo finish',who:`${n(close.win)} ${fx(close.ws,2)} · ${n(close.los)} ${fx(close.ls,2)}`,head:`By ${fx(close.m,2)}. Brutal`,
    p:[sw&&sw.g>close.m?`Starting ${pname(sw.inP)} (${fx(sw.inS,2)}) over ${pname(sw.out)} (${fx(sw.outS,2)}) would have won it for ${n(close.los)} by ${fx(sw.g-close.m,2)}.`:`${n(close.los)} had no single swap on the bench that wins it. The best possible lineup was ${fx(lt.opt,2)}.`,
     blow&&blow!==close?`At the other end, ${n(blow.win)} beat ${n(blow.los)} by ${fx(blow.m,2)}, the biggest margin of the week.`:null]})}
  const shouldWin=real.filter(g=>d.team[g.los].opt>g.ws&&g!==close);
- if(shouldWin.length)st+=story({tag:'The bench cost them',head:'Lost on the team sheet',p:shouldWin.map(g=>{const t=d.team[g.los];return `${n(g.los)} lost to ${n(g.win)} by ${fx(g.m,2)} with ${fx(t.opt,2)} available${t.swap?`: ${pname(t.swap.inP)} scored ${fx(t.swap.inS,2)} on the bench while ${pname(t.swap.out)} started and scored ${fx(t.swap.outS,2)}`:''}.`})});
+ if(shouldWin.length)st+=story({tag:'Self-inflicted',head:'Beaten by their own bench',p:shouldWin.map(g=>{const t=d.team[g.los];return `${n(g.los)} lost to ${n(g.win)} by ${fx(g.m,2)} with ${fx(t.opt,2)} available${t.swap?`: ${pname(t.swap.inP)} scored ${fx(t.swap.inS,2)} on the bench while ${pname(t.swap.out)} started and scored ${fx(t.swap.outS,2)}`:''}.`})});
  {const winners=real.map(g=>g.win),losers=real.map(g=>g.los);const lucky=[...winners].sort((a,b)=>d.rank[b]-d.rank[a])[0],tough=[...losers].sort((a,b)=>d.rank[a]-d.rank[b])[0];const half=Math.ceil(d.R.length/2);
   const p=[];if(lucky!=null&&d.rank[lucky]>half)p.push(`${n(lucky)} won with the ${ordn(d.rank[lucky])}-best score of the week, ${fx(S.SC[lucky][w],2)}.`);
   if(tough!=null&&d.rank[tough]<=3)p.push(`${n(tough)} scored the ${ordn(d.rank[tough])}-most points, ${fx(S.SC[tough][w],2)}, and lost.`);
-  if(p.length)st+=story({tag:'The schedule giveth',head:'Lucky and unlucky',p})}
+  if(p.length)st+=story({tag:'The schedule giveth',head:'Frauds and victims',p})}
  {const worst=[...d.R].sort((a,b)=>d.team[b].bench-d.team[a].bench)[0],t=d.team[worst],g=gameOf(worst);
-  if(t&&t.bench>5)st+=story({tag:'Manager of the week (derogatory)',who:n(worst),head:`${fx(t.bench,2)} left on the bench`,p:[`The most points left sitting in week ${w}.${t.swap?` The worst of it: ${pname(t.swap.inP)} scored ${fx(t.swap.inS,2)} on the bench while ${pname(t.swap.out)} started and scored ${fx(t.swap.outS,2)}.`:''}${g&&!g.tie?(g.win===worst?` ${n(worst)} won anyway.`:` ${n(worst)} lost by ${fx(g.m,2)}.`):''}`],figs:[figT(fx(t.sc,2),'Scored'),figT(fx(t.bench,2),'Benched'),figT(fx(t.opt,2),'Best possible')]})}
+  if(t&&t.bench>5)st+=story({tag:'Manager of the week (derogatory)',who:n(worst),head:`${fx(t.bench,2)} left rotting on the bench`,p:[`The most points left sitting in week ${w}.${t.swap?` The worst of it: ${pname(t.swap.inP)} scored ${fx(t.swap.inS,2)} on the bench while ${pname(t.swap.out)} started and scored ${fx(t.swap.outS,2)}.`:''}${g&&!g.tie?(g.win===worst?` ${n(worst)} won anyway.`:` ${n(worst)} lost by ${fx(g.m,2)}.`):''}`],figs:[figT(fx(t.sc,2),'Scored'),figT(fx(t.bench,2),'Benched'),figT(fx(t.opt,2),'Best possible')]})}
  const big=d.starters.filter(x=>x.s>=30),bigL=(big.length?big:d.starters.slice(0,7)).slice(0,10);
  st+=`<div class="dgrid"><div class="dcard"><h3>${big.length?'Thirty-point starters':'Top starters'}</h3><ul class="list mt8">${bigL.map(x=>`<li><span>${esc(pname(x.p))} <small>for ${esc(n(x.r))}</small></span><b>${fx(x.s,2)}</b></li>`).join('')}</ul></div>
  <div class="dcard"><h3>League average, by week</h3><p class="dc-sub">Week ${w}: ${fx(d.avgBy.at(-1).a,2)}</p>${colsChart(d.avgBy.map(x=>({x:'Wk '+x.w,k:x.w,v:x.a})),w,v=>fx(v,1))}</div></div>`;
@@ -1891,7 +1898,7 @@ function vWeek(){
   h+=sec('What the bench cost',`Scored, left on the bench, and the best legal lineup each team could have started. A bench player only counts if they were on the roster before their own kickoff and the kickoff of the player they would replace${S.kick&&S.kick[w]?'':' (kickoff times are still loading or unavailable, so that check is off for now)'}.`,`<div class="dgrid">${cards}<div class="dcard wide"><h3>Left on benches, league-wide</h3><div class="tile" style="border:0;padding:0"><div class="v">${fx(d.benchTot,2)}</div></div>${colsChart(d.benchBy.map(x=>({x:'Wk '+x.w,k:x.w,v:x.b})),w,v=>fx(v,0))}</div></div>`)}
  // pickups
  {const adds=[];for(const t of d.tx){if(t.type!=='waiver'&&t.type!=='free_agent')continue;for(const [p,r] of Object.entries(t.adds||{})){const e=S.pp[p]&&S.pp[p][w];adds.push({p,r,n:pname(p),pos:pinfo(p).pos,bid:t.settings&&t.settings.waiver_bid,pts:e&&e.rid===r?e.pts:0,st:!!(e&&e.rid===r&&e.st),type:t.type})}}
-  h+=sec('The wire',`Players added off waivers or free agency during week ${w}, and what they did for their new team that week.`,adds.length?tbl('wkadd',[{k:'n',l:'Player',f:(v,x)=>`${psChip(x.pos)} ${esc(v)}`},{k:'r',l:'Added by',f:v=>esc(n(v)),s:x=>n(x.r)},{k:'bid',l:'Bid',num:true,f:(v,x)=>x.type==='free_agent'?'FA':v==null?'–':'$'+v},{k:'pts',l:`Week ${w}`,num:true,f:(v,x)=>`${fx(v,2)} <small>${x.st?'started':'bench'}</small>`}],adds,{k:'pts',d:-1}):'<p class="sm">No pickups this week.</p>')}
+  h+=sec('The wire',`Players added off waivers or free agency during week ${w}, and what they did for their new team that week.`,adds.length?tbl('wkadd',[{k:'n',l:'Player',f:(v,x)=>`${psChip(x.pos)} ${esc(v)}`},{k:'r',l:'Added by',f:v=>esc(n(v)),s:x=>n(x.r)},{k:'bid',l:'Bid',num:true,f:(v,x)=>x.type==='free_agent'?'FA':v==null?'–':'$'+v},{k:'pts',l:`Week ${w}`,num:true,f:(v,x)=>`${fx(v,2)} <small>${x.st?'started':'bench'}</small>`}],adds,{k:'pts',d:-1}):'<p class="sm">No pickups this week. Too lazy, or too proud.</p>')}
  // trades
  {const led=tradeLedger(w),fresh=d.tx.filter(t=>t.type==='trade');
   let body=fresh.length?`<h3>This week</h3>${txList(fresh)}`:'';
@@ -1900,7 +1907,7 @@ function vWeek(){
    for(const r in per){if(per[r].length<2)continue;const net=sum(per[r].map(z=>z.net)),from=Math.min(...per[r].map(z=>z.leg));let W=0,Lx=0;for(const v of S.doneReg){if(v<from||v>w)continue;const o=S.OPP[v][r];if(o==null)continue;if(S.SC[r][v]>S.SC[o][v])W++;else if(S.SC[r][v]<S.SC[o][v])Lx++}
     runs.push(`${n(+r)} is ${sg(net,2)} on points across ${per[r].length} trades, and ${W}-${Lx} since the first one.`)}
    body+=`<div class="dcard mt16"><h3>The ledger</h3><p class="dc-sub">Every trade so far, scored from the week it went through to week ${w}: every point each player scored for the team that got them, started or benched.</p>${led.map(x=>`<div class="gl" style="margin-top:10px"><div class="gl-head"><span class="gl-name" style="font-size:18px">Week ${twk(x.t)} · ${x.sides.map(sd=>esc(n(sd.r))).join(' ⇄ ')}</span><span class="gl-rec">${esc(n(x.lead.r))} +${fx(x.margin,2)}</span></div>${x.sides.map(sd=>`<div class="fix-row" style="align-items:flex-start"><span style="font-size:14px">${esc(n(sd.r))} got ${sd.got.map(p=>esc(pname(p))).join(', ')||'nothing but picks'}${sd.picks.length?` <small>+ ${sd.picks.length} pick${sd.picks.length>1?'s':''}</small>`:''}<br><small>${fx(sd.st,2)} of it started</small></span><b class="tbl-move">${fx(sd.tot,2)}</b></div>`).join('')}</div>`).join('')}${runs.length?`<p class="dc-note">${esc(runs.join(' '))}</p>`:''}</div>`}
-  h+=sec('Trade talk',led.length?'':'No trades yet this season.',body)}
+  h+=sec('Trade talk',led.length?'':'No trades yet this season. A league of cowards.',body)}
  {const notes=[];const hiL=[...real].sort((a,b)=>b.ls-a.ls)[0],loW=[...real].sort((a,b)=>a.ws-b.ws)[0];
   if(hiL)notes.push(`Highest score in a defeat: ${n(hiL.los)}, ${fx(hiL.ls,2)}, against ${n(hiL.win)}.`);
   if(loW)notes.push(`Lowest winning score: ${n(loW.win)}, ${fx(loW.ws,2)}, over ${n(loW.los)}.`);
@@ -1955,11 +1962,11 @@ function pixelNurse(){
 }
 function medicalBay(){
  const sev=s=>{s=String(s||'').toLowerCase();
-  if(s==='questionable')return {c:'q',lab:'Q',hp:.62,col:'y',say:'Might play.'};
-  if(s==='doubtful')return {c:'d',lab:'DBT',hp:.28,col:'r',say:'Doubtful.'};
-  if(s==='out')return {c:'out',lab:'OUT',hp:.08,col:'r',say:'Out this week.'};
-  if(['ir','pup','nfi','dnr','na','cov'].includes(s))return {c:'ir',lab:s==='ir'?'IR':s.toUpperCase(),hp:0,col:'r',say:s==='ir'?'On injured reserve.':s==='pup'?'On the PUP list.':'Not active.'};
-  if(s==='sus')return {c:'sus',lab:'SUS',hp:.5,col:'y',say:'Suspended.'};
+  if(s==='questionable')return {c:'q',lab:'Q',hp:.62,col:'y',say:'Might play. Don’t bet your week on it.'};
+  if(s==='doubtful')return {c:'d',lab:'DBT',hp:.28,col:'r',say:'Doubtful. Start someone with working legs.'};
+  if(s==='out')return {c:'out',lab:'OUT',hp:.08,col:'r',say:'Out this week. Bench them, obviously.'};
+  if(['ir','pup','nfi','dnr','na','cov'].includes(s))return {c:'ir',lab:s==='ir'?'IR':s.toUpperCase(),hp:0,col:'r',say:s==='ir'?'On IR. See you next year.':s==='pup'?'On the PUP list. Dead weight.':'Not active. Furniture.'};
+  if(s==='sus')return {c:'sus',lab:'SUS',hp:.5,col:'y',say:'Suspended. Classy.'};
   return null};
  const parties=S.rids.map(r=>{const R=S.T[r].r,st=new Set(R.starters||[]);return {r,mons:(R.players||[]).map(p=>({p,i:pinfo(p),v:sev(pinfo(p).inj),st:st.has(p)})).filter(x=>x.v).sort((a,b)=>a.v.hp-b.v.hp)}}).filter(x=>x.mons.length).sort((a,b)=>b.mons.length-a.mons.length);
  const total=sum(parties.map(x=>x.mons.length)),starting=sum(parties.map(x=>x.mons.filter(m=>m.st).length));
@@ -1973,7 +1980,7 @@ function medicalBay(){
 /* ---------------- next week ---------------- */
 function vNext(){
  if(S.complete){const ch=S.winB.length?evalBracket(S.winB,(r,x)=>roundActual(r,x),r=>{const st=standings();return st.by[r]?st.by[r].seed:99},true).champ:null;
-  HERO={title:'That’s the season',intro:`${S.league.season} is over${ch!=null?`. ${tname(ch)} won the title`:''}. Every week is still in the weekly reviews, and the history page has every season.`,links:`<a class="hlink" href="#week">Final week review</a><a class="hlink" href="#history">History</a>`};
+  HERO={title:'That’s the season. Most of you lost',intro:`${S.league.season} is over${ch!=null?`. ${tname(ch)} won the title`:''}. Every week is still in the weekly reviews, and the history page has every season.`,links:`<a class="hlink" href="#week">Final week review</a><a class="hlink" href="#history">History</a>`};
   return S.winB.length?sec('The final bracket','',bracketHTML(S.winB,true)):'';}
  const w=S.curWeek;if(!w)return noData();
  const model=teamModel(UI.sim.rec,UI.sim.ros);
@@ -2019,7 +2026,7 @@ function vNext(){
   const cl=rows.filter(r=>ex&&ex.teams[r].clinched),el=rows.filter(r=>ex&&ex.teams[r].eliminated);
   const lede=[`${S.remReg.length} week${S.remReg.length>1?'s':''} left and ${S.nPO-cl.length} of ${S.nPO} place${S.nPO-cl.length===1?'':'s'} still open.`];
   if(cl.length)lede.push(`${andList(cl.map(tname))} ${cl.length>1?'have':'has'} clinched.`);
-  if(el.length)lede.push(`${andList(el.map(tname))} ${el.length>1?'are':'is'} out.`);
+  if(el.length)lede.push(`${andList(el.map(tname))} ${el.length>1?'are':'is'} out. Thanks for coming.`);
   lede.push(`Chances come from 10,000 simulated finishes of the real remaining schedule.`);
   lede.push(ex?`Every "in" and "out" here has also been checked exactly, against all ${ex.outcomes.toLocaleString()} ways the last ${ex.games} games can go.`:`"In" and "out" are only shown when certain, and the exact check can't run here${S.median?' with median games':' this early in the season'}, so the extremes show as >99.9% and <0.1%.`);
   h+=sec('Road to glory',lede.join(' '),`<div class="gl-list">${rows.map(r=>{const T=sim.T[r],x=gameFor(r),c=x?(x.g.a===r?x.ca:x.cb):null,opp=x?(x.g.a===r?x.g.b:x.g.a):null,E=ex&&ex.teams[r];
@@ -2101,22 +2108,22 @@ function vSeason(){
 /* ---------------- the crystal ball: what-ifs ---------------- */
 const CB_VIEWS=[['draft','Redraft'],['lineups','Perfect lineups'],['schedules','Other schedules'],['formats','Other formats'],['trades','Undo a trade'],['prophecy','The prophecy']];
 const FORTUNES={
- crown:['I see a trophy, or something shaped very like one.','Gold glints in the glass. It is shaped like your name.','The stars bow. Even they want a group photo.','A parade forms in the mist. You are at the front of it.','The spirits are already engraving something.'],
- safe:['The playoffs are written in the stars. Beyond that, the mist thickens.','Your ticket is punched. What you do with it is cloudy.','You are through the first door. The next one is heavier.','The ball confirms your seat at the table. The menu is unclear.','Safe passage is granted. The bridge after it creaks.'],
- gone:['The ball shows… next season. It looks lovely.','I see a draft board, and a fresh start.','The spirits suggest a long, restful December.','The glass is clear: your season ends on time.','I see you on the couch, cheering for someone else.'],
- bright:['The path is bright. Do not trip on the last step.','The cards say yes, in fairly large letters.','A warm light follows you into the playoffs.','The omens are kind. Do not anger them.','Fortune smiles, but she is watching your bench.'],
- coin:['Two roads diverge, and one of them leads to the playoffs.','The scales tip your way, but only just.','I see a coin in the air. It is spinning slowly.','The spirits lean your way, if you start the right people.','Hope is strong in this one. So is doubt.'],
- ajar:['The ball is cloudy, but a door is still ajar.','A narrow path appears through the fog.','I see a chance, wrapped in other people’s losses.','The stars require help from your rivals.','Something flickers. It may be hope, or a reflection.'],
- miracle:['Only a small miracle shows through the fog.','The spirits are laughing, but not unkindly.','I see a door. It is very small and mostly locked.','It would take a prophecy bigger than this ball.','Light a candle. Light several.'],
- winter:['The ball sees a long winter.','The mist has made up its mind.','I see a season ending, and snacks.','The spirits have moved on to other teams.','Winter is coming early to this house.'],
- spare:['The glass hums, then goes quiet.','The cards shuffle themselves. Rude.','I see a number. It is your points against.','The incense says nothing it can stand behind.','The spirits ask for more data.','Fate has left you on read.','The tea leaves spell something unprintable.','The ball refuses to comment on your lineup.','A raven lands, looks at your roster, and leaves.','The candle flickers in a way I do not like.','The orb fogs up. Possibly from embarrassment.','I see waivers in your future. Many waivers.'],
- spoon:['Beware the wooden spoon.','A spoon looms in the glass.','Something wooden rattles in the dark.','The last-place shadow lingers near.','Keep one eye on the bottom of the table.']};
-const CB_SAY={draft:'Pick again, and the ball will show you the season that follows.',
- lineups:'Had every lineup been chosen wisely, every single week… behold the table that might have been.',
- schedules:'The fixture list is fate. Trade your fate for another’s and see how you would have fared.',
- formats:'Change the rules of the game, and watch the table rearrange itself.',
- trades:'Some deals are best undone. Gaze within, and see the season without one.',
- prophecy:'The mists part. Here is what the ball sees for each of you.'};
+ crown:['I see a trophy. I also see you never shutting up about it.','Gold in the glass. Your friends will hate you by February.','The stars bow. They’d rather not, but rules are rules.','A parade forms in the mist. Nobody asked for it.','The spirits are engraving your name, and spelling it wrong out of spite.'],
+ safe:['Your ticket is punched. Try not to choke on it.','The playoffs are written in the stars. So is your first-round exit.','You’re in. Enjoy it while it lasts.','Safe, for now. The ball has seen you play in December.','A seat at the table is yours. The table is on fire.'],
+ gone:['Your season is dead. The ball went to the funeral. Nobody else did.','I see a draft board, and a long winter of excuses.','It’s over. The ball recommends a hobby.','The glass shows you watching other people’s playoffs. Alone.','Eliminated. The spirits are embarrassed to know you.'],
+ bright:['The path is bright. Your opponents’ paths are on fire.','The cards say yes. They also say you didn’t earn it.','Fortune smiles on you. She’s lying, but she smiles.','The omens are kind. Don’t start your kicker in the flex.','Clear skies ahead. You’ll still find a way to blow it.'],
+ coin:['A coin spins in the air. It knows something you don’t.','Half these futures end in glory. The other half in therapy.','The scales tip your way. Your lineup will tip them back.','Hope is strong in this one. Hope is a liar.','Two roads: the playoffs, or public humiliation.'],
+ ajar:['The door is ajar. Your roster isn’t fit to walk through it.','A narrow path through the fog, paved with other people’s losses.','You need help. In more ways than the ball can list.','The stars need your rivals to collapse. They’ve done it before.','Something flickers. Either hope or a smoke alarm.'],
+ miracle:['Only a miracle helps now, and miracles have seen your roster.','The spirits are laughing. At you, specifically.','There is a path. It runs through four upsets and a clerical error.','Light a candle. Light the whole church.','The ball sees a chance so small it needs glasses.'],
+ winter:['The ball sees a long, cold, deserved winter.','The mist has made up its mind, and it’s laughing.','I see a season ending, and a group chat roasting you.','The spirits have moved on. So should you.','Winter came early. It brought shame.'],
+ spare:['The glass hums, then sighs at your roster.','The cards shuffle themselves out of pity.','I see a number. It’s your points against, and it’s hilarious.','The incense refuses to comment on your trades.','The spirits asked for more data, saw your lineup, and withdrew the request.','Fate has left you on read.','The tea leaves spell something unprintable about your QB.','The ball refuses to look at your bench. It has standards.','A raven lands, looks at your roster, and leaves in disgust.','The candle flickers in a way that says start someone else.','The orb fogs up. Second-hand embarrassment.','I see waivers in your future. Desperate ones.'],
+ spoon:['Beware the wooden spoon. It’s heading your way.','A spoon looms in the glass, polished, with your name on it.','Something wooden rattles in the dark. It knows where you live.','The last-place shadow is already measuring you for the spoon.','Last place is calling. Pick up.']};
+const CB_SAY={draft:'Pick again, and see exactly how badly you blew it.',
+ lineups:'Had every lineup been set by someone competent… behold the table that might have been.',
+ schedules:'Blame the schedule if you like. The ball will tell you whether you’re allowed to.',
+ formats:'Change the rules, and see who’s only good because of them.',
+ trades:'Some deals should be undone. Some should be investigated.',
+ prophecy:'The mists part. Brace yourselves.'};
 function crystalBall(){return `<svg class="cb-ball" viewBox="0 0 120 132" aria-hidden="true"><defs><radialGradient id="cbg" cx="38%" cy="32%" r="70%"><stop offset="0" stop-color="#f3e8ff"/><stop offset=".3" stop-color="#b794f6"/><stop offset=".75" stop-color="#5b34b0"/><stop offset="1" stop-color="#26105a"/></radialGradient><radialGradient id="cbw" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#c4a6ff" stop-opacity=".55"/><stop offset="1" stop-color="#c4a6ff" stop-opacity="0"/></radialGradient></defs>
  <circle cx="60" cy="58" r="58" fill="url(#cbw)"/><circle cx="60" cy="58" r="44" fill="url(#cbg)"/>
  <ellipse cx="62" cy="64" rx="15" ry="9" transform="rotate(-30 62 64)" fill="#8C4A24" opacity=".7"/><path d="M56 69l12-10M58 62l3 3M61 60l3 3" stroke="#f3e8ff" stroke-width="1.4" stroke-linecap="round" opacity=".8"/>
