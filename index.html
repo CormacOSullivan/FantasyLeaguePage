@@ -2171,24 +2171,26 @@ function optimalTW(r,w){
  return S._opt[key]={tot:isFinite(best)?best:0,picks:bestPick.filter(Boolean)};
 }
 // Exact clinch and elimination: every win-loss outcome of the games left, tiebreaks assumed lost (or won).
-function exactRace(locks){
+function exactRace(locks,asOf){
  // locks: results picked in the playoff machine ("week:a:b" -> winner); picked games are settled, the rest are enumerated
- const LK=locks||{},sig=Object.keys(LK).sort().map(k=>k+'>'+LK[k]).join('|');S._exL=S._exL||{};
+ // asOf: check the race as it stood after that week (for the "After week N" line), with every later week still to play
+ const DR=asOf!=null?S.doneReg.filter(w=>w<=asOf):S.doneReg,RR=asOf!=null?[...S.doneReg.filter(w=>w>asOf),...S.remReg]:S.remReg;
+ const LK=locks||{},sig=(asOf!=null?'@'+asOf+'|':'')+Object.keys(LK).sort().map(k=>k+'>'+LK[k]).join('|');S._exL=S._exL||{};
  if(!sig){if(S._ex!==undefined)return S._ex}else if(sig in S._exL)return S._exL[sig];
  const done=v=>sig?(S._exL[sig]=v):(S._ex=v);
- if(S.median||S.nPO<2||!S.remReg.length)return done(null);
- const all=[];for(const w of S.remReg)for(const g of S.SCHED[w]||[])all.push({w,a:g.a,b:g.b,key:`${w}:${g.a}:${g.b}`});
- const sched=S.remReg.every(w=>(S.SCHED[w]||[]).length);
+ if(S.median||S.nPO<2||!RR.length)return done(null);
+ const all=[];for(const w of RR)for(const g of S.SCHED[w]||[])all.push({w,a:g.a,b:g.b,key:`${w}:${g.a}:${g.b}`});
+ const sched=RR.every(w=>(S.SCHED[w]||[]).length);
  const games=all.filter(g=>LK[g.key]==null||(+LK[g.key]!==g.a&&+LK[g.key]!==g.b));
  if(!sched||!all.length||games.length>18)return done(null);
- const T=results((r,w)=>S.SC[r][w],S.doneReg),R=S.rids,N=R.length,idx={};R.forEach((r,i)=>idx[r]=i);
+ const T=results((r,w)=>S.SC[r][w],DR),R=S.rids,N=R.length,idx={};R.forEach((r,i)=>idx[r]=i);
  const base=R.map(r=>T[r].wv);for(const g of all){const L=LK[g.key];if(L!=null&&(+L===g.a||+L===g.b))base[idx[+L]]++}
  // ties on wins go to points for. A tie only counts against a team if the other side could realistically
  // catch up on points: the gap is within (best week - worst week this season) x weeks left.
- const scs=[];for(const w of S.doneAll)for(const r of R){const v=S.SC[r][w];if(v>0)scs.push(v)}
- const reach=scs.length>1?(Math.max(...scs)-Math.min(...scs))*S.remReg.length:Infinity;
+ const scs=[];for(const w of DR)for(const r of R){const v=S.SC[r][w];if(v>0)scs.push(v)}
+ const reach=scs.length>1?(Math.max(...scs)-Math.min(...scs))*RR.length:Infinity;
  const tb=new Float64Array(N);{const o=R.map((r,i)=>({i,pf:T[r].pf})).sort((a,b)=>a.pf-b.pf);let cl=0;o.forEach((x,k)=>{if(k&&x.pf-o[k-1].pf>reach)cl++;tb[x.i]=cl});for(let i=0;i<N;i++)tb[i]=tb[i]/(cl+1)*.4}
- const G=games.length,nPO=Math.min(S.nPO,N),nBye=2**Math.ceil(Math.log2(nPO))-nPO,nw=S.remReg[0],first={};
+ const G=games.length,nPO=Math.min(S.nPO,N),nBye=2**Math.ceil(Math.log2(nPO))-nPO,nw=RR[0],first={};
  games.forEach((g,k)=>{if(g.w===nw){first[g.a]=k;first[g.b]=k}});
  const st=R.map(()=>({inn:true,out:true,byeIn:true,byeOut:true,winSure:true,losePossible:false}));
  const wins=new Float64Array(N);
@@ -2633,6 +2635,8 @@ function vNext(){
  if(sim&&!isPO){
   const ex=exactRace(),prevW=S.doneReg.length>1?S.doneReg.at(-2):null;
   const prev=prevW!=null?simulate({n:4000,model,asOf:prevW,seed:11}):null;
+  // only worth the exact check (slower: more games left back then) when some team was at the extremes
+  const exPrev=prev&&S.rids.some(r=>prev.T[r].po>=.9995||prev.T[r].po<.0005)?exactRace(null,prevW):null;
   const rows=[...S.rids].sort((a,b)=>sim.T[b].po-sim.T[a].po||(st.by[a]?st.by[a].seed:99)-(st.by[b]?st.by[b].seed:99));
   const gameFor=r=>stakes.find(x=>x.g.a===r||x.g.b===r);
   const nBye=2**Math.ceil(Math.log2(S.nPO))-S.nPO;
@@ -2647,7 +2651,7 @@ function vNext(){
    const val=oddsLabel(r,T.po,ex),w2=E&&E.clinched?100:E&&E.eliminated?0:T.po*100;
    const bits=[];if(opp!=null&&c&&c.win!=null&&c.lose!=null&&!(E&&(E.clinched||E.eliminated)))bits.push(`Week ${w} v ${esc(tname(opp))}: win ${E&&E.winIn?(THEME==='weasel'?'Championship':'clinched'):pc1(c.win)}, lose ${E&&E.loseOut?(THEME==='weasel'?'Toilet Cup':'eliminated'):pc1(c.lose)}`);
    if(nBye&&!(E&&E.eliminated))bits.push(`${E&&E.byeClinched?'Bye clinched':E&&E.byeGone?'Bye out of reach':'Bye '+pc1(T.bye)}`);
-   if(prev)bits.push(`After week ${prevW}: ${pc1(prev.T[r].po)}`);
+   if(prev){const P=exPrev&&exPrev.teams[r],W=THEME==='weasel';bits.push(`After week ${prevW}: ${P&&P.clinched?(W?'already in the Championship':'already clinched'):P&&P.eliminated?(W?'already Toilet Cup bound':'already out'):pc1(prev.T[r].po)}`)}
    return `<div class="gl"><div class="gl-head"><span class="gl-name">${esc(tname(r))}<small>${esc(S.T[r].sub)}</small>${tag}</span><span class="gl-rec">${st.by[r]?esc(st.by[r].rec):''}</span></div><div class="gl-track"><span class="gl-rail"><i style="width:${w2.toFixed(1)}%"></i></span><span class="gl-val">${val}</span></div>${bits.length?`<ul class="gl-sub gl-list">${bits.map(b=>`<li>${b}</li>`).join('')}</ul>`:''}</div>`}).join('')}</div>`);
   const need=r=>{const T=sim.T[r],E=ex&&ex.teams[r],x=gameFor(r),c=x?(x.g.a===r?x.ca:x.cb):null,opp=x?(x.g.a===r?x.g.b:x.g.a):null;
    if(E&&E.clinched)return `Clinched${E.byeClinched?', with a bye':nBye?`. Bye chance ${pc1(T.bye)}`:''}. Title odds ${pc1(T.ch)}.`;
