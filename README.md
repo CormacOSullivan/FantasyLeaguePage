@@ -35,6 +35,8 @@ The GIF and player-list jobs only change data files, so they commit to `main` di
 - `scripts/fetch-gifs.mjs` and `.github/workflows/gifs.yml`: the job that builds `gifs.json`
 - `players.json`: a slim copy of Sleeper's player list, rebuilt daily by `scripts/fetch-players.mjs`
   and `.github/workflows/players.yml`, so phones don't download Sleeper's big list or store it
+- `home-league.json`: the league the bare link opens. Written by `scripts/find-home-league.mjs`;
+  add a `SLEEPER_USER` repository secret and the daily player job keeps it on each new season's league
 - `ball-head.webp`: the head in the Crystal ball (Weasels-themed leagues only)
 - `tests/`: the site tests and their made-up league data; `.github/workflows/publish.yml` runs them
 - `.nojekyll`: tells GitHub Pages to serve the files as-is

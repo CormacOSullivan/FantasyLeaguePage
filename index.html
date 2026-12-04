@@ -565,8 +565,8 @@ details.how div{color:var(--ink-2);max-width:75ch;font-size:15px}
 <script>
 {
 const API='https://api.sleeper.app/v1';
-const DEFAULT_USER='Doncitrique';
-// the bare link looks up DEFAULT_USER's leagues and opens the one whose name matches this
+// the bare link opens the league named in home-league.json (written by the publish job); a username
+// lookup that finds several leagues opens the one whose name matches this
 const HOME_LEAGUE=/w[ea]{1,2}s[ea]{1,2}l|weasle/i;
 let ME_AUTO=false;
 let QS;try{QS=new URLSearchParams(location.search)}catch(e){QS=new URLSearchParams()}
@@ -626,6 +626,7 @@ async function loadPlayers(){
 function expandPlayers(p){const o={};for(const id in p){const a=p[id];o[id]={n:a[0],pos:a[1],team:a[2],inj:a[3],fp:a[4]?a[4].split('/'):[a[1]],age:a[5],exp:a[6],body:a[7]||''}}return o}
 
 /* ---------------- finder ---------------- */
+async function homeLeague(){if(!/^https?:$/.test(location.protocol))return null;try{const r=await fetch('home-league.json',{cache:'no-cache'});if(r.ok){const d=await r.json();return d&&d.id?String(d.id).replace(/\D/g,''):null}}catch(e){}return null}
 async function findLeagues(auto){
  const u=$('#uname').value.trim(),season=$('#season').value,box=$('#leagueList');
  if(!u){box.innerHTML='<p class="note warn">Enter a Sleeper username first.</p>';openSettings(true);return}
@@ -1078,6 +1079,7 @@ const NAV=[
  ['teams','Teams','One team at a time: roster, form, head to head'],
  ['whatif','Crystal ball','What-ifs: other schedules, perfect lineups, redraft, undone trades'],
  ['moves','Economy','The league economy: trades, waivers, free agents and FAAB'],
+ ['medbay','Medical bay','Every rostered player on the injury report'],
  ['players','Players','The best free agents, and every player’s points in your league’s scoring'],
  ['draft','Draft','Draft board, grades, steals and regrets'],
  ['history','History','Champions and all-time records']];
@@ -1132,7 +1134,7 @@ function render(){
  document.querySelectorAll('#tabs a,#menuGrid a').forEach(a=>a.dataset.tab===UI.tab?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
  for(const k in TB)delete TB[k];for(const k in CH)delete CH[k];
  HERO=null;
- const f={week:vWeek,next:vNext,season:vSeason,standings:vStandings,teams:vTeams,players:vPlayers,draft:vDraft,whatif:vWhatIf,moves:vTx,playoffs:vPlayoffs,history:vHistory}[UI.tab];
+ const f={week:vWeek,next:vNext,season:vSeason,standings:vStandings,teams:vTeams,players:vPlayers,draft:vDraft,whatif:vWhatIf,moves:vTx,medbay:vMedbay,playoffs:vPlayoffs,history:vHistory}[UI.tab];
  let h;try{h=f()}catch(e){console.error(e);h=`<p class="note warn">${wzOops()}This section hit an error: ${esc(e.message)}</p>`}
  const d=PAGE_HERO[UI.tab];
  setHero(HERO||(d?{title:d[0],intro:typeof d[1]==='function'?d[1]():d[1]}:null));
@@ -1189,7 +1191,7 @@ function abbrs(R){
 const ZM={},ZMAX=2.5,zof=el=>el._z||1;
 const zparts=box=>{const pan=box.querySelector('.zpan'),sz=pan.firstElementChild;return {pan,sz,el:sz.firstElementChild}};
 function zoomify(root){
- const cnt={},coarse=matchMedia('(pointer:coarse)').matches,hint=(THEME==='weasel'?'Beady eyes? ':'Eyes as bad as your drafting? ')+(coarse?'Pinch to zoom':'Zoom in');
+ const cnt={},coarse=matchMedia('(pointer:coarse)').matches,hint=(THEME==='weasel'?'Blind? ':'Eyes as bad as your drafting? ')+(coarse?'Pinch to zoom':'Zoom in');
  for(const el of [...root.querySelectorAll('.scroll,.brk')]){
   if(el.parentElement.classList.contains('zsz'))continue;
   const sec=el.closest('section'),sid=(sec&&sec.id)||UI.tab;cnt[sid]=(cnt[sid]||0)+1;
@@ -1251,6 +1253,7 @@ const PAGE_HERO={
  draft:['The draft','Every pick, what it returned, and who you could have had instead.'],
  whatif:['The crystal ball','Peer into the seasons that never were: somebody else’s schedule, a perfect lineup every week, another draft pick, a trade undone.'],
  moves:['The economy','Every trade, waiver claim and FAAB dollar, and who got fleeced.'],
+ medbay:['The medical bay','Every rostered player on Sleeper’s injury report, and how worried to be.'],
  playoffs:['Road to glory','Thousands of simulated finishes, a playoff machine to pick your own results, and the bracket.'],
  history:['The history books','Every linked season: champions, runners-up and all-time manager records.']};
 const noData=()=>`<div class="load">${wzOops()}<h2>No completed weeks yet</h2><p class="lede" style="margin:auto">Once week 1 is scored this fills in. The draft pages work now if your draft is done.</p></div>`;
@@ -1284,17 +1287,17 @@ function wzSprite(px,cls,anim){
  const id='wzc'+(++wzN),shell=WZP.head.slice(0,13).map(r=>r.replace(/[^NndOoW]/g,'.'));
  let gl='';for(let y=0;y<13;y++)gl+=`M${-y} ${y}h2v1h-2zM${3-y} ${y}h1v1h-1z`;
  return `<svg class="${cls||''} wz-anim" viewBox="0 0 32 32"${px?` width="${px}" height="${px}"`:''} shape-rendering="crispEdges" aria-hidden="true" focusable="false"><defs><clipPath id="${id}">${wzPaths(shell,'#000')}</clipPath></defs>${wzPaths(WZP.body)}<g class="wz-head">${wzPaths(WZP.head)}<g clip-path="url(#${id})"><path class="wz-glint" fill="#fff" fill-opacity=".55" d="${gl}"/></g><g class="wz-shut">${pxShut(WZP.eyes,WZP.pal)}</g></g></svg>`}
-// the weasel cast: king (standings), referee (playoffs), scout (draft), banker (economy), archivist (history),
+// the weasel cast: king (standings), football player with a trophy (playoffs), scout (draft), banker (economy), archivist (history),
 // a confused weasel for errors, and 16px crowned/crying heads for the top and bottom of the table
-const PX_CAST={pal:{"k":"#141012","F":"#8a5a36","f":"#5e3b22","L":"#3a2315","C":"#f2e6cf","E":"#0e0806","H":"#ffffff","P":"#2a1512","p":"#d9879a","T":"#ffffff","Y":"#f2c14e","y":"#a8782a","R":"#c0392b","r":"#7d1f16","W":"#f6f6f0","N":"#22325a","n":"#3d5590","O":"#f07a1c","G":"#3fae6a","g":"#1f6b3e","M":"#dfe6ee","m":"#8e99a6","S":"#2c2f3a","s":"#9aa3ae","c":"#d9b07a","l":"#7a6a50","B":"#5bc0eb","X":"#7a2848","x":"#4e1830"},spr:{"king":{"rows":["..........k..k.kk.k..k..........",".........kYkkYkYYkYkkYk.........",".........kYYYYYYYYYYYYk.........",".........kYYRYYBBYYRYYk.........",".........kYYYYYYYYYYYYk.........",".......kkkyyyyyyyyyyyykkk.......","......kFFFffffffffffffFFFk......","......kFpFLFFFFFFFFFFLFpFFk.....","......kFFFFLLFFFFFFLLFFFFk.k....",".......kFFFHEFFFFFFEHFFFk.kYk...",".......kFFFEEFFFFFFEEFFFkkYRYk..",".......kFFFFFFFFFFFFFFFFkkYYYk..","........kkCCCCCFFCCCCCkk..kYk...","..........fCCCPPPPCCCk....kykf..","...........fCCCPPCCCk.....kyf...","............kCCffCCk......kyk...","..........ffkffFFffk......kyff..","............kFCCCTFk......kyk...","............kFCCCCFk......kyk...","............kFCCCCFk......kyk...","............kFCCCCFk......kyk...",".........kkkkFCCCCFkkkk...kyk...","........kWWWWWWWWWWWWWWk..kyk...","........kWWkWWkWWWkWWkWkkkkyk...","........kRRRRRRRRRRRRRRkFFFyk...",".......krRRRRRRRRRRRRRRrFFFyk...","......krrRRRRRRRRRRRRRRrFFFyk...",".....krrrRRRRRRRRRRRRRRrrrkyk...",".....krrrRRRRRRRRRRRRRRrrrkyk...",".....krrrRRRRRRRRRRRRRRrrrkyk...","....krrrrRRRRRRRRRRRRRRrrrrk....","....krrrrRRRRRRRRRRRRRRrrrrk...."],"eyes":[[11,9,2,2],[19,9,2,2]]},"ref":{"rows":["................................","............kkkkkkkk............","..........kkWWWWWWWWkk..........",".........kWWWWWWWWWWWWk.........","........kWWWWWWWWWWWWWWk........",".......kkWWWWWWWWWWWWWWkk.......","......kFSSSSSSSSSSSSSSSSFk......","......kFpFLFFFFFFFFFFLFpFFkkkkk.","......kFFFFLLFFFFFFLLFFFFklYYYYk",".......kFFFHEFFFFFFEHFFFkklYYYYk",".......kFFFEEFFFFFFEEFFFkklYYYYk",".......kFFFFFFFFFFFFFFFFkklYYYYk","........kkCCCCCFFCCCCCkk.klYYkk.","..........fCCCPPPPCCCk...klkf...","...........fCCCPPCCCk....klf....","............kCCffCCMmk...klk....","..........ffkffFFMMMk....klff...","............kFCCCTFk.....klk....","............kFCCCCFk.....klk....","............kFCCCCFk.....klk....","............kFCCCCFk....kklk....","............kFkCCCkk...kFFFk....","...........kkFCkkkFkk..kFFFk....",".........kkWSFCCCCFWSkkkFFFk....","........kSWWSSWWSSWWSSWkkklk....",".......kSSWWSSWWSSWWSSWWkklk....","......kWSSWWSSWWSSWWSSWWSklk....",".....kWWSSWWSSWWSSWWSSWWSSlk....",".....kWWSSWWSSWWSSWWSSWWSSk.....",".....kWWSSWWSSWWSSWWSSWWSSk.....","....kSWWSSWWSSWWSSWWSSWWSSWk....","....kSWWSSWWSSWWSSWWSSWWSSWk...."],"eyes":[[11,9,2,2],[19,9,2,2]]},"scout":{"rows":["................................","............kkkkkkkk............","..........kkNNNNNNNNkk..........",".........kNNNNNOONNNNNk.........","........kNNNNNNOONNNNNNk........",".......kkNNNNNNNNNNNNNNkkk......","......kFnnnnnnnnnnnnnnnnnnk.....","......kFpFLFFFFFFnnnnnnnnnk.....","......kFFFFLLFFFFFFLLFFFFk......",".......kFFFHEFFFFFFEHFFFk.......",".......kFFFEEFFFFFFEEFFFk.......",".......kFFFFFFFFFFFFFFFFk.......","........kkCCCCCFFCCCCCkk........","..........fCCCPPPPCCCf..........","...........fCCCPPCCCf...........","............kCCffCCk............","..........ffkffFFffkff..........","............kFCCCTFk............","............kFCCCCFk............","............kFCCCCFk............","............kFCCCCFk............","............kFCCCCFkk...........",".kkkkkkk...kSFCCCCFkSk..........","kccssscckkkNSFCCCCFNSkk.........","kcWWWWWckNNNSSNNNNSSNNNk........","kcWOWWWcnNNSSsSSSSSsSNNnk.......","kcWlllWcnNNNSSNNNNSSNNNnnk......","kcWWWWFFFNNNNNNNNNNNNNNnnnk.....","kcWlllFFFNNNNNNNNNNNNNNnnnk.....","kcWWWWFFFNNNNNNNNNNNNNNnnnk.....","kcWWWWWcnNNNNNNNNNNNNNNnnnnk....","kcccccccnNNNNNNNNNNNNNNnnnnk...."],"eyes":[[11,9,2,2],[19,9,2,2]]},"banker":{"rows":["................................","................................","................................","................................","........kkkkkkkkkkkkkkkk........",".......kGGGGGGGGGGGGGGGGk.......","......kFGGGGGGGGGGGGGGGGFk......","......kFpggggggggggggggpFFk.....","......kFFFFLLFFFFFFLLFFFFk......",".......kFFFHEFFFFFFEHFFFk.......",".......kFFFEEFFFFFFEEFFFk.......",".......kFFFFFFFFFFFFFFFFk.......","........kkCCCCCFFCCCCCkk........","..........fCCCPPPPCCCf..........","...........fCCCPPCCCf...........","............kCCffCCk............","..........ffkffFFffkff..........","............kFCCCTFk............","............kFCCCCFk............","............kFCCCCFk............","............kFCCCCFk......k.....","............kRCCCCRk.....kck....","...........kkFRRRRFkk...klllk...",".........kkSSFCrrCFSSkkkklllk...","..kkkkk.kSSSSWWWWWWSSSScccgcck..",".kYYYYYkSSSSSWWYWWWSSSccccgccck.",".kyYYYySSSSSSWWWWWWSSScccgcgcck.",".kYYYYYSSSSSSWWYWWWSSSccccgccck.",".kyYYYySSSSSSWWWWWWSSScccccgcck.",".kYYYYYSSSSSSWWYWWWSSScccggccck.",".kyYYYySSSSSSWWWWWWSSSScccgcck..","..kkkSSSSSSSSWWWWWWSSSSSSSSkk..."],"eyes":[[11,9,2,2],[19,9,2,2]]},"archivist":{"rows":["................................","................................","................................","................................",".............kkkkkk.............",".......kkkkkkffffffkkkkkk.......","......kFFFffffffffffffFFFk......","......kFpFFFFFFFFFFFFFFpFFk.....","......kFFFYYYYFFFFYYYYFFFk......",".......kFFYHEYYYYYYEHYFFk.......",".......kFFYEEYFFFFYEEYFFk.......",".......kFFYYYYFFFFYYYYFFk.......","........kkCCCCCFFCCCCCkk........","..........fCCCPPPPCCCf..........","...........fCCCPPCCCf...........","............kCCffCCk............","..........ffkffFFffkff..........","............kFCCCTFk......kkkk..","............kFCCCCFk.....kYYYYk.","............kFCCCCFk....kYYYYYYk","............kFCCCCFk....kYYYYYYk","............kFCCCCFk.....kYYYYk.",".......kk..kkFCCCCFkk..kk.kYYk..","......kcckkXXFCCCCFXXkkcckkYYk..","......kccCCCCCCCCCCCCCCcckkYYk..","......kccCllllllllllllCcckyyyyk.",".....kFccCCCCCCCCCCCCCCccFyyyyk.",".....kxccCllllllllllllCccxkkkk..",".....kxccCCCCCCCCCCCCCCccxk.....",".....kxccXXXXXXXXXXXXXXccxk.....","....kxxxxXXXXXXXXXXXXXXxxxxk....","....kxxxxXXXXXXXXXXXXXXxxxxk...."],"eyes":[[11,9,2,2],[19,9,2,2]]},"confused":{"rows":[".YY..................YY.","Y..Y................Y..Y","...Y...................Y","..Y...................Y.",".Y.......kkkkkk......Y..","...kkkkkkffffffkkkkkk...",".YkFFFfLffffffffLfFFFY..","..kFpFLFLFFFFFFLFLFpFFk.","..kFFFFFFFFFFFFFFFFFFk..","...kFFFHEFFFFFFEHFFFk...","...kFFFEEFFFFFFEEFFFkB..","...kFFFFFFFFFFFFFFFFkBB.","....kkCCCCCFFCCCCCkk....","......kCCCPPPPCCCk......",".......kCCCPPCCCk.......","........kCCfffCk........","........kffFfffk........","........kFCCCCFk........","........kFCCCCFk........","........kFCCCCFk........","........kFCCCCFk........","........kFCCCCFk........","........kFCCCCFk........","........kFCCCCFk........"],"eyes":[[7,9,2,2],[15,9,2,2]]},"crown16":{"rows":["....k..kk..k....","...kYkkYYkkYk...","...kYYYYYYYYk...","...kYYRYYRYYk...","...kYYYYYYYYk...",".kkkkFFFFFFkkkk.","kFFFLFFFFFFLFFFk","kFFFEFFFFFFEFFFk","kFFFFFFFFFFFFFFk",".kkFFFFFFFFFFkk.","...kCCCPPCCCk...","....kCCffCCk....",".....kCFFCk.....","......kFFk......",".......kk.......","................"],"eyes":null},"sob16":{"rows":["................","................","................","................",".....kkkkkk.....",".kkkkFFFFFFkkkk.","kFFFFLFFFFLFFFFk","kFFFEFFFFFFEFFFk","kFFFBFFFFFFBFFFk",".kkFBFFFFFFBFkk.","..kBCCCPPCCCBk..","...kkCCffCCkk...",".....kfFFfk.....","......kFFk......",".......kk.......","................"],"eyes":null}}};
+const PX_CAST={pal:{"k":"#141012","F":"#8a5a36","f":"#5e3b22","L":"#3a2315","C":"#f2e6cf","E":"#0e0806","H":"#ffffff","P":"#2a1512","p":"#d9879a","T":"#ffffff","Y":"#f2c14e","y":"#a8782a","R":"#c0392b","r":"#7d1f16","W":"#f6f6f0","N":"#22325a","n":"#3d5590","O":"#f07a1c","G":"#3fae6a","g":"#1f6b3e","S":"#2c2f3a","s":"#9aa3ae","c":"#d9b07a","l":"#7a6a50","B":"#5bc0eb","X":"#7a2848","x":"#4e1830"},spr:{"king":{"rows":["..........k..k.kk.k..k..........",".........kYkkYkYYkYkkYk.........",".........kYYYYYYYYYYYYk.........",".........kYYRYYBBYYRYYk.........",".........kYYYYYYYYYYYYk.........",".......kkkyyyyyyyyyyyykkk.......","......kFFFffffffffffffFFFk......","......kFpFLFFFFFFFFFFLFpFFk.....","......kFFFFLLFFFFFFLLFFFFk.k....",".......kFFFHEFFFFFFEHFFFk.kYk...",".......kFFFEEFFFFFFEEFFFkkYRYk..",".......kFFFFFFFFFFFFFFFFkkYYYk..","........kkCCCCCFFCCCCCkk..kYk...","..........fCCCPPPPCCCk....kykf..","...........fCCCPPCCCk.....kyf...","............kCCffCCk......kyk...","..........ffkffFFffk......kyff..","............kFCCCTFk......kyk...","............kFCCCCFk......kyk...","............kFCCCCFk......kyk...","............kFCCCCFk......kyk...",".........kkkkFCCCCFkkkk...kyk...","........kWWWWWWWWWWWWWWk..kyk...","........kWWkWWkWWWkWWkWkkkkyk...","........kRRRRRRRRRRRRRRkFFFyk...",".......krRRRRRRRRRRRRRRrFFFyk...","......krrRRRRRRRRRRRRRRrFFFyk...",".....krrrRRRRRRRRRRRRRRrrrkyk...",".....krrrRRRRRRRRRRRRRRrrrkyk...",".....krrrRRRRRRRRRRRRRRrrrkyk...","....krrrrRRRRRRRRRRRRRRrrrrk....","....krrrrRRRRRRRRRRRRRRrrrrk...."],"eyes":[[11,9,2,2],[19,9,2,2]]},"scout":{"rows":["................................","............kkkkkkkk............","..........kkNNNNNNNNkk..........",".........kNNNNNOONNNNNk.........","........kNNNNNNOONNNNNNk........",".......kkNNNNNNNNNNNNNNkkk......","......kFnnnnnnnnnnnnnnnnnnk.....","......kFpFLFFFFFFnnnnnnnnnk.....","......kFFFFLLFFFFFFLLFFFFk......",".......kFFFHEFFFFFFEHFFFk.......",".......kFFFEEFFFFFFEEFFFk.......",".......kFFFFFFFFFFFFFFFFk.......","........kkCCCCCFFCCCCCkk........","..........fCCCPPPPCCCf..........","...........fCCCPPCCCf...........","............kCCffCCk............","..........ffkffFFffkff..........","............kFCCCTFk............","............kFCCCCFk............","............kFCCCCFk............","............kFCCCCFk............","............kFCCCCFkk...........",".kkkkkkk...kSFCCCCFkSk..........","kccssscckkkNSFCCCCFNSkk.........","kcWWWWWckNNNSSNNNNSSNNNk........","kcWOWWWcnNNSSsSSSSSsSNNnk.......","kcWlllWcnNNNSSNNNNSSNNNnnk......","kcWWWWFFFNNNNNNNNNNNNNNnnnk.....","kcWlllFFFNNNNNNNNNNNNNNnnnk.....","kcWWWWFFFNNNNNNNNNNNNNNnnnk.....","kcWWWWWcnNNNNNNNNNNNNNNnnnnk....","kcccccccnNNNNNNNNNNNNNNnnnnk...."],"eyes":[[11,9,2,2],[19,9,2,2]]},"banker":{"rows":["................................","................................","................................","................................","........kkkkkkkkkkkkkkkk........",".......kGGGGGGGGGGGGGGGGk.......","......kFGGGGGGGGGGGGGGGGFk......","......kFpggggggggggggggpFFk.....","......kFFFFLLFFFFFFLLFFFFk......",".......kFFFHEFFFFFFEHFFFk.......",".......kFFFEEFFFFFFEEFFFk.......",".......kFFFFFFFFFFFFFFFFk.......","........kkCCCCCFFCCCCCkk........","..........fCCCPPPPCCCf..........","...........fCCCPPCCCf...........","............kCCffCCk............","..........ffkffFFffkff..........","............kFCCCTFk............","............kFCCCCFk............","............kFCCCCFk............","............kFCCCCFk......k.....","............kRCCCCRk.....kck....","...........kkFRRRRFkk...klllk...",".........kkSSFCrrCFSSkkkklllk...","..kkkkk.kSSSSWWWWWWSSSScccgcck..",".kYYYYYkSSSSSWWYWWWSSSccccgccck.",".kyYYYySSSSSSWWWWWWSSScccgcgcck.",".kYYYYYSSSSSSWWYWWWSSSccccgccck.",".kyYYYySSSSSSWWWWWWSSScccccgcck.",".kYYYYYSSSSSSWWYWWWSSScccggccck.",".kyYYYySSSSSSWWWWWWSSSScccgcck..","..kkkSSSSSSSSWWWWWWSSSSSSSSkk..."],"eyes":[[11,9,2,2],[19,9,2,2]]},"archivist":{"rows":["................................","................................","................................","................................",".............kkkkkk.............",".......kkkkkkffffffkkkkkk.......","......kFFFffffffffffffFFFk......","......kFpFFFFFFFFFFFFFFpFFk.....","......kFFFYYYYFFFFYYYYFFFk......",".......kFFYHEYYYYYYEHYFFk.......",".......kFFYEEYFFFFYEEYFFk.......",".......kFFYYYYFFFFYYYYFFk.......","........kkCCCCCFFCCCCCkk........","..........fCCCPPPPCCCf..........","...........fCCCPPCCCf...........","............kCCffCCk............","..........ffkffFFffkff..........","............kFCCCTFk......kkkk..","............kFCCCCFk.....kYYYYk.","............kFCCCCFk....kYYYYYYk","............kFCCCCFk....kYYYYYYk","............kFCCCCFk.....kYYYYk.",".......kk..kkFCCCCFkk..kk.kYYk..","......kcckkXXFCCCCFXXkkcckkYYk..","......kccCCCCCCCCCCCCCCcckkYYk..","......kccCllllllllllllCcckyyyyk.",".....kFccCCCCCCCCCCCCCCccFyyyyk.",".....kxccCllllllllllllCccxkkkk..",".....kxccCCCCCCCCCCCCCCccxk.....",".....kxccXXXXXXXXXXXXXXccxk.....","....kxxxxXXXXXXXXXXXXXXxxxxk....","....kxxxxXXXXXXXXXXXXXXxxxxk...."],"eyes":[[11,9,2,2],[19,9,2,2]]},"confused":{"rows":[".YY..................YY.","Y..Y................Y..Y","...Y...................Y","..Y...................Y.",".Y.......kkkkkk......Y..","...kkkkkkffffffkkkkkk...",".YkFFFfLffffffffLfFFFY..","..kFpFLFLFFFFFFLFLFpFFk.","..kFFFFFFFFFFFFFFFFFFk..","...kFFFHEFFFFFFEHFFFk...","...kFFFEEFFFFFFEEFFFkB..","...kFFFFFFFFFFFFFFFFkBB.","....kkCCCCCFFCCCCCkk....","......kCCCPPPPCCCk......",".......kCCCPPCCCk.......","........kCCfffCk........","........kffFfffk........","........kFCCCCFk........","........kFCCCCFk........","........kFCCCCFk........","........kFCCCCFk........","........kFCCCCFk........","........kFCCCCFk........","........kFCCCCFk........"],"eyes":[[7,9,2,2],[15,9,2,2]]},"crown16":{"rows":["....k..kk..k....","...kYkkYYkkYk...","...kYYYYYYYYk...","...kYYRYYRYYk...","...kYYYYYYYYk...",".kkkkFFFFFFkkkk.","kFFFLFFFFFFLFFFk","kFFFEFFFFFFEFFFk","kFFFFFFFFFFFFFFk",".kkFFFFFFFFFFkk.","...kCCCPPCCCk...","....kCCffCCk....",".....kCFFCk.....","......kFFk......",".......kk.......","................"],"eyes":null},"sob16":{"rows":["................","................","................","................",".....kkkkkk.....",".kkkkFFFFFFkkkk.","kFFFFLFFFFLFFFFk","kFFFEFFFFFFEFFFk","kFFFBFFFFFFBFFFk",".kkFBFFFFFFBFkk.","..kBCCCPPCCCBk..","...kkCCffCCkk...",".....kfFFfk.....","......kFFk......",".......kk.......","................"],"eyes":null},"champ":{"rows":["......................kkkkkkkkk.",".....................kYYYYYYYYYk",".....................kkYYYYYYkkk","....................kYYYWYYYYYkY","...........kkkkkk...kYYYWYYYYYkY",".....kkkkkkffffffkkkkkYYYYYYYYYk","....kFFFffffffffffffFFFYYYYYYkk.","....kFpFLFFFFFFFFFFLFpFFyyyyk...","....kFFFFLLFFFFFFLLFFFFkkYYYk...",".....kFFFHEFFFFFFEHFFFk.kYYYk...",".....kFFFEEFFFFFFEEFFFkkyyyyyk..",".....kFFFSSFFFFFFSSFFFkkyyyyyk..","......kkCCCCCFFCCCCCkk..kFFkk...","........fCCCPPPPCCCk...kFFFFkf..",".........fCCCPPCCCk....kNFFNf...","..........kCCffCCk.....kNNNNk...","........ffkffFFffk.....kNNNNff..","..........kFCCCTFk.....kNNNNk...","..........kFCCCCFk.....kNNNNk...","..........kFCCCCFk.....kNNNNk...","..........kFCCCCFkk....kNNNNk...","........kkkFCCCCFNNkkk.kNNNNk...","......kkOOOFCCCCFOOOOOkkNNNNk...",".....kNNNNNNNNNNNNNNNNNNNNNNk...","....knNNNNNNNNNWNNNNNNNNNkkk....","...knnNNNNNNNNWWNNNNNNNNNnk.....","..knnnNNNNNNNNNWNNNNNNNNNnnk....","..knnnNNNNNNNNNWNNNNNNNNNnnk....",".knnnnNNNNNNNNWWWNNNNNNNNnnnk...",".knnnnNNNNNNNNNNNNNNNNNNNnnnk...",".knnnnNNNNNNNNNNNNNNNNNNNnnnk...","knnnnnNNNNNNNNNNNNNNNNNNNnnnnk.."],"eyes":[[9,9,2,2],[17,9,2,2]]}}};
 function castSprite(name,cls,anim,px){const d=PX_CAST.spr[name],W=d.rows[0].length,H=d.rows.length;
  const shut=anim&&d.eyes?`<g class="px-shut">${pxShut(d.eyes,PX_CAST.pal)}</g>`:'';
  return `<svg class="${cls||''}${anim?' px-anim':''}" viewBox="0 0 ${W} ${H}"${px?` width="${px}" height="${px*H/W}"`:''} shape-rendering="crispEdges" aria-hidden="true" focusable="false">${pxPaths(d.rows,PX_CAST.pal)}${shut}</svg>`}
 // the big header weasel for each page (weasel-themed leagues only); w is the sprite's width in pixels
 function heroArt(tab){
  if(tab==='whatif')return {html:crystalBall(),w:48};
- if(tab==='teams')return {html:pixelNurse(),w:24};
- const k={standings:'king',playoffs:'ref',draft:'scout',moves:'banker',history:'archivist'}[tab];
+ if(tab==='medbay')return {html:pixelNurse(),w:24};
+ const k={standings:'king',playoffs:'champ',draft:'scout',moves:'banker',history:'archivist'}[tab];
  return k?{html:castSprite(k,'',true),w:32}:{html:wzSprite(0,'',true),w:32};
 }
 const wzOops=()=>THEME==='weasel'?castSprite('confused','wz-oops',true,48):'';
@@ -1365,7 +1368,7 @@ const gifsOn=()=>!!(GIFS&&GIFS.pool&&Object.keys(GIFS.pool).length);
 async function loadGifs(){
  if(window.__GIFS__)GIFS=window.__GIFS__;
  else if(/^https?:$/.test(location.protocol)){try{const r=await fetch('gifs.json',{cache:'no-cache'});if(r.ok)GIFS=await r.json()}catch(e){}}
- if(gifsOn()&&S&&UI.tab==='week')render();
+ if(gifsOn()&&S&&(UI.tab==='week'||UI.tab==='next'))rerenderKeep();
 }
 const hashStr=t=>{let h=2166136261;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0};
 function gifOptions(w,id){
@@ -1381,7 +1384,7 @@ function memeSlot(w,slot,D,z){
 }
 function fillGifs(root){if(gifsOn()&&S)root.querySelectorAll('figure.meme[data-gs]').forEach(gifInto)}
 function gifInto(f){
- const w=f.dataset.w,id=f.dataset.gs,L=gifOptions(w,id);if(!L.length)return;
+ const w=f.dataset.w,id=f.dataset.gs,L=f.dataset.gid?[f.dataset.gid]:gifOptions(w,id);if(!L.length)return;
  const g=GIFS.pool[id][L[0]];if(!g)return;
  const box=f.querySelector('.meme-img');
  box.querySelectorAll('.gifm').forEach(x=>x.remove());
@@ -1737,7 +1740,7 @@ function vPlayoffs(){
  const exPO=exactRace(sm.locks);
  const rows=S.rids.map(r=>({r,rec:st.by[r]?st.by[r].rec:'0-0',...sim.T[r],proj:sim.T[r].wins}));
  const cols=[{k:'r',l:'Team',f:v=>tcell(v,false),s:x=>tname(x.r)},{k:'rec',l:'Now',s:x=>st.by[x.r]?st.by[x.r].wv:0},{k:'proj',l:'Proj. wins',num:true,f:v=>fx(v)},
-  {k:'po',l:'Playoffs',num:true,f:(v,x)=>{const E=exPO&&exPO.teams[x.r];return E&&E.clinched?'<span class="badge ok">IN</span>':E&&E.eliminated?'<span class="badge out">OUT</span>':pc1(v)},
+  {k:'po',l:'Playoffs',num:true,f:(v,x)=>{const E=exPO&&exPO.teams[x.r];return E&&E.clinched?'<span class="badge ok">Clinched</span>':E&&E.eliminated?'<span class="badge out">Eliminated</span>':pc1(v)},
    s:x=>{const E=exPO&&exPO.teams[x.r];return (E&&E.clinched?2:E&&E.eliminated?-1:x.po)+x.ch*1e-3+(x.proj||0)*1e-6}}];
  if(byes)cols.push({k:'bye',l:'Bye',num:true,f:v=>pc(v)});
  cols.push({k:'seed',l:'Seed odds (1 → '+S.N+')',f:v=>`<span class="seedd">${v.map((p,i)=>`<i class="hv" style="--v:${Math.min(1,p*1.6).toFixed(3)};${i===S.nPO-1?'margin-right:6px':''}" data-tip="Seed ${i+1}: ${pc(p)}"></i>`).join('')}</span>`,s:x=>x.seed.reduce((a,p,i)=>a+p*i,0)},
@@ -1798,14 +1801,14 @@ async function loadLive(){
   for(const ev of (d&&d.events)||[]){const c0=(ev.competitions||[])[0]||{},st=ev.status||c0.status||{},state=(st.type&&st.type.state)||'pre',per=+st.period||0,clk=+st.clock||0;
    const rem=state==='post'?0:state==='pre'?1:per>4?0:Math.max(0,Math.min(1,((4-per)*900+clk)/3600));
    for(const c of c0.competitors||[]){const ab=c.team&&c.team.abbreviation;if(ab)T[ESPN2SLEEPER[ab]||ab]={st:state,rem}}}
-  if(S!==s0||!Object.keys(T).length)return;S.live={w,T};if(UI.tab==='next')rerenderKeep()}catch(e){}
+  if(S!==s0||!Object.keys(T).length)return;S.live={w,T};S.liveAt=Date.now();if(UI.tab==='next')rerenderKeep()}catch(e){}
 }
 // Re-fetch this week's scores from Sleeper (every minute while games are on and the page is open)
 async function refreshLive(){
  const s0=S,w=S&&S.curWeek;if(!w)return;
  try{const ms=await j(`${API}/league/${S.league.league_id}/matchups/${w}`);if(S!==s0||!Array.isArray(ms))return;
   for(const m of ms){const x=S.MP[w]&&S.MP[w][m.roster_id];if(!x)continue;x.pts=m.custom_points!=null?+m.custom_points:+(m.points||0);x.sp=m.starters_points||x.sp;x.pp=m.players_points||x.pp;x.starters=m.starters||x.starters;x.players=m.players||x.players}
-  S._tp={}}catch(e){}
+  S._tp={};S.liveAt=Date.now()}catch(e){}
  await loadLive();if(UI.tab==='next')rerenderKeep();
 }
 let liveTimer=null;
@@ -1819,6 +1822,37 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S&&UI.tab
 // re-render without losing the scroll position or which box scores are open
 function rerenderKeep(){const y=scrollY,open=[...document.querySelectorAll('#view details[data-k][open]')].map(d=>d.dataset.k);render();open.forEach(k=>{const d=document.querySelector(`#view details[data-k="${k}"]`);if(d)d.open=true});scrollTo(0,y)}
 // points so far, plus Sleeper's projection for whatever each starter still has to play
+// the live summary: what's happening right now, rebuilt on every refresh while games are on
+const LIVE_QUIPS={
+ lead:['Already measuring the trophy cabinet.','Running up the score. Classy.','The rest of you are playing for second.'],
+ close:['Pacemakers at the ready.','Nobody breathe.','This comes down to a kicker. Pray.'],
+ blow:['Call it. Time of death: now.','Mercy rule, please.','Somebody start drafting the apology.'],
+ boom:['Single-handedly ruining someone’s weekend.','Carrying a roster full of passengers.','Start them every week. Oh wait.'],
+ bust:['Bench them. Forever.','Projected like a star, played like a traffic cone.','Started with confidence. Mistakes were made.']};
+function liveCard(w,cat,e,title,who,stat,quip,key){
+ const P=GIFS&&GIFS.pool&&GIFS.pool[cat],ids=P?Object.keys(P).sort():[],gid=ids.length?ids[hashStr(`${S.league.season}|${w}|${cat}|${key}`)%ids.length]:'';
+ return `<figure class="meme" data-gs="${cat}" data-w="${w}"${gid?` data-gid="${gid}"`:''}><div class="meme-img" role="img" aria-label="${esc(title)}: reaction GIF"><span class="mq-e" aria-hidden="true">${e}</span></div><figcaption><span class="prize-tag">${e} ${esc(title)}</span><b class="prize-who">${who}</b><span class="prize-stat">${esc(stat)} · ${esc(quip)}</span></figcaption></figure>`}
+function liveSummary(w,stakes,LT,P){
+ const L=S.live&&S.live.w===w?S.live.T:null,n=tname,cards=[],quip=(k,key)=>LIVE_QUIPS[k][hashStr(`${w}|${k}|${key}`)%LIVE_QUIPS[k].length];
+ const left=r=>{const m=S.MP[w][r];return m.starters.filter((p,i)=>p&&p!=='0'&&(L&&L[teamOf(p)]?L[teamOf(p)].rem>0:(m.sp[i]||0)===0)).length};
+ const tms=S.rids.filter(r=>LT[r]).sort((a,b)=>LT[b].pts-LT[a].pts);
+ if(!tms.length||!(LT[tms[0]].pts>0))return '';
+ const top=tms[0];
+ cards.push(liveCard(w,'live_lead','👑','Top score so far',esc(n(top)),`${fx(LT[top].pts,2)}, ${left(top)} still to play`,quip('lead',top),top));
+ const gs=stakes.filter(x=>LT[x.g.a]&&LT[x.g.b]&&(LT[x.g.a].pts>0||LT[x.g.b].pts>0));
+ const side=(x,r)=>r===x.g.a?x.p:1-x.p,ahead=x=>LT[x.g.a].pts>=LT[x.g.b].pts?x.g.a:x.g.b,behind=x=>ahead(x)===x.g.a?x.g.b:x.g.a;
+ const close=[...gs].sort((a,b)=>Math.abs(a.p-.5)-Math.abs(b.p-.5))[0];
+ if(close){const a=ahead(close),b=behind(close);cards.push(liveCard(w,'live_close','😬','Nail-biter',`${esc(n(a))} v ${esc(n(b))}`,`${fx(LT[a].pts,2)} to ${fx(LT[b].pts,2)}, ${pc(side(close,a))} to win, ${left(a)} v ${left(b)} left to play`,quip('close',a+'-'+b),a+'-'+b))}
+ const blow=gs.filter(x=>x!==close).sort((a,b)=>Math.abs(LT[b.g.a].pts-LT[b.g.b].pts)-Math.abs(LT[a.g.a].pts-LT[a.g.b].pts))[0];
+ if(blow){const a=ahead(blow),b=behind(blow),m=LT[a].pts-LT[b].pts;if(m>=15)cards.push(liveCard(w,'live_blow','💀','Beatdown in progress',`${esc(n(a))} over ${esc(n(b))}`,`Up ${fx(m,2)}, ${pc(side(blow,a))} to win`,quip('blow',a+'-'+b),a+'-'+b))}
+ const st=[];for(const r of S.rids){const m=S.MP[w][r];if(!m)continue;m.starters.forEach((p,i)=>{if(p&&p!=='0')st.push({p,r,s:m.sp[i]||0,pj:P?(P[p]||0):0,g:L?L[teamOf(p)]:null})})}
+ const boom=[...st].sort((a,b)=>b.s-a.s)[0];
+ if(boom&&boom.s>0)cards.push(liveCard(w,'live_boom','🔥','On fire',`${esc(pname(boom.p))} <small>for ${esc(n(boom.r))}</small>`,`${fx(boom.s,2)} so far${boom.pj?`, projected ${fx(boom.pj,1)}`:''}`,quip('boom',boom.p),boom.p));
+ const bust=st.filter(x=>x.g&&x.g.st==='post'&&x.pj>=6&&x.s<x.pj).sort((a,b)=>(a.s-a.pj)-(b.s-b.pj))[0];
+ if(bust)cards.push(liveCard(w,'live_bust','🧱','Dud alert',`${esc(pname(bust.p))} <small>for ${esc(n(bust.r))}</small>`,`${fx(bust.s,2)} against a projected ${fx(bust.pj,1)}, and their game is over`,quip('bust',bust.p),bust.p));
+ const at=new Date(S.liveAt||Date.now()).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+ return sec('Live summary',`Updated ${at}, and every minute while games are on`,`<div class="memes${gifsOn()?' live':''}">${cards.join('')}</div>${gifsOn()?'<p class="giphy-attr"><a href="https://giphy.com" target="_blank" rel="noopener">Powered by GIPHY</a></p>':''}`);
+}
 function liveTeam(r,w){
  const m=S.MP[w]&&S.MP[w][r];if(!m)return null;
  const P=S.proj&&S.proj[w],L=S.live&&S.live.w===w?S.live.T:null;let left=0,tot=0;
@@ -1921,7 +1955,7 @@ function exactRace(locks){
  return done({teams,games:G,outcomes:2**G,picked:all.length-G});
 }
 function oddsLabel(r,p,ex){
- if(ex&&ex.teams[r]){if(ex.teams[r].clinched)return 'IN';if(ex.teams[r].eliminated)return 'OUT'}
+ if(ex&&ex.teams[r]){if(ex.teams[r].clinched)return 'Clinched';if(ex.teams[r].eliminated)return 'Eliminated'}
  if(p>=.9995)return '>99.9%';if(p<.0005)return '<0.1%';return (p*100).toFixed(1)+'%';
 }
 const pc1=p=>p==null?'–':p>=.9995?'>99.9%':p<.0005?'<0.1%':(p*100).toFixed(1)+'%';
@@ -2075,6 +2109,7 @@ function vWeek(){
  {const fresh=d.tx.filter(t=>t.type==='trade');if(fresh.length)h+=sec('Trade talk',`Week ${w}’s trades.`,txList(fresh))}
  return h;
 }
+function vMedbay(){return sec('The ward','Current injury reports for every rostered player, straight from Sleeper.',medicalBay())}
 /* ---------------- medical bay: retro handheld-RPG styling, original pixel art ---------------- */
 function pixelPatient(){
  const W=16,H=16;let r='';
@@ -2162,9 +2197,10 @@ function vNext(){
  if(sim&&!isPO)intro.push(`${settled} of ${S.N} teams are already settled one way or the other in the simulations; ${S.N-settled} are still fighting over ${S.nPO-S.rids.filter(r=>sim.T[r].po>=.995).length} place${S.nPO-S.rids.filter(r=>sim.T[r].po>=.995).length===1?'':'s'}.`);
  const topProj=[...S.rids].filter(r=>games.some(g=>g.a===r||g.b===r)).sort((a,b)=>proj(b)-proj(a))[0];
  if(topProj!=null)intro.push(`${tname(topProj)} projects highest, ${fx(proj(topProj),1)}.`);
- if(S.my&&sim&&!isPO){const mp=sim.T[S.my].po,E0=(exactRace()||{teams:{}}).teams[S.my];intro.push(E0&&E0.clinched||mp>=1?`You're in.`:E0&&E0.eliminated||mp<=0?`You're out of the race.`:`You're at ${pc1(mp)} to make the playoffs.`)}
+ if(S.my&&sim&&!isPO){const mp=sim.T[S.my].po,E0=(exactRace()||{teams:{}}).teams[S.my];intro.push(E0&&E0.clinched||mp>=1?`You've clinched a playoff spot.`:E0&&E0.eliminated||mp<=0?`You've been eliminated.`:`You're at ${pc1(mp)} to make the playoffs.`)}
  HERO={kicker:`${S.league.name} · Week ${w} ${wkLive(w)?'(live)':'preview'} · ${S.league.season} Season`,title:gotw?`${isPO?'':'Game of the week: '}${tname(gotw.g.a)} v ${tname(gotw.g.b)}`:`Week ${w} ${wkLive(w)?'(live)':'preview'}`,intro:intro.join(' '),links:`<a class="hlink" href="#week">← Week ${S.done} review</a><a class="hlink" href="#playoffs">Playoff machine</a>`};
- let h=jump([['s-the-games','Games'],sim&&!isPO?['s-road-to-glory','Road to glory']:null,sim&&!isPO?['s-what-each-of-you-needs','What you need']:null,['s-the-medical-bay','Medical bay']]);
+ let h=jump([wkLive(w)?['s-live-summary','Live']:null,['s-the-games','Games'],sim&&!isPO?['s-road-to-glory','Road to glory']:null,sim&&!isPO?['s-what-each-of-you-needs','What you need']:null]);
+ h+='<!--LIVESUM-->';
  if(!P)h+=`<p class="note warn">Sleeper's projections aren't loaded${S.proj?' (switched off in the playoff simulator)':''}, so projections here are estimates from each team's season.</p>`;
  // games
  const topStarter=r=>{if(!P)return null;const m=S.MP[w]&&S.MP[w][r];const list=(m&&m.starters.length?m.starters:(S.T[r].r.starters||[])).filter(p=>p&&p!=='0');return list.map(p=>({p,s:P[p]||0})).sort((a,b)=>b.s-a.s)[0]};
@@ -2175,7 +2211,8 @@ function vNext(){
   if(done(g.a)&&done(g.b))return 2**Math.ceil(Math.log2(S.nPO))-S.nPO?'The bye battle':'The dress rehearsal';return 'For pride'};
  const live=wkLive(w),LT=live?Object.fromEntries(S.rids.map(r=>[r,liveTeam(r,w)])):{};
  if(live)stakes.forEach(x=>{const A=LT[x.g.a],B=LT[x.g.b];if(!A||!B)return;const ma=A.proj!=null?A.proj:A.pts+proj(x.g.a)*A.share,mb=B.proj!=null?B.proj:B.pts+proj(x.g.b)*B.share,sd=Math.sqrt(model.sd[x.g.a]**2*A.share+model.sd[x.g.b]**2*B.share);x.p=sd<1e-6?(ma>mb?1:ma<mb?0:.5):Phi((ma-mb)/sd)});
- const gameCard=x=>{const g=x.g,ta=topStarter(g.a),tb=topStarter(g.b);const stake=(r,c)=>{if(!(c&&c.win!=null&&c.lose!=null&&alive(r)))return '';const E=exR&&exR.teams[r];return `<div class="sm">Playoff odds: ${E&&E.winIn?'in':pc1(c.win)} with a win, ${E&&E.loseOut?'out':pc1(c.lose)} with a defeat</div>`};
+ h=h.replace('<!--LIVESUM-->',live?liveSummary(w,stakes,LT,P):'');
+ const gameCard=x=>{const g=x.g,ta=topStarter(g.a),tb=topStarter(g.b);const stake=(r,c)=>{if(!(c&&c.win!=null&&c.lose!=null&&alive(r)))return '';const E=exR&&exR.teams[r];return `<div class="sm">Playoff odds: ${E&&E.winIn?'clinched':pc1(c.win)} with a win, ${E&&E.loseOut?'eliminated':pc1(c.lose)} with a defeat</div>`};
   const side=(r,p,c,t,right)=>{const L=LT[r];return `<div class="${right?'r':''}">${tcell(r,st.by[r]?st.by[r].rec:false)}${live&&L?`<div class="s">${fx(L.pts,2)}</div><div class="sm">${L.proj!=null?`Projected ${fx(L.proj,1)}`:'So far'} · ${pc(p)} to win</div>`:`<div class="s">${fx(proj(r),1)}</div><div class="sm">${P?'projected':'estimated'} · ${pc(p)} to win</div>`}${stake(r,c)}</div>`};
   return `<article class="game" style="align-items:start"><div style="grid-column:1/-1"><span class="story-tag">${esc(gLabel(g))}: ${esc(tname(g.a))} v ${esc(tname(g.b))}</span></div>${side(g.a,x.p,x.ca,ta)}<div class="sm" style="padding-top:8px">v</div>${side(g.b,1-x.p,x.cb,tb,true)}<div style="grid-column:1/-1" class="pbar" data-tip="${esc(tname(g.a)+' '+pc(x.p)+' · '+tname(g.b)+' '+pc(1-x.p))}"><i style="width:${(x.p*100).toFixed(1)}%"></i></div>${live?`<details class="mu-box" data-k="${g.a}-${g.b}" style="grid-column:1/-1"><summary>Live box score</summary>${matchupHTML(w,g.a,g.b)}</details>`:''}</article>`};
  h+=sec('The games',games.length?(live?`Live scores from Sleeper${P?', with each team’s projected final underneath: points so far plus Sleeper’s projections for what’s left to play':''}. Ordered by how much they swing the playoff race.`:`Ordered by how much they swing the playoff race${P?'. Projections are Sleeper’s, for the lineups as set, in your league’s scoring':''}.`):'Sleeper hasn’t set the matchups for this week yet.',`<div class="mu">${[...stakes].sort((a,b)=>b.sw-a.sw||Math.abs(a.p-.5)-Math.abs(b.p-.5)).map(gameCard).join('')}</div>`);
@@ -2195,7 +2232,7 @@ function vNext(){
   h+=sec('Road to glory',lede.join(' '),`<div class="gl-list">${rows.map(r=>{const T=sim.T[r],x=gameFor(r),c=x?(x.g.a===r?x.ca:x.cb):null,opp=x?(x.g.a===r?x.g.b:x.g.a):null,E=ex&&ex.teams[r];
    const tag=E&&E.clinched?`<span class="tag in">${E.byeClinched?'Bye clinched':'Clinched'}</span>`:E&&E.eliminated?'<span class="tag out">Eliminated</span>':'';
    const val=oddsLabel(r,T.po,ex),w2=E&&E.clinched?100:E&&E.eliminated?0:T.po*100;
-   const bits=[];if(opp!=null&&c&&c.win!=null&&c.lose!=null&&!(E&&(E.clinched||E.eliminated)))bits.push(`Week ${w} v ${esc(tname(opp))}: win ${E&&E.winIn?'in':pc1(c.win)}, lose ${E&&E.loseOut?'out':pc1(c.lose)}`);
+   const bits=[];if(opp!=null&&c&&c.win!=null&&c.lose!=null&&!(E&&(E.clinched||E.eliminated)))bits.push(`Week ${w} v ${esc(tname(opp))}: win ${E&&E.winIn?'clinched':pc1(c.win)}, lose ${E&&E.loseOut?'eliminated':pc1(c.lose)}`);
    if(nBye&&!(E&&E.eliminated))bits.push(`${E&&E.byeClinched?'Bye clinched':E&&E.byeGone?'Bye out of reach':'Bye '+pc1(T.bye)}`);
    if(prev)bits.push(`After week ${prevW}: ${pc1(prev.T[r].po)}`);
    return `<div class="gl"><div class="gl-head"><span class="gl-name">${esc(tname(r))}<small>${esc(S.T[r].sub)}</small>${tag}</span><span class="gl-rec">${st.by[r]?esc(st.by[r].rec):''}</span></div><div class="gl-track"><span class="gl-rail"><i style="width:${w2.toFixed(1)}%"></i></span><span class="gl-val">${val}</span></div>${bits.length?`<ul class="gl-sub gl-list">${bits.map(b=>`<li>${b}</li>`).join('')}</ul>`:''}</div>`}).join('')}</div>`);
@@ -2203,14 +2240,13 @@ function vNext(){
    if(E&&E.clinched)return `Clinched${E.byeClinched?', with a bye':nBye?`. Bye chance ${pc1(T.bye)}`:''}. Title odds ${pc1(T.ch)}.`;
    if(E&&E.eliminated)return `Out.${T.last>.05?` Last-place chance: ${pc1(T.last)}.`:''}`;
    let s='';
-   if(E&&E.winIn)s+=`Beat ${tname(opp)} and you're in. `;
-   if(E&&E.loseOut)s+=`Lose to ${tname(opp)} and you're out. `;
-   if(c&&c.win!=null&&c.lose!=null){const bits=[];if(!(E&&E.winIn))bits.push(`${pc1(c.win)} with a win`);if(!(E&&E.loseOut))bits.push(`${pc1(c.lose)} with a defeat`);if(bits.length)s+=bits.join(', ').replace(/^./,x=>x.toUpperCase())+'.'}else s+=`${oddsLabel(r,T.po,ex)} to make it.`;
+   if(E&&E.winIn)s+=`Beat ${tname(opp)} and you clinch a spot. `;
+   if(E&&E.loseOut)s+=`Lose to ${tname(opp)} and you're eliminated. `;
+   if(c&&c.win!=null&&c.lose!=null){const bits=[];if(!(E&&E.winIn))bits.push(`${pc1(c.win)} with a win`);if(!(E&&E.loseOut))bits.push(`${pc1(c.lose)} with a defeat`);if(bits.length)s+=bits.join(', ').replace(/^./,x=>x.toUpperCase())+'.'}else s+=E&&E.clinched?'Playoff spot clinched.':E&&E.eliminated?'Eliminated.':`${oddsLabel(r,T.po,ex)} to make it.`;
    let best=null;stakes.forEach(o=>{if(o===x||o.i<0)return;const ti=sim.idx[r],n=sim.n;let a=0,ap=0,b=0,bp=0;for(let k=0;k<n;k++){const won=sim.out[o.i*n+k],po=sim.poF[ti*n+k];if(won){a++;ap+=po}else{b++;bp+=po}}const pa=a?ap/a:0,pb=b?bp/b:0,dd=Math.abs(pa-pb);if(dd>.02&&(!best||dd>best.d))best={d:dd,want:pa>=pb?o.g.a:o.g.b,other:pa>=pb?o.g.b:o.g.a,hi:Math.max(pa,pb),lo:Math.min(pa,pb)}});
    if(best)s+=` Also root for ${tname(best.want)} over ${tname(best.other)} (${pc1(best.hi)} against ${pc1(best.lo)}).`;return s};
   h+=sec('What each of you needs','',`<div class="txg">${rows.map(r=>`<div class="dcard" ${r===S.my?'style="border-color:var(--me-edge)"':''}><div class="gl-head"><span class="gl-name">${esc(tname(r))}</span><span class="gl-rec">${st.by[r]?esc(st.by[r].rec):''}</span></div><p style="margin:6px 0 0">${esc(need(r))}</p></div>`).join('')}</div>`);
  }
- h+=sec('The medical bay','Current injury reports for every rostered player, straight from Sleeper.',medicalBay());
  return h;
 }
 
@@ -2273,7 +2309,7 @@ function vSeason(){
 const CB_VIEWS=[['schedules','Other schedules'],['lineups','Perfect lineups'],['draft','Redraft'],['trades','Undo a trade'],['prophecy','The prophecy']];
 const FORTUNES={
  crown:['I see a trophy. I also see you never shutting up about it.','Gold in the glass. Your friends will hate you by February.','The stars bow. They’d rather not, but rules are rules.','A parade forms in the mist. Nobody asked for it.','The spirits are engraving your name, and spelling it wrong out of spite.'],
- safe:['Your ticket is punched. Try not to choke on it.','The playoffs are written in the stars. So is your first-round exit.','You’re in. Enjoy it while it lasts.','Safe, for now. The ball has seen you play in December.','A seat at the table is yours. The table is on fire.'],
+ safe:['Your ticket is punched. Try not to choke on it.','The playoffs are written in the stars. So is your first-round exit.','Clinched. Enjoy it while it lasts.','Safe, for now. The ball has seen you play in December.','A seat at the table is yours. The table is on fire.'],
  gone:['Your season is dead. The ball went to the funeral. Nobody else did.','I see a draft board, and a long winter of excuses.','It’s over. The ball recommends a hobby.','The glass shows you watching other people’s playoffs. Alone.','Eliminated. The spirits are embarrassed to know you.'],
  bright:['The path is bright. Your opponents’ paths are on fire.','The cards say yes. They also say you didn’t earn it.','Fortune smiles on you. She’s lying, but she smiles.','The omens are kind. Don’t start your kicker in the flex.','Clear skies ahead. You’ll still find a way to blow it.'],
  coin:['A coin spins in the air. It knows something you don’t.','Half these futures end in glory. The other half in therapy.','The scales tip your way. Your lineup will tip them back.','Hope is strong in this one. Hope is a liar.','Two roads: the playoffs, or public humiliation.'],
@@ -2288,13 +2324,13 @@ const CB_SAY={draft:'Pick again, and see exactly how badly you blew it.',
  formats:'Change the rules, and see who’s only good because of them.',
  trades:'Some deals should be undone. Some should be investigated.',
  prophecy:'The mists part. Brace yourselves.'};
-// original 48x46 pixel scene: a weasel fortune teller with a crystal ball. In leagues with Doncitrique,
-// the ball is Doncitrique's head (ball-head.webp: from a photo they supplied, warped round at the edges only, face untouched).
+// original 48x46 pixel scene: a weasel fortune teller with a crystal ball. In weasel-themed leagues
+// the ball is a bald head (ball-head.webp: warped round at the edges only, face untouched).
 const PX_SEER={pal:{"k":"#141012","F":"#8a5a36","f":"#5e3b22","L":"#3a2315","C":"#f2e6cf","E":"#0e0806","H":"#ffffff","P":"#2a1512","Y":"#f2c14e","y":"#a8782a","R":"#c0392b","U":"#7a45b8","u":"#4c2884","Q":"#4fd1c5","q":"#2c8f87","V":"#3b2b82","v":"#251a58","Z":"#f3e8ff","J":"#7a2160","j":"#4a1240","e":"#5b34b0","i":"#b794f6"},
  rows:["....................kkkkkQQk....................",".................kkkUUUQqQUUkkk.................","...............kkUUUUUUUQUUUUUUkk...............","..............kUUUuUUUUUQUUUUuUUUk..............","..............kUUuUUUuUYYUuUUUuUUk..............",".............kUUUUUUuUYRRYUuUUUUUUk.............","..............kUuUUuUUUYYUUUuUUuUk..............","..............kUUUUUUUuUUuUUUUUUUk..............","..............kuuuuuuuuuuuuuuuuuuuk.............","..............kFFFLLLFFFFFFLLLFFFk..............","...............kFFFHEFFFFFFEHFFFk...............","...............kFFFEEFFFFFFEEFFFk...............","..............kYFFFFFFFFFFFFFFFFk...............",".............kYkYFFFFFFFFFFFFFFk................","..............kYkfCCCCCFFCCCCCf.................","...............k..fCCCPPPPCCCf..................","...................kCCCPPCCCk...................",".................ff.kCCffCCk.ff.................","....................kffCCffk....................","...................kkeeeeeekk...................",".................kkeeeeeeeeeekk.................","...............kkeiiiiiiiieeeeekk...............","..........kkkkkVeiiiiiiiiiieeeeeVkkkkk..........",".........kvvvvVeiiiZZZiiiiiieeeeeVvvvvk.........","........kvvvvvVeiiZZZZZiiiiieeeeeVvvvvvk........",".......kvvvvvveiiiZZZZZiiiiiieeeeevvvvvvk.......",".......kvvvvvveiiiZZZZZiiiiiieeeeevvvvvvk.......",".......kvvvvvveiiiZZZZZiiiiiieeeeevvvvvvk.......",".......kvvvFvveiiiiZZZiiiiiiieeeeevvFvvvk.......",".......kvFFFFeeiiiiiiiiiiiiiieeeeeeFFFFvk.......",".......kvFFFFFeeiiiiiiiiiiiieeeeeeFFFFFvk.......","........kFFFFFeeiiiiiiiiiiiieeeeeeFFFFFk........","........kvCFCveeeiiiiiiiiiieeeeeeeVCFCvk........","........kvvvvveeeeiiiiiiiieeeeeeeeVvvvvk........","........kvvvvvVeeeeeeeeeeeeeeeeeeVVvvvvk........","........kvvvvvVeeeeeeeeeeeeeeeeeeVVvvvvk........",".........kvvvvVVeeeeeeeeeeeeeeeeVVVvvvk.........",".........kvvvvVVVeeeeeeeeeeeeeeVVVVvvvk.........",".........kvvvvVVVVVeeeeeeeeeeVVVVVVvvvk.........","..........kvvvVVVVYYYYYYYYYYYYYVVVVvvk..........","...........kvvVVVVyYYYYYYYYYYYyVVVVvk...........","kkkkkkkkkkkkkvVVyyyyyyyyyyyyyyyyyVVkkkkkkkkkkkkk","YYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYY","JjJJJjJJJjJJJjJJJjJJJjJJJjJJJjJJJjJJJjJJJjJJJjJJ","JJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJ","jJjJjJjJjJjJjJjJjJjJjJjJjJjJjJjJjJjJjJjJjJjJjJjJ"],eyes:[[19,10,2,2],[27,10,2,2]]};
 const PX_BALL={pal:{"k":"#120a1c","O":"#b794f6","o":"#5b34b0","Z":"#f3e8ff","Y":"#f2c14e","y":"#a8782a","I":"#2a1660"},rows:["..........kkkkkk..........","........kkooooookk........","......kkooooooooookk......",".....koOOOOOOOOoooook.....","....koOOOOOOOOOOoooook....","...koOOOZZZOOOOOOoooook...","...koOOZZZZZOOOOOoooook...","..koOOOZZZZZOOOOOOoooook..","..koOOOZZZZZOOOOOOoooook..","..koOOOZZZZZOOOOOOoooook..","..koOOOOZZZOOOOOOOoooook..",".kooOOOOOOOOOOOOOOooooook.","..kooOOOOOOOOOOOOooooook..","..kooOOOOOOOOOOOOOoooook..","..koooOOOOOOOOOOooOooook..","..kooooOOOOOOOOooooOoook..","...kooooooooooooooooook...","...kooooooooooooooooook...","....kooooooooooooooook....",".....kooooooooooooook.....","......kkooooooooookk......","......kYYYYYYYYYYYYYk.....",".....kkyYYYYYYYYYYYykk....","....kyyyyyyyyyyyyyyyyyk...",".....kkkkkkkkkkkkkkkkk....","..........................",".........................."]};
-const CB_FACE=/^doncitrique$/i,CB_HEAD={src:'ball-head.webp',cx:24,cy:29,d:20};
-function cbFace(){if(!S||THEME!=='weasel')return null;const t=Object.values(S.T).find(t=>t.hasU&&CB_FACE.test(t.mgr||''));return t?{name:t.mgr}:null}
+const CB_HEAD={src:'ball-head.webp',cx:24,cy:29,d:20};
+function cbFace(){return S&&THEME==='weasel'?{}:null}
 function crystalBall(){
  if(THEME!=='weasel'){const sp=[[3,4],[23,6],[2,19],[24,18]].map(([x,y],i)=>`<path class="sp" style="animation-delay:${(i*.45).toFixed(2)}s" d="M${x} ${y-1}h1v3h-1zM${x-1} ${y}h3v1h-3z"/>`).join('');
   return `<div class="cb-seer cb-plain px-anim" role="img" aria-label="Pixel-art crystal ball"><svg viewBox="0 0 26 27" shape-rendering="crispEdges" aria-hidden="true">${pxPaths(PX_BALL.rows,PX_BALL.pal)}<g fill="#f2c14e">${sp}</g></svg></div>`}
@@ -2304,7 +2340,7 @@ function crystalBall(){
  const svg=`<svg viewBox="0 0 48 46" shape-rendering="crispEdges" aria-hidden="true">${pxPaths(PX_SEER.rows,pal)}<g class="px-shut">${pxShut(PX_SEER.eyes,PX_SEER.pal)}</g><g fill="#f2c14e">${spark}</g></svg>`;
  if(!f)return `<div class="cb-seer px-anim" role="img" aria-label="Pixel-art weasel fortune teller with a crystal ball">${svg}</div>`;
  // the head sits inside the ball; if the picture can't load, the plain ball stays
- return `<div class="cb-seer px-anim" role="img" aria-label="Pixel-art weasel fortune teller with ${esc(poss(f.name))} head in the crystal ball">${svg}<span class="cb-orb" style="left:${pc(H.cx-H.d/2,48)};top:${pc(H.cy-H.d/2,46)};width:${pc(H.d,48)};height:${pc(H.d,46)}"><img src="${H.src}" alt="" draggable="false" onerror="const s=this.closest('.cb-seer');if(s)s.setAttribute('aria-label','Pixel-art weasel fortune teller with a crystal ball');this.parentNode.remove()"></span></div>`}
+ return `<div class="cb-seer px-anim" role="img" aria-label="Pixel-art weasel fortune teller with a bald head in the crystal ball">${svg}<span class="cb-orb" style="left:${pc(H.cx-H.d/2,48)};top:${pc(H.cy-H.d/2,46)};width:${pc(H.d,48)};height:${pc(H.d,46)}"><img src="${H.src}" alt="" draggable="false" onerror="const s=this.closest('.cb-seer');if(s)s.setAttribute('aria-label','Pixel-art weasel fortune teller with a crystal ball');this.parentNode.remove()"></span></div>`}
 function vWhatIf(){
  const v=CB_VIEWS.some(x=>x[0]===UI.cb)?UI.cb:CB_VIEWS[0][0];UI.cb=v;
  const top=`<div class="cb-top">${THEME==='weasel'?'':crystalBall()}<div class="cb-top-txt"><p class="cb-say"><span class="cb-who">${THEME==='weasel'?'MYSTIC WEASEL':'THE CRYSTAL BALL'}</span>${esc(CB_SAY[v])}</p><nav class="chips" aria-label="Readings">${CB_VIEWS.map(([k,l])=>`<a class="chip" href="#whatif-${k}" aria-pressed="${k===v}">${l}</a>`).join('')}</nav></div></div>`;
@@ -2466,13 +2502,14 @@ $('#idform').addEventListener('submit',e=>{e.preventDefault();const v=$('#lid').
 /* ---------------- start ---------------- */
 (async()=>{
  loadGifs();
- $('#uname').value=QS.get('user')||LS.get('user')||DEFAULT_USER;
+ $('#uname').value=QS.get('user')||LS.get('user')||'';
  try{STATE=await j(API+'/state/nfl')}catch(e){fail(e);STATE={season:String(new Date().getFullYear())};return}
  const cur=+(STATE.league_season||STATE.season)||new Date().getFullYear();
  const saved=LS.get('season');
  $('#season').innerHTML=range(2017,cur).reverse().map(y=>`<option ${String(y)===String(saved||cur)?'selected':''}>${y}</option>`).join('');
  const qL=(QS.get('league')||'').replace(/\D/g,''),last=LS.get('league');
- if(qL)loadLeague(qL);else if(last)loadLeague(last);else findLeagues(true);
+ if(qL)loadLeague(qL);else if(last)loadLeague(last);
+ else homeLeague().then(id=>{if(id)loadLeague(String(id));else if($('#uname').value.trim())findLeagues(true);else openSettings(true)});
 })();
 }
 </script>

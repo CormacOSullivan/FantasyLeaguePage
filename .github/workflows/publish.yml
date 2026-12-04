@@ -11,6 +11,7 @@ on:
 permissions:
   contents: write
   pages: write
+  actions: write
 
 concurrency:
   group: publish
@@ -46,13 +47,25 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          before=$(git rev-parse HEAD)
           git fetch origin staging
           git merge --no-edit origin/staging -m "Publish tested changes from staging"
+          git diff --name-only "$before" HEAD | grep -qx gif-terms.json && echo "gifs=true" >> "$GITHUB_ENV" || true
+          if [ ! -f home-league.json ]; then
+            node scripts/find-home-league.mjs && [ -f home-league.json ] && git add home-league.json && git commit -m "Set the home league" || echo "Home league not set"
+          fi
           if [ ! -f players.json ]; then
             node scripts/fetch-players.mjs && git add players.json && git commit -m "Add the player list" || echo "Player list not built; the site falls back to Sleeper"
           fi
           git push origin main
+        env:
+          SLEEPER_USER: ${{ secrets.SLEEPER_USER || 'Doncitrique' }}
       - name: Republish the site
         run: gh api -X POST "repos/${GITHUB_REPOSITORY}/pages/builds" || echo "Pages will pick it up on the next build"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Fetch GIFs for new categories
+        if: env.gifs == 'true'
+        run: gh workflow run gifs.yml --ref main
         env:
           GH_TOKEN: ${{ github.token }}

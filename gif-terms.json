@@ -1,14 +1,125 @@
 {
-  "top": ["bow down", "flex", "mic drop", "too easy", "i am the king", "gloating"],
-  "low": ["dumpster fire", "this is fine", "trash", "disgusting", "cringe", "delete this"],
-  "nap": ["asleep at the wheel", "zombie", "snoring", "dead inside", "sleeping on the job"],
-  "ghost": ["ghost", "nobody home", "empty chair", "crickets", "tumbleweed"],
-  "close": ["phew", "barely survived", "sweating", "nervous sweat", "close call"],
-  "heart": ["crying", "devastated", "nooo", "emotional damage", "pain"],
-  "blow": ["fatality", "destroyed", "obliterated", "rest in peace", "wasted", "rekt"],
-  "robbed": ["robbed", "rigged", "this is rigged", "scam", "why me", "outrage"],
-  "thief": ["fraud", "got away with it", "lucky", "scammer", "sneaky"],
-  "carried": ["carrying the team", "dead weight", "one man army", "carry", "doing everything"],
-  "brain": ["galaxy brain", "big brain", "genius", "calculated", "nailed it"],
-  "wire": ["jackpot", "found it", "treasure", "lucky find", "money"]
+ "top": [
+  "bow down",
+  "flex",
+  "mic drop",
+  "too easy",
+  "i am the king",
+  "gloating"
+ ],
+ "low": [
+  "dumpster fire",
+  "this is fine",
+  "trash",
+  "disgusting",
+  "cringe",
+  "delete this"
+ ],
+ "nap": [
+  "asleep at the wheel",
+  "zombie",
+  "snoring",
+  "dead inside",
+  "sleeping on the job"
+ ],
+ "ghost": [
+  "ghost",
+  "nobody home",
+  "empty chair",
+  "crickets",
+  "tumbleweed"
+ ],
+ "close": [
+  "phew",
+  "barely survived",
+  "sweating",
+  "nervous sweat",
+  "close call"
+ ],
+ "heart": [
+  "crying",
+  "devastated",
+  "nooo",
+  "emotional damage",
+  "pain"
+ ],
+ "blow": [
+  "fatality",
+  "destroyed",
+  "obliterated",
+  "rest in peace",
+  "wasted",
+  "rekt"
+ ],
+ "robbed": [
+  "robbed",
+  "rigged",
+  "this is rigged",
+  "scam",
+  "why me",
+  "outrage"
+ ],
+ "thief": [
+  "fraud",
+  "got away with it",
+  "lucky",
+  "scammer",
+  "sneaky"
+ ],
+ "carried": [
+  "carrying the team",
+  "dead weight",
+  "one man army",
+  "carry",
+  "doing everything"
+ ],
+ "brain": [
+  "galaxy brain",
+  "big brain",
+  "genius",
+  "calculated",
+  "nailed it"
+ ],
+ "wire": [
+  "jackpot",
+  "found it",
+  "treasure",
+  "lucky find",
+  "money"
+ ],
+ "live_lead": [
+  "victory lap",
+  "too easy",
+  "untouchable",
+  "cruising",
+  "showing off"
+ ],
+ "live_close": [
+  "nail biting",
+  "sweating bullets",
+  "anxiety",
+  "on the edge of my seat",
+  "holding breath"
+ ],
+ "live_blow": [
+  "getting destroyed",
+  "beatdown",
+  "its over",
+  "no mercy",
+  "game over"
+ ],
+ "live_boom": [
+  "on fire",
+  "unstoppable",
+  "heating up",
+  "explosion",
+  "lit"
+ ],
+ "live_bust": [
+  "useless",
+  "you had one job",
+  "facepalm",
+  "disappointed",
+  "what a waste"
+ ]
 }

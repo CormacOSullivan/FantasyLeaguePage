@@ -27,11 +27,16 @@ jobs:
           node-version: 24
       - name: Build players.json from Sleeper
         run: node scripts/fetch-players.mjs
+      - name: Keep home-league.json on this season's league
+        run: node scripts/find-home-league.mjs || echo "Home league not updated"
+        env:
+          SLEEPER_USER: ${{ secrets.SLEEPER_USER }}
       - name: Commit players.json if it changed
         id: commit
         run: |
           git add players.json
-          if git diff --cached --quiet -- players.json; then echo "No change"; echo "changed=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          [ -f home-league.json ] && git add home-league.json
+          if git diff --cached --quiet; then echo "No change"; echo "changed=false" >> "$GITHUB_OUTPUT"; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "Update the player list"

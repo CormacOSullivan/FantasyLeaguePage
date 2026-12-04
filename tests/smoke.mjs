@@ -8,7 +8,7 @@ import path from 'node:path';
 const ROOT = process.cwd();
 const F0 = JSON.parse(fs.readFileSync('tests/fixtures.json', 'utf8'));
 const LID = '1180000000000002026', L = `/v1/league/${LID}`;
-const TABS = ['week', 'next', 'standings', 'season', 'playoffs', 'teams', 'whatif', 'moves', 'players', 'draft', 'history'];
+const TABS = ['week', 'next', 'standings', 'season', 'playoffs', 'teams', 'whatif', 'moves', 'medbay', 'players', 'draft', 'history'];
 const TYPES = { '.html': 'text/html', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.webmanifest': 'application/manifest+json' };
 const clone = o => JSON.parse(JSON.stringify(o));
 let fails = 0;
@@ -21,7 +21,7 @@ function slim(raw) { // same shape scripts/fetch-players.mjs writes
     p[id] = [x.full_name || [x.first_name, x.last_name].filter(Boolean).join(' ') || id, pos, x.team || '', x.injury_status || '', (x.fantasy_positions || [pos]).join('/'), x.age || '', x.years_exp ?? '', x.injury_body_part || ''] }
   return p;
 }
-async function open(browser, F, url, { width = 411 } = {}) {
+async function open(browser, F, url, { width = 411, files = {} } = {}) {
   const ctx = await browser.newContext({ viewport: { width, height: 900 } });
   const hits = [];
   await ctx.route('**/*', route => {
@@ -29,6 +29,7 @@ async function open(browser, F, url, { width = 411 } = {}) {
     if (u.host === 'api.sleeper.app') { hits.push(u.pathname); if (F[u.pathname] !== undefined) return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(F[u.pathname]) }); return route.fulfill({ status: 404, body: 'null' }); }
     if (u.host === 'lab.test') {
       const f = decodeURIComponent(u.pathname.replace(/^\//, '')) || 'index.html';
+      if (files[f] !== undefined) return route.fulfill({ status: files[f] === null ? 404 : 200, contentType: 'application/json', body: files[f] === null ? '' : JSON.stringify(files[f]) });
       if (f === 'players.json') return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ t: Date.now(), p: slim(F['/v1/players/nfl']) }) });
       const fp = path.join(ROOT, f);
       if (fs.existsSync(fp) && fs.statSync(fp).isFile()) return route.fulfill({ status: 200, contentType: TYPES[path.extname(f)] || 'application/octet-stream', body: fs.readFileSync(fp) });
@@ -58,7 +59,10 @@ try {
     check(!hits.includes('/v1/players/nfl'), 'player list comes from players.json, not Sleeper');
     check(await pg.evaluate(() => !localStorage.getItem('sll_players2')), 'no player list kept in phone storage');
     check(await pg.locator('.sec.fold details:not([open])').count() === 2, 'The wire and What the bench cost start folded');
-    check(!(await pg.innerText('#view')).includes('Also this week') && await pg.locator('#s-the-medical-bay').count() === 0, 'This week: no Also this week, no medical bay');
+    check(!(await pg.innerText('#view')).includes('Also this week') && await pg.locator('.mb').count() === 0, 'This week: no Also this week, no medical bay');
+    await pg.evaluate(() => { location.hash = 'medbay' }); await wait(700);
+    check(await pg.locator('.mb').count() === 1, 'the medical bay has its own tab');
+    await pg.evaluate(() => { location.hash = 'week' }); await wait(700);
     await everyTab(pg, 'shared link');
     await pg.evaluate(() => { location.hash = 'week' }); await wait(700);
     await pg.locator('.myask [data-myset]').first().click(); await wait(500);
@@ -79,17 +83,17 @@ try {
     const { ctx, pg, errs } = await open(browser, F, `http://lab.test/?league=${LID}#next`);
     const txt = await pg.innerText('#s-the-games');
     check(/Projected \d/.test(txt) && await pg.locator('details.mu-box').count() > 0, 'live week: score, projection and box scores');
-    check(await pg.locator('#s-the-medical-bay .mb').count() === 1, 'live week: the medical bay is here');
+    check(await pg.locator('#s-live-summary figure.meme').count() >= 3, 'live week: live summary with its cards');
+    check(await pg.locator('.mb').count() === 0, 'live week: medical bay is on its own tab now');
     check(errs.length === 0, `no page errors ${errs.slice(0, 2)}`); await ctx.close(); }
-  // 4. the bare link: opens the Weasels league out of several, and doesn't make the visitor Doncitrique
+  // 4. the bare link: opens the league named in home-league.json, and nobody is "you" until they pick
   { const F = clone(F0); F[L].name = 'Weasels';
-    const key = Object.keys(F).find(k => /^\/v1\/user\/[^/]+\/leagues\/nfl\/\d+$/.test(k));
-    if (key) { F[key] = [{ ...clone(F[L]), league_id: '999', name: 'Some Other League' }, ...F[key].map(l => l.league_id === LID ? { ...l, name: 'Weasels' } : l)];
-      F['/v1/league/999'] = { ...clone(F[L]), league_id: '999', name: 'Some Other League' } }
-    const { ctx, pg, errs } = await open(browser, F, 'http://lab.test/#week');
-    check((await pg.innerText('#heroBody')).includes('Weasels'), 'bare link opens the Weasels league');
-    check(await pg.locator('.myask').count() === 1 && await pg.evaluate(() => !localStorage.getItem('sll_user')), 'bare link does not treat the visitor as Doncitrique');
+    const { ctx, pg, errs } = await open(browser, F, 'http://lab.test/#week', { files: { 'home-league.json': { id: LID, name: 'Weasels', season: '2026' } } });
+    check((await pg.innerText('#heroBody')).includes('Weasels'), 'bare link opens the home league');
+    check(await pg.locator('.myask').count() === 1 && await pg.evaluate(() => !localStorage.getItem('sll_user')), 'bare link does not pick a team for the visitor');
     check(errs.length === 0, `no page errors ${errs.slice(0, 2)}`); await ctx.close(); }
+  // 5. no personal username anywhere in the site
+  check(!/doncitrique/i.test(fs.readFileSync('index.html', 'utf8')), 'no personal username in index.html');
 } finally { await browser.close(); }
 console.log(fails ? `${fails} FAILED` : 'ALL PASS');
 process.exit(fails ? 1 : 0);
