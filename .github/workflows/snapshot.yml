@@ -1,13 +1,14 @@
 name: Nightly snapshot and calibration
 
-# Every night, shortly before the nightly theme task (a scheduled task in Claude at about 1am
-# Vancouver time), this saves the week's scores to snapshot.json for that task to read, since it
+# On the nights after NFL games, shortly before the theme task (a scheduled task in Claude at about
+# 12:40am Vancouver time on Fridays, Sundays, Mondays and Tuesdays), this saves the week's scores to snapshot.json for that task to read, since it
 # can't reach Sleeper or ESPN itself, and rechecks the win chances and projection blend against
 # every finished week (calibration.json, which the site reads).
 on:
   workflow_dispatch:
   schedule:
-    - cron: '20 6 * * *'
+    # 05:40 UTC on Fri, Sun, Mon and Tue: the evening of each game day in Vancouver, after the last game
+    - cron: '40 5 * * 0,1,2,5'
 
 permissions:
   contents: write
