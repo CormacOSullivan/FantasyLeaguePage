@@ -986,18 +986,27 @@ async function loadStats(){
  status(bad.length?`Full NFL stats didn’t match your league’s scoring for ${bad.join(', ')}, so those only count weeks on a roster here.`:'');
  if(['players','draft','whatif','week','next','teams','playoffs','season'].includes(UI.tab))render();
 }
+async function projWeek(s0,w){
+ const idp=s0.slots.some(x=>['DL','LB','DB','IDP_FLEX'].includes(x)),season=s0.league.season;
+ const q=['QB','RB','WR','TE','K','DEF',...(idp?['DL','LB','DB']:[])].map(p=>'position[]='+p).join('&');
+ let d=null;try{d=await j(`https://api.sleeper.app/projections/nfl/${season}/${w}?season_type=regular&${q}`)}catch(e){}
+ if(!d||(Array.isArray(d)&&!d.length)){try{d=await j(`${API}/projections/nfl/regular/${season}/${w}`)}catch(e){}}
+ return splitAB(normStats(d),s0.scoring);
+}
+// one finished week's projections, fetched when its review is opened (for the busts list)
+async function loadProjWeek(w){
+ if(!S||!w)return;S._pjReq=S._pjReq||{};if(S._pjReq[w]||(S.proj&&S.proj[w]))return;S._pjReq[w]=1;
+ const s0=S,ab=await projWeek(s0,w);if(S!==s0||!ab)return;
+ S.projA=S.projA||{};S.projB=S.projB||{};S.projA[w]=ab.A;S.projB[w]=ab.B;finalizeProj();
+ if(UI.tab==='week')render();
+}
 async function loadProj(){
  if(!S||S.complete||!S.curWeek)return;
- const s0=S,season=S.league.season,weeks=range(S.curWeek,S.seasonEnd);
- const idp=S.slots.some(x=>['DL','LB','DB','IDP_FLEX'].includes(x));
- const q=['QB','RB','WR','TE','K','DEF',...(idp?['DL','LB','DB']:[])].map(p=>'position[]='+p).join('&');
+ const s0=S,weeks=range(S.curWeek,S.seasonEnd);
  const pA={},pB={};
- await pool(weeks,3,async w=>{let d=null;
-  try{d=await j(`https://api.sleeper.app/projections/nfl/${season}/${w}?season_type=regular&${q}`)}catch(e){}
-  if(!d||(Array.isArray(d)&&!d.length)){try{d=await j(`${API}/projections/nfl/regular/${season}/${w}`)}catch(e){}}
-  const ab=splitAB(normStats(d),s0.scoring);if(ab){pA[w]=ab.A;pB[w]=ab.B}});
+ await pool(weeks,3,async w=>{const ab=await projWeek(s0,w);if(ab){pA[w]=ab.A;pB[w]=ab.B}});
  if(S!==s0||!Object.keys(pA).length)return;
- S.projA=pA;S.projB=pB;finalizeProj();
+ S.projA=Object.assign(S.projA||{},pA);S.projB=Object.assign(S.projB||{},pB);finalizeProj();
  if(['next','playoffs','week','players'].includes(UI.tab))render();
 }
 function finalizeProj(){
@@ -1956,7 +1965,10 @@ function vWeek(){
  {const worst=[...d.R].sort((a,b)=>d.team[b].bench-d.team[a].bench)[0],t=d.team[worst],g=gameOf(worst);
   if(t&&t.bench>5&&worst!==low)st+=story({tag:'Manager of the week (derogatory)',who:n(worst),head:`${fx(t.bench,2)} left rotting on the bench`,p:[`The most points left sitting in week ${w}.${t.swap?` The worst of it: ${pname(t.swap.inP)} scored ${fx(t.swap.inS,2)} on the bench while ${pname(t.swap.out)} started and scored ${fx(t.swap.outS,2)}.`:''}${g&&!g.tie&&g.win===worst?` ${n(worst)} won anyway.`:''}`],figs:[figT(fx(t.sc,2),'Scored'),figT(fx(t.bench,2),'Benched'),figT(fx(t.opt,2),'Best possible')]})}
  const big=d.starters.filter(x=>x.s>=30),bigL=(big.length?big:d.starters.slice(0,7)).slice(0,10);
+ const PW=S.proj&&S.proj[w];if(!PW)loadProjWeek(w);
+ const busts=PW?d.starters.filter(x=>PW[x.p]>0).map(x=>({...x,pj:PW[x.p],df:x.s-PW[x.p]})).filter(x=>x.df<0).sort((a,b)=>a.df-b.df).slice(0,5):[];
  st+=`<div class="dgrid"><div class="dcard"><h3>${big.length?'Thirty-point starters':'Top starters'}</h3><ul class="list mt8">${bigL.map(x=>`<li><span>${esc(pname(x.p))} <small>for ${esc(n(x.r))}</small></span><b>${fx(x.s,2)}</b></li>`).join('')}</ul></div>
+ ${busts.length?`<div class="dcard"><h3>Biggest busts</h3><p class="dc-sub">The starters who fell furthest short of their Sleeper projection.</p><ul class="list mt8">${busts.map(x=>`<li><span>${esc(pname(x.p))} <small>for ${esc(n(x.r))} · projected ${fx(x.pj,1)}</small></span><b>${fx(x.s,2)} <small class="dn">${fx(x.df,1)}</small></b></li>`).join('')}</ul></div>`:''}
  <div class="dcard"><h3>League average, by week</h3><p class="dc-sub">Week ${w}: ${fx(d.avgBy.at(-1).a,2)}</p>${colsChart(d.avgBy.map(x=>({x:'Wk '+x.w,k:x.w,v:x.a})),w,v=>fx(v,1))}</div></div>`;
  h+=sec('The big stories','',st);
  // results
