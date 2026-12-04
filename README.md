@@ -60,4 +60,4 @@ Setup, once:
 ## Credits
 
 The look and weekly-review format are borrowed from Jack’s
-[Big News Review](https://github.com/JackCronin-JC/big-news-review). Cheers, Jack.
+[Big News Review](https://github.com/JackCronin-JC/big-news-review).
