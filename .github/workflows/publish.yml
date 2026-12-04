@@ -59,7 +59,7 @@ jobs:
           fi
           git push origin main
         env:
-          SLEEPER_USER: ${{ secrets.SLEEPER_USER || 'Doncitrique' }}
+          SLEEPER_USER: ${{ secrets.SLEEPER_USER }}
       - name: Republish the site
         run: gh api -X POST "repos/${GITHUB_REPOSITORY}/pages/builds" || echo "Pages will pick it up on the next build"
         env:
