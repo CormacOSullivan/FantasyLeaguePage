@@ -93,6 +93,10 @@ p.bl>.sl::before{content:'•';position:absolute;left:.15em;top:0;opacity:.75}
 .wz-ico{flex:none;display:inline-block;vertical-align:middle;overflow:visible}
 .brand .wz-ico{width:32px;height:32px}
 .awards{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr))}
+.aw-h{font:15px var(--disp);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);margin:18px 0 10px}.aw-h:first-child{margin-top:0}
+.aw-top{position:relative;width:60px;height:60px;margin-bottom:8px}.aw-pic{display:block;width:60px;height:60px;border-radius:50%;object-fit:cover;background:var(--panel)}.aw-pic.pl{object-position:50% 20%}
+.pic-fb{display:flex;align-items:center;justify-content:center;font:700 18px var(--disp);color:var(--ink-2);border:2px solid var(--line)}
+.aw-e{position:absolute;right:-8px;bottom:-4px;font-size:24px;line-height:1}
 .award{position:relative}.award h3{margin:0 0 2px;font-size:15px;letter-spacing:.04em;text-transform:uppercase;color:var(--flag)}
 .award-e{font-size:30px;line-height:1;margin-bottom:6px}.award-who{font:20px/1.2 var(--disp);margin:0 0 4px}
 .sec.fold summary{list-style:none;cursor:pointer}.sec.fold summary::-webkit-details-marker{display:none}
@@ -2156,50 +2160,70 @@ function vWeek(){
  return h;
 }
 /* ---------------- season awards ---------------- */
+// Pictures load straight from Sleeper's image servers when the page opens; nothing is stored in the repo.
+function mgrPic(r){const t=S.T[r]||{};return t.avatar?`<img class="aw-pic" src="https://sleepercdn.com/avatars/thumbs/${esc(t.avatar)}" alt="" loading="lazy" data-fb="${esc(t.ini||'?')}" onerror="picFail(this)">`:`<span class="aw-pic pic-fb">${esc(t.ini||'?')}</span>`}
+function playerPicSrc(pid){const i=pinfo(pid);return i.pos==='DEF'?`https://sleepercdn.com/images/team_logos/nfl/${String(pid).toLowerCase()}.png`:`https://sleepercdn.com/content/nfl/players/thumb/${encodeURIComponent(pid)}.jpg`}
+function playerPic(pid){const i=pinfo(pid);return `<img class="aw-pic pl" src="${playerPicSrc(pid)}" alt="" loading="lazy" data-fb="${esc(i.pos||'?')}" onerror="picFail(this)">`}
+function picFail(img){const x=document.createElement('span');x.className=img.className+' pic-fb';x.textContent=img.dataset.fb||'?';img.replaceWith(x)}
 function seasonAwards(){
- const n=tname,A=[],weeks=S.doneAll,last=weeks.at(-1);if(!last)return A;
- const st=standings(),rows=st.rows;
- // MVP: most started points for one team
- const by={};for(const pid in S.pp){const e=S.pp[pid];for(const w in e){const x=e[w];if(!x||!x.st||!S.hasW[w])continue;const k=pid+':'+x.rid;by[k]=(by[k]||0)+x.pts}}
- const mvp=Object.entries(by).sort((a,b)=>b[1]-a[1])[0];
- if(mvp){const [pid,r]=mvp[0].split(':');A.push({e:'🏆',name:'MVP',who:`${pname(pid)} (${n(+r)})`,stat:`${fx(mvp[1],2)} points in ${n(+r)}’s starting lineup`,quip:'Dragged a whole roster of passengers.'})}
- const top=rows.find(x=>x.seed===1);if(top)A.push({e:'👑',name:'Top seed',who:n(top.r),stat:`${top.rec}, ${fx(top.pf,2)} points for`,quip:'Somehow.'});
- const lk=[...rows].sort((a,b)=>b.luck-a.luck);
- if(lk.length&&lk[0].luck>0)A.push({e:'🍀',name:'Luckiest',who:n(lk[0].r),stat:`${sg(lk[0].luck,1)} wins more than their scores deserved`,quip:'Buy a lottery ticket, then apologise.'});
- if(lk.length&&lk.at(-1).luck<0)A.push({e:'☔',name:'Unluckiest',who:n(lk.at(-1).r),stat:`${fx(-lk.at(-1).luck,1)} wins fewer than their scores deserved`,quip:'The schedule makers hate you personally.'});
+ const n=tname,A={mgr:{good:[],bad:[]},pl:{good:[],bad:[]}},weeks=S.doneAll,last=weeks.at(-1);if(!last)return A;
+ const rows=standings().rows;
+ // managers
+ const top=rows.find(x=>x.seed===1);if(top)A.mgr.good.push({e:'👑',name:'Manager of the year',r:top.r,who:n(top.r),stat:`${top.rec}, ${fx(top.pf,2)} points for`,quip:'Somehow.'});
  const led=tradeLedger(last).filter(x=>x.sides.length>1&&x.margin>0).sort((a,b)=>b.margin-a.margin)[0];
- if(led){const lo=[...led.sides].sort((a,b)=>a.tot-b.tot)[0],gave=led.sides.filter(z=>z!==lo).flatMap(z=>z.got);A.push({e:'🤡',name:'Worst trade',who:n(lo.r),stat:`Gave up ${andList(gave.map(pname))||'picks'} in week ${twk(led.t)}, and lost the trade by ${fx(led.margin,2)} points`,quip:'Fleeced in broad daylight.'})}
+ if(led){const hi=[...led.sides].sort((a,b)=>b.tot-a.tot),win=hi[0],lose=hi.at(-1),got=z=>andList(z.got.map(pname))||'picks';
+  A.mgr.good.push({e:'🦈',name:'Trade shark',r:win.r,who:n(win.r),stat:`Got ${got(win)} from ${n(lose.r)} in week ${twk(led.t)}, and won it by ${fx(led.margin,2)} points`,quip:'Daylight robbery, with paperwork.'});
+  A.mgr.bad.push({e:'🤡',name:'Fleeced',r:lose.r,who:n(lose.r),stat:`Gave up ${got(win)} to ${n(win.r)} in week ${twk(led.t)}, and lost it by ${fx(led.margin,2)} points`,quip:'Read the trade before accepting next time.'})}
  const after=(pid,r,from)=>{let p=0;const e=S.pp[pid]||{};for(const w in e)if(+w>=from&&e[w].rid===r&&e[w].st&&S.hasW[w])p+=e[w].pts;return p};
  const seen=new Set(),picks=[];for(const t of S.tx){if(t.type!=='waiver'&&t.type!=='free_agent')continue;for(const [p,r] of Object.entries(t.adds||{})){const k=p+':'+r;if(seen.has(k))continue;seen.add(k);picks.push({p,r,w:twk(t),bid:t.settings&&t.settings.waiver_bid,pts:after(p,r,twk(t))})}}
  picks.sort((a,b)=>b.pts-a.pts);
- if(picks[0]&&picks[0].pts>0){const x=picks[0];A.push({e:'💸',name:'Best pickup',who:`${pname(x.p)} (${n(x.r)})`,stat:`${fx(x.pts,2)} started points since week ${x.w}${x.bid!=null?` for $${x.bid}`:''}`,quip:'Robbed the waiver wire blind.'})}
+ if(picks[0]&&picks[0].pts>0){const x=picks[0];A.mgr.good.push({e:'💸',name:'Waiver wizard',r:x.r,who:n(x.r),stat:`Picked up ${pname(x.p)} in week ${x.w}${x.bid!=null?` for $${x.bid}`:''}: ${fx(x.pts,2)} started points since`,quip:'Robbed the waiver wire blind.'})}
+ const lk=[...rows].sort((a,b)=>b.luck-a.luck);
+ if(lk.length&&lk[0].luck>0)A.mgr.good.push({e:'🍀',name:'Lucky charm',r:lk[0].r,who:n(lk[0].r),stat:`${sg(lk[0].luck,1)} wins more than their scores deserved`,quip:'Buy a lottery ticket, then apologise.'});
  const self={};for(const w of S.doneReg){const d=wkData(w);for(const g of d.games){if(g.tie)continue;if(d.team[g.los]&&d.team[g.los].opt>g.ws)self[g.los]=(self[g.los]||0)+1}}
  const ch=Object.entries(self).sort((a,b)=>b[1]-a[1])[0];
- if(ch)A.push({e:'😵',name:'Biggest choke',who:n(+ch[0]),stat:`${ch[1]} loss${ch[1]>1?'es':''} their own bench would have won`,quip:'Set your lineup, coward.'});
+ if(ch)A.mgr.bad.push({e:'😵',name:'Biggest choke',r:+ch[0],who:n(+ch[0]),stat:`${ch[1]} loss${ch[1]>1?'es':''} their own bench would have won`,quip:'Set your lineup, coward.'});
  const bw=[...rows].sort((a,b)=>b.bench-a.bench)[0];
- if(bw&&bw.bench>0)A.push({e:'🪑',name:'Bench warmer of the year',who:n(bw.r),stat:`${fx(bw.bench,2)} points left on the bench`,quip:'The points were right there.'});
- const cnt={},per={};for(const w of weeks)for(const z of weekPrizes(w))for(const r of z.rids){cnt[r]=(cnt[r]||0)+1;per[r+':'+z.id]=(per[r+':'+z.id]||0)+1}
- const dec=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0];
- if(dec){const r=+dec[0],fav=Object.entries(per).filter(([k])=>+k.split(':')[0]===r).sort((a,b)=>b[1]-a[1])[0],D=fav&&PRIZE[fav[0].split(':')[1]];
-  A.push({e:'🏅',name:'Most decorated',who:n(r),stat:`${dec[1]} weekly prizes${D?`, including ${D.name} ×${fav[1]}`:''}`,quip:'Not all of them were compliments.'})}
- const ff=Object.entries(per).sort((a,b)=>b[1]-a[1])[0];
- if(ff&&ff[1]>1){const [r,id]=ff[0].split(':'),D=PRIZE[id];if(D)A.push({e:D.e,name:'Most-won prize',who:n(+r),stat:`${D.name}, ${ff[1]} times`,quip:'A signature move, of sorts.'})}
+ if(bw&&bw.bench>0)A.mgr.bad.push({e:'🪑',name:'Bench warmer of the year',r:bw.r,who:n(bw.r),stat:`${fx(bw.bench,2)} points left on the bench`,quip:'The points were right there.'});
+ if(lk.length&&lk.at(-1).luck<0)A.mgr.bad.push({e:'☔',name:'Cursed',r:lk.at(-1).r,who:n(lk.at(-1).r),stat:`${fx(-lk.at(-1).luck,1)} wins fewer than their scores deserved`,quip:'The schedule makers hate you personally.'});
+ // players
+ const by={};let best=null;const ghost={};
+ for(const pid in S.pp){const e=S.pp[pid];for(const w in e){const x=e[w];if(!x||!x.st||!S.hasW[w])continue;const k=pid+':'+x.rid;by[k]=(by[k]||0)+x.pts;
+  if(!best||x.pts>best.pts)best={pid,r:x.rid,w:+w,pts:x.pts};
+  if(x.pts<=0){const g=ghost[pid]=ghost[pid]||{n:0,r:x.rid};g.n++;g.r=x.rid}}}
+ const mvp=Object.entries(by).sort((a,b)=>b[1]-a[1])[0];
+ if(mvp){const [pid,r]=mvp[0].split(':');A.pl.good.push({e:'🏆',name:'MVP',pid,r:+r,who:`${pname(pid)} (${n(+r)})`,stat:`${fx(mvp[1],2)} points in ${n(+r)}’s starting lineup`,quip:'Dragged a whole roster of passengers.'})}
+ if(best)A.pl.good.push({e:'💥',name:'Game of the year',pid:best.pid,r:best.r,who:`${pname(best.pid)} (${n(best.r)})`,stat:`${fx(best.pts,2)} points in week ${best.w}`,quip:'Single-handedly ruined someone’s week.'});
+ if(S.picks.length){const D=draftAn(),dp=D.picks.filter(p=>p.pid),rounds=Math.max(...dp.map(p=>p.r));
+  const st=[...dp].sort((a,b)=>b.val-a.val)[0],bu=[...dp].filter(p=>p.r<=Math.ceil(rounds/2)).sort((a,b)=>a.val-b.val)[0];
+  if(st&&st.val>0)A.pl.good.push({e:'🎯',name:'Steal of the draft',pid:st.pid,r:st.rid,who:`${pname(st.pid)} (${n(st.rid)})`,stat:`Round ${st.r}, pick ${st.no}: ${fx(st.pts,0)} points, ${sg(st.val,0)} on a typical pick there`,quip:'Drafted by a genius. Or by accident.'});
+  if(bu&&bu.val<0)A.pl.bad.push({e:'💩',name:'Bust of the year',pid:bu.pid,r:bu.rid,who:`${pname(bu.pid)} (${n(bu.rid)})`,stat:`Round ${bu.r}, pick ${bu.no}: ${fx(bu.pts,0)} points, ${sg(bu.val,0)} on a typical pick there`,quip:'A wasted pick and a wasted season.'})}
+ const gh=Object.entries(ghost).sort((a,b)=>b[1].n-a[1].n)[0];
+ if(gh&&gh[1].n>1)A.pl.bad.push({e:'👻',name:'Ghost of the year',pid:gh[0],r:gh[1].r,who:`${pname(gh[0])} (${n(gh[1].r)})`,stat:`Started ${gh[1].n} times and scored zero or worse`,quip:'Started like a starter, scored like a ghost.'});
  return A;
 }
+function awardCard(a){return `<div class="dcard award"><div class="aw-top">${a.pid?playerPic(a.pid):mgrPic(a.r)}<span class="aw-e" aria-hidden="true">${a.e}</span></div><h3>${esc(a.name)}</h3><p class="award-who">${esc(a.who)}</p><p class="sm">${esc(a.stat)}</p><p class="dc-note">${esc(a.quip)}</p></div>`}
 function vAwards(){
  if(!S.doneAll.length)return noData();
  const A=seasonAwards(),fin=S.complete;
  HERO={kicker:`${S.league.name} · ${S.league.season} Season`,title:fin?`The ${S.league.season} awards`:`${S.league.season} awards, so far`,intro:fin?'The season is over. These are final.':`Through week ${S.doneAll.at(-1)}. Nothing is final until the season is, so there is still time to embarrass yourself.`};
- return sec('The winners (and losers)','',`<div class="awards">${A.map(a=>`<div class="dcard award"><div class="award-e" aria-hidden="true">${a.e}</div><h3>${esc(a.name)}</h3><p class="award-who">${esc(a.who)}</p><p class="sm">${esc(a.stat)}</p><p class="dc-note">${esc(a.quip)}</p></div>`).join('')}</div><p class="mt16"><button type="button" class="chip" data-act="shareAwards">Share as a picture</button></p>`);
+ const grp=(t,L)=>L.length?`<h3 class="aw-h">${t}</h3><div class="awards">${L.map(awardCard).join('')}</div>`:'';
+ return sec('Manager awards','',grp('The good',A.mgr.good)+grp('The bad',A.mgr.bad))+sec('Player awards','',grp('The good',A.pl.good)+grp('The bad',A.pl.bad))+`<p class="mt16"><button type="button" class="chip" data-act="shareAwards">Share as a picture</button></p>`;
 }
-// draws the awards as a picture for the group chat
+// draws the awards as a picture for the group chat; pictures are included if Sleeper's image server allows it
+function loadPic(src){return new Promise(res=>{const im=new Image();im.crossOrigin='anonymous';const t=setTimeout(()=>res(null),5000);im.onload=()=>{clearTimeout(t);res(im)};im.onerror=()=>{clearTimeout(t);res(null)};im.src=src})}
 async function shareAwards(){
- const A=seasonAwards();if(!A.length)return;
+ const A=seasonAwards(),groups=[['MANAGERS: THE GOOD',A.mgr.good],['MANAGERS: THE BAD',A.mgr.bad],['PLAYERS: THE GOOD',A.pl.good],['PLAYERS: THE BAD',A.pl.bad]].filter(g=>g[1].length);
+ if(!groups.length)return;
  try{await document.fonts.ready}catch(e){}
+ const all=groups.flatMap(g=>g[1]);
+ const pics=await Promise.all(all.map(a=>a.pid?loadPic(playerPicSrc(a.pid)):(S.T[a.r]&&S.T[a.r].avatar?loadPic(`https://sleepercdn.com/avatars/thumbs/${S.T[a.r].avatar}`):Promise.resolve(null))));
+ const picOf=new Map(all.map((a,i)=>[a,pics[i]]));
  const css=getComputedStyle(document.documentElement),v=k=>css.getPropertyValue(k).trim(),disp=v('--disp')||'sans-serif',text=v('--text')||'sans-serif';
- const W=1080,maxW=W-150-60,meas=document.createElement('canvas').getContext('2d');meas.font=`400 26px ${text}`;
+ const W=1080,X0=190,maxW=W-X0-60,meas=document.createElement('canvas').getContext('2d');meas.font=`400 26px ${text}`;
  const wrap=t=>{const out=[];let line='';for(const word of t.split(' ')){const tryL=line?line+' '+word:word;if(meas.measureText(tryL).width>maxW&&line){out.push(line);line=word}else line=tryL}if(line)out.push(line);return out};
- const rowsA=A.map(a=>({...a,lines:wrap(a.stat)})),H=Math.max(1350,330+rowsA.reduce((t,a)=>t+118+(a.lines.length-1)*32,0)+60);
+ const rowH=a=>128+(wrap(a.stat).length-1)*32;
+ const H=Math.max(1350,300+groups.reduce((t,g)=>t+90+g[1].reduce((u,a)=>u+rowH(a),0),0)+80);
  const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
  x.fillStyle=THEME==='weasel'?'#2b1b12':(v('--bg')||'#111');x.fillRect(0,0,W,H);
  x.fillStyle='#f2a65a';x.fillRect(0,0,W,14);
@@ -2207,13 +2231,23 @@ async function shareAwards(){
  x.fillStyle='#fff';x.font=`700 30px ${text}`;x.fillText(`${S.league.name} · ${S.league.season}`.toUpperCase(),60,90);
  x.font=`700 78px ${disp}`;x.fillText(S.complete?'THE AWARDS':'AWARDS SO FAR',60,180);
  x.font=`400 28px ${text}`;x.fillStyle='#d9c7b5';x.fillText(S.complete?'Final.':`Through week ${S.doneAll.at(-1)}`,60,230);
- let y=320;
- for(const a of rowsA){x.fillStyle='#fff';x.font='56px sans-serif';x.fillText(a.e,60,y+10);
-  x.fillStyle='#f2a65a';x.font=`700 30px ${text}`;x.fillText(a.name.toUpperCase(),150,y-22);
-  x.fillStyle='#fff';x.font=`700 40px ${disp}`;x.fillText(a.who.length>38?a.who.slice(0,37)+'…':a.who,150,y+20);
-  x.fillStyle='#d9c7b5';x.font=`400 26px ${text}`;a.lines.forEach((l,li)=>x.fillText(l,150,y+56+li*32));y+=118+(a.lines.length-1)*32}
+ let y=300;
+ for(const [title,L] of groups){
+  x.fillStyle='#f2a65a';x.fillRect(60,y,W-120,3);x.font=`700 28px ${text}`;x.fillText(title,60,y+42);y+=80;
+  for(const a of L){
+   const im=picOf.get(a),cx=60+48,cy=y+18;
+   x.save();x.beginPath();x.arc(cx,cy,48,0,Math.PI*2);x.closePath();x.fillStyle='#4a3324';x.fill();x.clip();
+   if(im){const s=Math.min(im.naturalWidth,im.naturalHeight);x.drawImage(im,(im.naturalWidth-s)/2,(im.naturalHeight-s)/2,s,s,cx-48,cy-48,96,96)}
+   else{x.fillStyle='#f2e6cf';x.font=`700 34px ${text}`;x.textAlign='center';x.fillText(a.pid?(pinfo(a.pid).pos||'?'):((S.T[a.r]||{}).ini||'?'),cx,cy+12);x.textAlign='left'}
+   x.restore();x.font='34px sans-serif';x.fillText(a.e,cx+28,cy+52);
+   x.fillStyle='#f2a65a';x.font=`700 26px ${text}`;x.fillText(a.name.toUpperCase(),X0,y-6);
+   x.fillStyle='#fff';x.font=`700 38px ${disp}`;x.fillText(a.who.length>40?a.who.slice(0,39)+'…':a.who,X0,y+34);
+   x.fillStyle='#d9c7b5';x.font=`400 26px ${text}`;wrap(a.stat).forEach((l,li)=>x.fillText(l,X0,y+68+li*32));
+   y+=rowH(a)}
+  y+=10}
  x.fillStyle='#8f7a66';x.font=`400 24px ${text}`;x.fillText(location.host+location.pathname,60,H-40);
- const blob=await new Promise(r=>c.toBlob(r,'image/png'));if(!blob)return;
+ let blob=null;try{blob=await new Promise(r=>c.toBlob(r,'image/png'))}catch(e){blob=null}
+ if(!blob)return;
  const file=new File([blob],`${S.league.season}-awards.png`,{type:'image/png'});
  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:`${S.league.name} awards`});return}catch(e){if(e&&e.name==='AbortError')return}}
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
