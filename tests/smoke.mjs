@@ -87,6 +87,15 @@ try {
     check(await pg.locator('#s-live-summary figure.meme').count() >= 3, 'live week: live summary with its cards');
     check(await pg.locator('.mb').count() === 0, 'live week: medical bay is on its own tab now');
     check(errs.length === 0, `no page errors ${errs.slice(0, 2)}`); await ctx.close(); }
+  // 3b. Weasels league, live week: the reporter wears the LIVE tag; before games it doesn't
+  { const F = clone(F0); F[L].name = 'Weasels';
+    for (const m of F[`${L}/matchups/13`]) { m.starters_points = m.starters.map((_, i) => i % 2 ? 0 : 10.5); m.points = m.starters_points.reduce((a, b) => a + b, 0) }
+    let r = await open(browser, F, `http://lab.test/?league=${LID}#next`);
+    check(await r.pg.locator('.hero-mascot .live-tag').count() === 1, 'weasels live week: reporter with the LIVE tag');
+    check(r.errs.length === 0, `no page errors ${r.errs.slice(0, 2)}`); await r.ctx.close();
+    r = await open(browser, clone(Object.assign(clone(F0), { [L]: { ...clone(F0[L]), name: 'Weasels' } })), `http://lab.test/?league=${LID}#next`);
+    check(await r.pg.locator('.hero-mascot svg').count() === 1 && await r.pg.locator('.hero-mascot .live-tag').count() === 0, 'weasels before games: reporter without the tag');
+    await r.ctx.close(); }
   // 4. the bare link: opens the league named in home-league.json, and nobody is "you" until they pick
   { const F = clone(F0); F[L].name = 'Weasels';
     const { ctx, pg, errs } = await open(browser, F, 'http://lab.test/#week', { files: { 'home-league.json': { id: LID, name: 'Weasels', season: '2026' } } });
