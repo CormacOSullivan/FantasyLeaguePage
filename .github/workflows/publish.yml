@@ -49,7 +49,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           before=$(git rev-parse HEAD)
           git fetch origin staging
-          git merge --no-edit origin/staging -m "Publish tested changes from staging"
+          git merge --no-edit "${{ github.sha }}" -m "Publish tested changes from staging"
           git diff --name-only "$before" HEAD | grep -qx gif-terms.json && echo "gifs=true" >> "$GITHUB_ENV" || true
           if [ ! -f home-league.json ]; then
             node scripts/find-home-league.mjs && [ -f home-league.json ] && git add home-league.json && git commit -m "Set the home league" || echo "Home league not set"
