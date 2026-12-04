@@ -1,0 +1,45 @@
+name: Update player list
+
+# Builds players.json (a slim copy of Sleeper's NFL player list: names, teams, positions,
+# injuries) once a day, plus Sunday mornings US time, so phones never download Sleeper's
+# multi-megabyte list. Sleeper asks for that list at most about once a day.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 9 * * *'
+    - cron: '17 16 * * 0'
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: players
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Build players.json from Sleeper
+        run: node scripts/fetch-players.mjs
+      - name: Commit players.json if it changed
+        id: commit
+        run: |
+          git add players.json
+          if git diff --cached --quiet -- players.json; then echo "No change"; echo "changed=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update the player list"
+          git pull --rebase origin main
+          git push
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+      - name: Republish the site
+        if: steps.commit.outputs.changed == 'true'
+        run: gh api -X POST "repos/${GITHUB_REPOSITORY}/pages/builds" || echo "Pages will pick it up on the next build"
+        env:
+          GH_TOKEN: ${{ github.token }}

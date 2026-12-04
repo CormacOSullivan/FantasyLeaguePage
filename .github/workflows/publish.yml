@@ -1,0 +1,58 @@
+name: Test and publish
+
+# Site changes are pushed to the staging branch. This runs the site tests (tests/smoke.mjs)
+# and, only if they all pass, merges staging into main, which is what GitHub Pages serves.
+# A failing test leaves the live site untouched (and GitHub emails the repo owner).
+on:
+  push:
+    branches: [staging]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Install the test browser
+        run: |
+          npm i --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: Run the site tests
+        run: node tests/smoke.mjs
+
+  publish:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Merge staging into main
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin staging
+          git merge --no-edit origin/staging -m "Publish tested changes from staging"
+          if [ ! -f players.json ]; then
+            node scripts/fetch-players.mjs && git add players.json && git commit -m "Add the player list" || echo "Player list not built; the site falls back to Sleeper"
+          fi
+          git push origin main
+      - name: Republish the site
+        run: gh api -X POST "repos/${GITHUB_REPOSITORY}/pages/builds" || echo "Pages will pick it up on the next build"
+        env:
+          GH_TOKEN: ${{ github.token }}

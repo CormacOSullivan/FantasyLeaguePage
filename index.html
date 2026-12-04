@@ -92,6 +92,14 @@ p.bl>.sl::before{content:'•';position:absolute;left:.15em;top:0;opacity:.75}
 :root[data-lt=weasel] .av.ini{background:#6B3A1F}
 .wz-ico{flex:none;display:inline-block;vertical-align:middle;overflow:visible}
 .brand .wz-ico{width:32px;height:32px}
+.sec.fold summary{list-style:none;cursor:pointer}.sec.fold summary::-webkit-details-marker{display:none}
+.sec.fold summary header{margin-bottom:0}.sec.fold details[open] summary header{margin-bottom:12px}
+.fold-cue{margin-left:auto;font:13px var(--text);letter-spacing:0;color:var(--ink-2);padding-left:12px;white-space:nowrap}
+.fold-cue::after{content:'Show ▾'}.sec.fold details[open] .fold-cue::after{content:'Hide ▴'}
+.myask{border:2px solid var(--turf);border-radius:6px;padding:12px 14px;margin:0 0 18px;background:var(--panel)}
+.myask p{margin:0 0 10px}.myask-list{display:flex;flex-wrap:wrap;gap:8px}
+.myask .chip{display:inline-flex;align-items:center;gap:6px;min-height:40px}.myask .chip .av{width:22px;height:22px}
+.myask .chip.guess{border-color:var(--turf);font-weight:700}
 .wz-row{display:inline-block;vertical-align:middle;margin-left:6px;width:18px;height:18px}
 .tm:has(+.wz-row){display:inline-flex}
 .wz-oops{display:block;width:48px;height:48px;margin:0 0 8px}.load .wz-oops{margin:0 auto 10px}
@@ -558,6 +566,9 @@ details.how div{color:var(--ink-2);max-width:75ch;font-size:15px}
 {
 const API='https://api.sleeper.app/v1';
 const DEFAULT_USER='Doncitrique';
+// the bare link looks up DEFAULT_USER's leagues and opens the one whose name matches this
+const HOME_LEAGUE=/w[ea]{1,2}s[ea]{1,2}l|weasle/i;
+let ME_AUTO=false;
 let QS;try{QS=new URLSearchParams(location.search)}catch(e){QS=new URLSearchParams()}
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -579,7 +590,7 @@ const psChip=p=>`<span class="ps ${POSC(p)}">${esc(p||'?')}</span>`;
 
 let STATE=null, ME=null, S=null;
 const UI={names:LS.get('names')==='team'?'team':'user',lines:LS.get('lines')!==false,tab:'week',wk:null,team:null,week:null,pos:'ALL',own:'ALL',q:'',tx:'all',dcol:'pos',sort:{},rg:{who:'me',win:'next',pick:null},
- sim:{n:10000,rec:.35,ros:.35,locks:{},focus:null,proj:true},
+ sim:{n:10000,rec:.30,ros:.20,locks:{},focus:null,proj:true},
  wi:{team:null,pick:null,rep:null,q:'',mode:'start',all:false,mirror:false,fill:true,pos:true,swaps:[]}};
 /* ---------------- fetching ---------------- */
 async function j(url){
@@ -596,6 +607,8 @@ function fail(e){
  $('#view').innerHTML=`<div class="load"><h2>${net?'Couldn’t reach Sleeper':'Something went wrong'}</h2><p class="lede" style="margin:8px auto">${esc(e.message||e)}</p>${net?`<p class="note warn" style="text-align:left">This page talks to Sleeper’s public API directly from your browser. If you’re looking at it inside a preview pane or another app, download the file and open it in Chrome, Safari, Edge or Firefox instead.</p>`:''}</div>`;
 }
 async function loadPlayers(){
+ // players.json is rebuilt daily by a GitHub job; the browser caches it, so nothing is kept in phone storage
+ if(/^https?:$/.test(location.protocol)){try{const r=await fetch('players.json',{cache:'no-cache'});if(r.ok){const d=await r.json();if(d&&d.p&&Date.now()-d.t<3*864e5){try{localStorage.removeItem('sll_players2')}catch(e){}return expandPlayers(d.p)}}}catch(e){}}
  const c=LS.get('players2');
  if(c&&c.t&&Date.now()-c.t<864e5&&c.p)return expandPlayers(c.p);
  const r=await fetch(API+'/players/nfl');
@@ -621,10 +634,11 @@ async function findLeagues(auto){
  try{
   const user=await j(`${API}/user/${encodeURIComponent(u)}`);
   if(!user||!user.user_id)throw new Error(`No Sleeper account is called “${u}”. Check the spelling, or paste a league ID instead.`);
-  ME=user;LS.set('user',u);
+  ME=user;ME_AUTO=!!auto&&!QS.get('user')&&!LS.get('user');if(!ME_AUTO)LS.set('user',u);
   const leagues=(await j(`${API}/user/${user.user_id}/leagues/nfl/${season}`))||[];
   if(auto&&!leagues.length&&+season>2017&&!findLeagues.retried){findLeagues.retried=true;$('#season').value=String(+season-1);return findLeagues(true)}
   if(auto&&leagues.length===1)return loadLeague(leagues[0].league_id);
+  if(auto&&leagues.length>1){const home=leagues.find(l=>HOME_LEAGUE.test(l.name||''));if(home)return loadLeague(home.league_id)}
   const cur=S&&S.league.league_id;
   const list=leagues.length?`<div class="lgs">${leagues.map(l=>`<button class="lgb" type="button" data-league="${esc(l.league_id)}" ${l.league_id===cur?'aria-current="true"':''}>${l.avatar?`<img class="av" src="https://sleepercdn.com/avatars/thumbs/${esc(l.avatar)}" alt="">`:''}<span><b>${esc(l.name)}</b><br><small>${l.total_rosters} teams · ${esc(String(l.status).replace('_',' '))}${l.league_id===cur?' · showing now':''}</small></span></button>`).join('')}</div>`
    :`<p class="sm">No ${esc(season)} leagues for ${esc(user.display_name||u)}. Try another season.</p>`;
@@ -665,8 +679,9 @@ async function loadLeague(id,fromClick){
   S=build({league,users:users||[],rosters:rosters||[],winB:Array.isArray(winB)?winB:[],loseB:Array.isArray(loseB)?loseB:[],traded:traded||[],mByWeek,txByWeek,draft,picks:picks||[],P});
   const savedMy=LS.get('my_'+id);
   if(savedMy!=null&&(savedMy===0||S.T[savedMy]))S.my=savedMy||null;
-  else if(ME){const r=S.rosterOfUser(ME.user_id);if(r)S.my=r}
-  else{const tu=QS.get('user')||LS.get('user');if(tu){const r=S.rids.find(q=>String(S.T[q].mgr).toLowerCase()===tu.toLowerCase());if(r)S.my=r}}
+  else{S.my=null;S.myAsk=true;
+   if(ME&&!ME_AUTO)S.myGuess=S.rosterOfUser(ME.user_id)||null;
+   else{const tu=QS.get('user')||LS.get('user');if(tu)S.myGuess=S.rids.find(q=>String(S.T[q].mgr).toLowerCase()===tu.toLowerCase())||null}}
   UI.team=S.my||S.rids[0];UI.wi.team=UI.team;UI.wi.swaps=[];UI.wi.pick=null;UI.sim.locks={};UI.sim.focus=UI.team;UI.week=null;
   header();
   if(fromClick&&location.hash&&location.hash!=='#week')location.hash='week';else route();
@@ -825,7 +840,7 @@ function teamModel(rec,ros,scoreFn){
  const rs=ros>0&&S.doneAll.length?rosterStrength():{};
  const mu={},sd={};
  for(const r of S.rids){const a=base[r],n=a.length,m=n?mean(a):LM,ml=n?mean(a.slice(-4)):LM;
-  const res=(n*((1-rec)*m+rec*ml)+2*LM)/(n+2);
+  const res=(n*((1-rec)*m+rec*ml)+10*LM)/(n+10);   // as if every team had also played 10 average weeks (backtest best)
   mu[r]=(1-ros)*res+ros*(rs[r]||res);
   const v=n>1?sdev(a)**2:LSD**2;sd[r]=Math.sqrt((n*v+4*LSD*LSD)/(n+4))}
  return {mu,sd,LM,LSD};
@@ -1121,6 +1136,7 @@ function render(){
  let h;try{h=f()}catch(e){console.error(e);h=`<p class="note warn">${wzOops()}This section hit an error: ${esc(e.message)}</p>`}
  const d=PAGE_HERO[UI.tab];
  setHero(HERO||(d?{title:d[0],intro:typeof d[1]==='function'?d[1]():d[1]}:null));
+ if(S.myAsk)h=myAskHTML()+h;
  $('#view').innerHTML=h;
  document.querySelectorAll('#view .fig').forEach(el=>figRO.observe(el));
  lineBreaks($('#view'));
@@ -1131,6 +1147,10 @@ function render(){
 /* "Bullet points": split paragraphs into one bullet per sentence, but not after initials
    (D.J. Moore), abbreviations (vs., No. 1) or decimals. */
 const LB_SKIP=/(?:^|[\s(“"‘])(?:(?:[A-Z]\.)*[A-Z]\.|vs\.|v\.|e\.g\.|i\.e\.|etc\.|approx\.|Mr\.|Mrs\.|Ms\.|Dr\.|St\.|Jr\.|Sr\.|No\.|Wk\.|pts\.)$/;
+function myAskHTML(){
+ const g=S.myGuess;
+ return `<div class="myask" role="region" aria-label="Pick your team"><p><b>Which team is yours?</b> Then “you” on every page means you. You can change it any time in League &amp; settings.</p><div class="myask-list">${[...S.rids].sort((a,b)=>(b===g)-(a===g)||tname(a).localeCompare(tname(b))).map(r=>`<button type="button" class="chip${r===g?' guess':''}" data-myset="${r}">${av(S.T[r])}<span>${esc(tname(r))}</span></button>`).join('')}<button type="button" class="chip ghost" data-myset="0">Just looking</button></div></div>`;
+}
 function lineBreaks(root){
  if(!UI.lines||!root)return;
  for(const p of root.querySelectorAll('p:not(.kicker):not(.cb-fortune):not(.cb-say):not([data-lb])')){
@@ -1405,6 +1425,9 @@ const hv=(v,txt,tip)=>`<td class="hv ${v>.58?'hi':''}" style="--v:${Math.max(0,M
 const dv=(v,txt,tip)=>{const a=Math.min(1,Math.abs(v));return `<td class="dv ${v<0?'neg':''} ${a>.6?'hi':''}" style="--a:${a.toFixed(3)}" ${tip?`data-tip="${esc(tip)}"`:''}>${txt}</td>`};
 const wl=x=>`<span class="wl ${x}">${x}</span>`;
 const sec=(title,lede,body,right)=>`<section class="sec" id="s-${slug(title)}"><header><div><h2 class="sec-head">${secIco()}${title}</h2>${lede?`<p class="lede">${lede}</p>`:''}</div>${right||''}</header>${body}</section>`;
+// a section that starts closed: tap the heading to open it
+const secF=(title,lede,body,right)=>`<section class="sec fold" id="s-${slug(title)}"><details class="fold-d"><summary><header><div><h2 class="sec-head">${secIco()}${title}<span class="fold-cue" aria-hidden="true"></span></h2>${lede?`<p class="lede">${lede}</p>`:''}</div>${right||''}</header></summary>${body}</details></section>`;
+document.addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classList.contains('fold-d')&&d.open){d.querySelectorAll('.zbox').forEach(zfit);lineBreaks(d)}},true);
 const teamSelect=(id,val)=>`<label>Team<select id="${id}">${S.rids.map(r=>`<option value="${r}" ${r===val?'selected':''}>${esc(tname(r))}${r===S.my?' (you)':''}</option>`).join('')}</select></label>`;
 
 /* ---------------- views ---------------- */
@@ -1734,7 +1757,7 @@ function vPlayoffs(){
  // bracket
  if(S.winB.length)h+=sec('Playoff bracket','Sleeper’s bracket',bracketHTML(S.winB,true));
  else if(S.doneReg.length){const seeds=st.seeds.slice(0,S.nPO);h+=sec('If the season ended today','Current seeds dropped into the bracket',bracketHTML(genBracket(seeds),false))}
- h+=`<details class="how"><summary>How the simulator works</summary><div><p>For weeks Sleeper has projected, each team’s expected score is Sleeper’s player projections in your league’s scoring: the lineup a manager has set for this week, and the best projected lineup from the current roster for later weeks. Otherwise the expected score blends its season average (pulled slightly toward the league average when there are few games), its last four weeks (the recency slider), and the best lineup its current roster can field using each healthy player’s recent average (the roster slider, scaled to league scoring). The spread is the team’s own week-to-week variation, blended with the league’s.</p><p>Remaining regular-season games are played out from Sleeper’s schedule${S.median?', including the weekly median game':''}. Seeds follow Sleeper’s defaults: record, then points for, then points against${S.divs>1?', with division winners taking the top seeds':''}. The playoff bracket is then played out too${S.reseed?', re-seeding each round':''}. Picked results are forced in every simulation.</p></div></details>`;
+ h+=`<details class="how"><summary>How the simulator works</summary><div><p>For weeks Sleeper has projected, each team’s expected score is Sleeper’s player projections in your league’s scoring: the lineup a manager has set for this week, and the best projected lineup from the current roster for later weeks. Otherwise the expected score blends its season average (pulled toward the league average, as if every team had also played 10 average weeks), its last four weeks (the recency slider), and the best lineup its current roster can field using each healthy player’s recent average (the roster slider, scaled to league scoring). The spread is the team’s own week-to-week variation, blended with the league’s.</p><p>Remaining regular-season games are played out from Sleeper’s schedule${S.median?', including the weekly median game':''}. Seeds follow Sleeper’s defaults: record, then points for, then points against${S.divs>1?', with division winners taking the top seeds':''}. The playoff bracket is then played out too${S.reseed?', re-seeding each round':''}. Picked results are forced in every simulation.</p></div></details>`;
  return h;
 }
 
@@ -1985,7 +2008,7 @@ function vWeek(){
  const left=S.regEnd-w;if(!d.isPO&&left>0&&S.nPO)s.push(`${left} regular-season week${left>1?'s':''} left.`);
  HERO={kicker:`${S.league.name} · Week ${w}${d.isPO?' · Playoffs':''} · ${S.league.season} Season · ${S.N}-Team ${scoringLabel()}`,title,intro:s.join(' '),
   links:weeks.map(v=>`<a class="hlink" href="#week-${v}" ${v===w?'aria-current="page"':''}>Week ${v}</a>`).join('')+(S.curWeek&&!S.complete?`<a class="hlink" href="#next">Week ${S.curWeek} ${wkLive(S.curWeek)?'(live)':'preview'} →</a>`:''),linksLabel:'Review weeks'};
- let h=jump([['s-prize-review','Prizes'],['s-the-team-sheet','Awards'],['s-the-big-stories','Stories'],['s-the-results','Results'],['s-the-table','Table'],['s-what-the-bench-cost','Bench'],['s-the-wire','Pickups'],['s-trade-talk','Trade talk'],['s-also-this-week','Also this week'],latest?['s-the-medical-bay','Medical bay']:null]);
+ let h=jump([['s-prize-review','Prizes'],['s-the-team-sheet','Awards'],['s-the-big-stories','Stories'],['s-the-results','Results'],['s-the-table','Table'],['s-what-the-bench-cost','Bench'],['s-the-wire','Pickups'],d.tx.some(t=>t.type==='trade')?['s-trade-talk','Trade talk']:null]);
  const bv2=[...bv].sort((a,b)=>b-a),bRank=bv2.indexOf(d.benchTot)+1;
  h+=`<div class="kpis">${bestS?kpi(fx(bestS.s,2),`${esc(shortName(bestS.p))}, for ${esc(n(bestS.r))}`,`the best start of the week${d.sheet.find(x=>x.best===bestS&&x.seasonHigh)?', a season high at the position':''}`):''}
  ${kpi(fx(topT.sc,2),esc(n(top)),'the top score'+(d.highBefore>0&&topT.sc>d.highBefore?', a new season high':''))}
@@ -2043,26 +2066,13 @@ function vWeek(){
  {const rows=[...d.R].sort((a,b)=>d.team[b].bench-d.team[a].bench),mx=Math.max(...d.R.map(r=>d.team[r].opt));
   const cards=rows.map(r=>{const t=d.team[r],g=gameOf(r),res=g?(g.tie?'T':g.win===r?'W':'L'):'';const wd=v=>`${Math.max(.5,v/mx*100)}%`;
    return `<div class="dcard"><div class="gl-head"><span class="gl-name">${res?wl(res):''} ${esc(n(r))}</span><span class="gl-rec">${t.perfect?'<span class="tag in">Perfect lineup</span>':''}${g&&!g.tie&&g.los===r&&t.opt>g.ws?`<span class="tag out">Would have beaten ${esc(n(g.win))}</span>`:''}</span></div><p class="sm" style="margin:2px 0 0">${t.perfect?'Nothing left on the bench.':`Left ${fx(t.bench,2)} on the bench.`}</p><div class="bench3 mt8"><span>Scored</span><span class="t"><i class="sc" style="width:${wd(t.sc)}"></i><b>${fx(t.sc,2)}</b></span><span>Bench</span><span class="t"><i class="bn" style="width:${wd(t.bench)}"></i><b>${fx(t.bench,2)}</b></span><span>Best</span><span class="t"><i class="be" style="width:${wd(t.opt)}"></i><b>${fx(t.opt,2)}</b></span></div>${t.swap?`<p class="sm" style="margin:8px 0 0">Biggest miss: ${esc(pname(t.swap.inP))} ${fx(t.swap.inS,2)} on the bench, ${esc(pname(t.swap.out))} ${fx(t.swap.outS,2)} started.</p>`:''}</div>`}).join('');
-  h+=sec('What the bench cost',`Scored, left on the bench, and the best legal lineup each team could have started. A bench player only counts if they were on the roster before their own kickoff and the kickoff of the player they would replace${S.kick&&S.kick[w]?'':' (kickoff times are still loading or unavailable, so that check is off for now)'}.`,`<div class="dgrid">${cards}<div class="dcard wide"><h3>Left on benches, league-wide</h3><div class="tile" style="border:0;padding:0"><div class="v">${fx(d.benchTot,2)}</div></div>${colsChart(d.benchBy.map(x=>({x:'Wk '+x.w,k:x.w,v:x.b})),w,v=>fx(v,0))}</div></div>`)}
+  h+=secF('What the bench cost',`Scored, left on the bench, and the best legal lineup each team could have started. A bench player only counts if they were on the roster before their own kickoff and the kickoff of the player they would replace${S.kick&&S.kick[w]?'':' (kickoff times are still loading or unavailable, so that check is off for now)'}.`,`<div class="dgrid">${cards}<div class="dcard wide"><h3>Left on benches, league-wide</h3><div class="tile" style="border:0;padding:0"><div class="v">${fx(d.benchTot,2)}</div></div>${colsChart(d.benchBy.map(x=>({x:'Wk '+x.w,k:x.w,v:x.b})),w,v=>fx(v,0))}</div></div>`)}
  // pickups
  {const adds=[];for(const t of d.tx){if(t.type!=='waiver'&&t.type!=='free_agent')continue;for(const [p,r] of Object.entries(t.adds||{})){const e=S.pp[p]&&S.pp[p][w];adds.push({p,r,n:pname(p),pos:pinfo(p).pos,bid:t.settings&&t.settings.waiver_bid,pts:e&&e.rid===r?e.pts:0,st:!!(e&&e.rid===r&&e.st),type:t.type})}}
-  h+=sec('The wire',`Players added off waivers or free agency during week ${w}, and what they did for their new team that week.`,adds.length?tbl('wkadd',[{k:'n',l:'Player',f:(v,x)=>`${psChip(x.pos)} ${esc(v)}`},{k:'r',l:'Added by',f:v=>esc(n(v)),s:x=>n(x.r)},{k:'bid',l:'Bid',num:true,f:(v,x)=>x.type==='free_agent'?'FA':v==null?'–':'$'+v},{k:'pts',l:`Week ${w}`,num:true,f:(v,x)=>`${fx(v,2)} <small>${x.st?'started':'bench'}</small>`}],adds,{k:'pts',d:-1}):'<p class="sm">No pickups this week. Too lazy, or too proud.</p>')}
+  h+=secF('The wire',`Players added off waivers or free agency during week ${w}, and what they did for their new team that week.`,adds.length?tbl('wkadd',[{k:'n',l:'Player',f:(v,x)=>`${psChip(x.pos)} ${esc(v)}`},{k:'r',l:'Added by',f:v=>esc(n(v)),s:x=>n(x.r)},{k:'bid',l:'Bid',num:true,f:(v,x)=>x.type==='free_agent'?'FA':v==null?'–':'$'+v},{k:'pts',l:`Week ${w}`,num:true,f:(v,x)=>`${fx(v,2)} <small>${x.st?'started':'bench'}</small>`}],adds,{k:'pts',d:-1}):'<p class="sm">No pickups this week. Too lazy, or too proud.</p>')}
  // trades
- {const led=tradeLedger(w),fresh=d.tx.filter(t=>t.type==='trade');
-  let body=fresh.length?`<h3>This week</h3>${txList(fresh)}`:'';
-  if(led.length){
-   const runs=[];const per={};led.forEach(x=>x.sides.forEach(sd=>{const o=x.sides.filter(z=>z!==sd);(per[sd.r]=per[sd.r]||[]).push({net:sd.tot-sum(o.map(z=>z.tot)),leg:twk(x.t)})}));
-   for(const r in per){if(per[r].length<2)continue;const net=sum(per[r].map(z=>z.net)),from=Math.min(...per[r].map(z=>z.leg));let W=0,Lx=0;for(const v of S.doneReg){if(v<from||v>w)continue;const o=S.OPP[v][r];if(o==null)continue;if(S.SC[r][v]>S.SC[o][v])W++;else if(S.SC[r][v]<S.SC[o][v])Lx++}
-    runs.push(`${n(+r)} is ${sg(net,2)} on points across ${per[r].length} trades, and ${W}-${Lx} since the first one.`)}
-   body+=`<div class="dcard mt16"><h3>The ledger</h3><p class="dc-sub">Every trade so far, scored from the week it went through to week ${w}: every point each player scored for the team that got them, started or benched.</p>${led.map(x=>`<div class="gl" style="margin-top:10px"><div class="gl-head"><span class="gl-name" style="font-size:18px">Week ${twk(x.t)} · ${x.sides.map(sd=>esc(n(sd.r))).join(' ⇄ ')}</span><span class="gl-rec">${esc(n(x.lead.r))} +${fx(x.margin,2)}</span></div>${x.sides.map(sd=>`<div class="fix-row" style="align-items:flex-start"><span style="font-size:14px">${esc(n(sd.r))} got ${sd.got.map(p=>esc(pname(p))).join(', ')||'nothing but picks'}${sd.picks.length?` <small>+ ${sd.picks.length} pick${sd.picks.length>1?'s':''}</small>`:''}<br><small>${fx(sd.st,2)} of it started</small></span><b class="tbl-move">${fx(sd.tot,2)}</b></div>`).join('')}</div>`).join('')}${runs.length?`<p class="dc-note">${esc(runs.join(' '))}</p>`:''}</div>`}
-  h+=sec('Trade talk',led.length?'':'No trades yet this season. A league of cowards.',body)}
- {const notes=[];const PZ=weekPrizes(w);
-  const perf=d.R.filter(r=>d.team[r].perfect);if(!PZ.some(z=>z.id==='brain'))notes.push(perf.length?`${andList(perf.map(n))} started the best possible lineup.`:'Nobody started the best possible lineup.');
-  const lw=[...lowT.st].sort((a,b)=>a.s-b.s)[0];
-  const neg=d.starters.filter(x=>x.s<0&&!(lw&&x.p===lw.p&&x.r===low));if(neg.length)notes.push(`Below zero: ${andList(neg.map(x=>`${pname(x.p)} (${fx(x.s,2)}) for ${n(x.r)}`))}.`);
-  let bb=null;for(const r of d.R)for(const b of d.team[r].benchP)if(!bb||b.s>bb.s)bb={...b,r};if(bb&&bb.s>0)notes.push(`Best score on a bench: ${pname(bb.p)}, ${fx(bb.s,2)}, for ${n(bb.r)}.`);
-  h+=sec('Also this week','',`<div class="dcard"><ul class="list">${notes.map(x=>`<li><span>${esc(x)}</span></li>`).join('')}</ul></div>`)}
- if(latest)h+=sec('The medical bay','Current injury reports for every rostered player, straight from Sleeper.',medicalBay());
+ // trades made this week (the running ledger lives on the Economy page)
+ {const fresh=d.tx.filter(t=>t.type==='trade');if(fresh.length)h+=sec('Trade talk',`Week ${w}’s trades.`,txList(fresh))}
  return h;
 }
 /* ---------------- medical bay: retro handheld-RPG styling, original pixel art ---------------- */
@@ -2154,7 +2164,7 @@ function vNext(){
  if(topProj!=null)intro.push(`${tname(topProj)} projects highest, ${fx(proj(topProj),1)}.`);
  if(S.my&&sim&&!isPO){const mp=sim.T[S.my].po,E0=(exactRace()||{teams:{}}).teams[S.my];intro.push(E0&&E0.clinched||mp>=1?`You're in.`:E0&&E0.eliminated||mp<=0?`You're out of the race.`:`You're at ${pc1(mp)} to make the playoffs.`)}
  HERO={kicker:`${S.league.name} · Week ${w} ${wkLive(w)?'(live)':'preview'} · ${S.league.season} Season`,title:gotw?`${isPO?'':'Game of the week: '}${tname(gotw.g.a)} v ${tname(gotw.g.b)}`:`Week ${w} ${wkLive(w)?'(live)':'preview'}`,intro:intro.join(' '),links:`<a class="hlink" href="#week">← Week ${S.done} review</a><a class="hlink" href="#playoffs">Playoff machine</a>`};
- let h=jump([['s-the-games','Games'],sim&&!isPO?['s-road-to-glory','Road to glory']:null,sim&&!isPO?['s-what-each-of-you-needs','What you need']:null]);
+ let h=jump([['s-the-games','Games'],sim&&!isPO?['s-road-to-glory','Road to glory']:null,sim&&!isPO?['s-what-each-of-you-needs','What you need']:null,['s-the-medical-bay','Medical bay']]);
  if(!P)h+=`<p class="note warn">Sleeper's projections aren't loaded${S.proj?' (switched off in the playoff simulator)':''}, so projections here are estimates from each team's season.</p>`;
  // games
  const topStarter=r=>{if(!P)return null;const m=S.MP[w]&&S.MP[w][r];const list=(m&&m.starters.length?m.starters:(S.T[r].r.starters||[])).filter(p=>p&&p!=='0');return list.map(p=>({p,s:P[p]||0})).sort((a,b)=>b.s-a.s)[0]};
@@ -2200,6 +2210,7 @@ function vNext(){
    if(best)s+=` Also root for ${tname(best.want)} over ${tname(best.other)} (${pc1(best.hi)} against ${pc1(best.lo)}).`;return s};
   h+=sec('What each of you needs','',`<div class="txg">${rows.map(r=>`<div class="dcard" ${r===S.my?'style="border-color:var(--me-edge)"':''}><div class="gl-head"><span class="gl-name">${esc(tname(r))}</span><span class="gl-rec">${st.by[r]?esc(st.by[r].rec):''}</span></div><p style="margin:6px 0 0">${esc(need(r))}</p></div>`).join('')}</div>`);
  }
+ h+=sec('The medical bay','Current injury reports for every rostered player, straight from Sleeper.',medicalBay());
  return h;
 }
 
@@ -2388,9 +2399,10 @@ window.addEventListener('hashchange',()=>{if(!S)return;const before=UI.tab;route
 window.addEventListener('scroll',()=>{const b=$('#topBtn');if(b)b.hidden=scrollY<900},{passive:true});
 document.addEventListener('click',e=>{
  const th=e.target.closest('th[data-tb]');if(th){const t=TB[th.dataset.tb],k=th.dataset.k;const c=t.cols.find(c=>c.k===k);t.sort={k,d:t.sort&&t.sort.k===k?-t.sort.d:(c&&c.num?-1:1)};UI.sort[th.dataset.tb]=t.sort;const tb=$('#tb_'+th.dataset.tb);tb.innerHTML=tblHTML(th.dataset.tb);const zb=tb.closest('.zbox');if(zb)zfit(zb);return}
- const b=e.target.closest('[data-league],[data-week],[data-pos],[data-tx],[data-dcol],[data-lock],[data-mode],[data-rm],[data-act],[data-replay],[data-rgwho],[data-rgwin],[data-rgpick],[data-jump],[data-gowk]');if(!b||b.disabled)return;
+ const b=e.target.closest('[data-league],[data-week],[data-pos],[data-tx],[data-dcol],[data-lock],[data-mode],[data-rm],[data-act],[data-replay],[data-rgwho],[data-rgwin],[data-rgpick],[data-jump],[data-gowk],[data-myset]');if(!b||b.disabled)return;
  const d=b.dataset;
- if(d.jump){const x=document.getElementById(d.jump);if(x)x.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});return}
+ if(d.myset!=null){const r=+d.myset||null;S.my=r;S.myAsk=false;LS.set('my_'+S.league.league_id,r||0);if(r){UI.team=r;UI.wi.team=r;UI.sim.focus=r;UI.wi.pick=null;UI.wi.rep=null}const sel=$('#mySel');if(sel)sel.value=String(r||'');render();return}
+ if(d.jump){const x=document.getElementById(d.jump);if(x){const fd=x.querySelector('details.fold-d');if(fd&&!fd.open)fd.open=true}if(x)x.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});return}
  if(d.gowk){location.hash='week-'+d.gowk;return}
  if(d.act==='top'){window.scrollTo({top:0});return}
  if(d.rgpick){UI.rg.pick=+d.rgpick;render();const x=$('#rgx');if(x)x.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});return}

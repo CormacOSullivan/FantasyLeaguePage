@@ -16,6 +16,16 @@ https://<your-site>/?league=123456789012345678
 
 Any page can be linked directly with a hash, such as `#standings`, `#playoffs` or `#whatif-prophecy`.
 
+## How changes go live
+
+Site changes are pushed to the `staging` branch, never straight to `main`. The **Test and publish**
+action (`.github/workflows/publish.yml`) runs the site tests in `tests/` against a made-up league,
+and only if they all pass merges `staging` into `main`, which is what GitHub Pages serves. A failed
+run leaves the live site as it was, and GitHub emails you about it. To run the tests yourself:
+`npm i --no-save playwright@1.63.0 && npx playwright install chromium && node tests/smoke.mjs`.
+
+The GIF and player-list jobs only change data files, so they commit to `main` directly.
+
 ## Files
 
 - `index.html`: the whole app (HTML, CSS and JavaScript in one file)
@@ -23,6 +33,10 @@ Any page can be linked directly with a hash, such as `#standings`, `#playoffs` o
 - `gifs.json`: the Prize review's GIFs, written by the GitHub Action below (don't edit by hand)
 - `gif-terms.json`: the GIPHY search terms for each prize; edit these to change the GIFs
 - `scripts/fetch-gifs.mjs` and `.github/workflows/gifs.yml`: the job that builds `gifs.json`
+- `players.json`: a slim copy of Sleeper's player list, rebuilt daily by `scripts/fetch-players.mjs`
+  and `.github/workflows/players.yml`, so phones don't download Sleeper's big list or store it
+- `ball-head.webp`: the head in the Crystal ball (Weasels-themed leagues only)
+- `tests/`: the site tests and their made-up league data; `.github/workflows/publish.yml` runs them
 - `.nojekyll`: tells GitHub Pages to serve the files as-is
 
 ## GIFs in the Prize review
