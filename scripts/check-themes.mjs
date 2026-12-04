@@ -2,7 +2,7 @@
 // the nightly theme task before it commits. Exits 1 with a list of problems if anything is off.
 //
 // week-themes.json = { leagueId: { week: theme } }, theme = {
-//   name, made, title?, palette: {a, b, accent}, bg: [pattern...], jersey?: {N,n,d,O,o: colour}, prop?,
+//   name, made, title?, palette: {a, b, accent}, motifs: [1-3 pictures], bg?: [weather...], jersey?: {N,n,d,O,o: colour}, prop?,
 //   news: [{kind: 'general'|'nfl', line, url?}] (at most one of each),
 //   lines: { prize: {id: [..]}, story: {id: [..]}, live: {id: [..]} }, final?: true }
 import fs from 'node:fs';
@@ -11,7 +11,10 @@ const FILE = process.argv[2] || 'week-themes.json';
 if (!fs.existsSync(FILE)) { console.log(`No ${FILE}; nothing to check.`); process.exit(0); }
 const KINDS = { prize: ['top', 'low', 'nap', 'ghost', 'close', 'heart', 'blow', 'robbed', 'thief', 'carried', 'brain', 'wire'],
   story: ['top', 'low', 'close', 'self', 'bench'], live: ['lead', 'close', 'blow', 'boom', 'bust'] };
-const BG = ['snow', 'bolts', 'confetti', 'stars', 'rain', 'hearts'], PROPS = ['present', 'tree'], JERSEY = ['N', 'n', 'd', 'O', 'o'];
+const BG = ['snow', 'bolts', 'confetti', 'stars', 'rain', 'hearts'], JERSEY = ['N', 'n', 'd', 'O', 'o'];
+// the site's motif library (PX_MOTIF in index.html): small pictures a theme scatters, lines up and gives the weasel
+const MOTIFS = ['ballot', 'bat', 'bauble', 'bell', 'bolt', 'clipboard', 'clock', 'coin', 'firework', 'football', 'ghost', 'glove', 'golfball', 'golfflag', 'heart', 'megaphone',
+  'mic', 'moon', 'note', 'pill', 'pint', 'present', 'pumpkin', 'shamrock', 'sign', 'snowflake', 'soccer', 'star', 'tick', 'tree', 'trophy', 'umbrella'], PROPS = MOTIFS;
 const TOKENS = ['top', 'low', 'topScore', 'lowScore', 'lowBest', 'bench', 'benchPts', 'closeW', 'closeL', 'margin'];
 // the roast rules: no slurs, nothing gendered, none of the very British words, no telling anyone to hurt themselves
 const BANNED = /\b(cunts?|twats?|fag+(ot)?s?|retard(ed|s)?|nigg\w*|spastic|tranny|kys|feck(in|ing)?|eejits?|pillocks?|plonkers?|tossers?|knob(head)?s?|jammy|gits?|he|she|him|his|her|hers|himself|herself|lads?)\b|kill (yo)?urself/i;
@@ -48,7 +51,8 @@ for (const [lid, weeks] of Object.entries(data || {})) {
     if (hex(P.a) && contrast('#ffffff', P.a) < 7) bad(`${at} palette.a`, `too light for white text (${contrast('#ffffff', P.a).toFixed(1)}:1, needs 7)`);
     if (hex(P.b) && contrast('#ffffff', P.b) < 5) bad(`${at} palette.b`, `too light for white text (${contrast('#ffffff', P.b).toFixed(1)}:1, needs 5)`);
     if (hex(P.accent) && contrast('#141012', P.accent) < 6) bad(`${at} palette.accent`, `too dark for dark text (${contrast('#141012', P.accent).toFixed(1)}:1, needs 6)`);
-    if (!Array.isArray(T.bg) || T.bg.some(x => !BG.includes(x)) || T.bg.length > 2) bad(`${at} bg`, `should be one or two of ${BG.join(', ')}`);
+    if (!Array.isArray(T.motifs) || !T.motifs.length || T.motifs.length > 3 || T.motifs.some(x => !MOTIFS.includes(x))) bad(`${at} motifs`, `should be one to three of ${MOTIFS.join(', ')}`);
+    if (T.bg != null && (!Array.isArray(T.bg) || T.bg.some(x => !BG.includes(x)) || T.bg.length > 2)) bad(`${at} bg`, `should be up to two of ${BG.join(', ')}`);
     if (T.prop != null && !PROPS.includes(T.prop)) bad(`${at} prop`, `should be one of ${PROPS.join(', ')}`);
     for (const [k, v] of Object.entries(T.jersey || {})) if (!JERSEY.includes(k) || !hex(v)) bad(`${at} jersey.${k}`, `keys ${JERSEY.join(', ')}, colours like #b3262e`);
     const news = T.news || [];

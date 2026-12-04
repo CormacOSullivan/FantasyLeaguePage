@@ -10,9 +10,13 @@
     "b": "#5a1616",
     "accent": "#f2c14e"
    },
-   "bg": [
-    "stars"
+   "motifs": [
+    "glove",
+    "bell",
+    "star"
    ],
+   "bg": [],
+   "prop": "glove",
    "jersey": {
     "N": "#1f7a3e",
     "n": "#2e9b55",
@@ -114,9 +118,14 @@
     "b": "#165a43",
     "accent": "#9be15d"
    },
+   "motifs": [
+    "golfflag",
+    "golfball"
+   ],
    "bg": [
     "rain"
    ],
+   "prop": "golfflag",
    "news": [
     {
      "kind": "general",
@@ -211,10 +220,15 @@
     "b": "#3b2085",
     "accent": "#ff8fd8"
    },
+   "motifs": [
+    "mic",
+    "heart",
+    "note"
+   ],
    "bg": [
-    "stars",
     "confetti"
    ],
+   "prop": "mic",
    "news": [
     {
      "kind": "general",
@@ -309,9 +323,12 @@
     "b": "#1d2f55",
     "accent": "#ffb347"
    },
-   "bg": [
-    "stars"
+   "motifs": [
+    "moon",
+    "star"
    ],
+   "bg": [],
+   "prop": "moon",
    "news": [
     {
      "kind": "general",
@@ -405,9 +422,12 @@
     "b": "#10524a",
     "accent": "#7ddc9f"
    },
-   "bg": [
-    "confetti"
+   "motifs": [
+    "coin",
+    "clipboard"
    ],
+   "bg": [],
+   "prop": "coin",
    "news": [
     {
      "kind": "general",
@@ -501,9 +521,14 @@
     "b": "#521340",
     "accent": "#ffd166"
    },
+   "motifs": [
+    "sign",
+    "megaphone"
+   ],
    "bg": [
     "rain"
    ],
+   "prop": "megaphone",
    "news": [
     {
      "kind": "general",
@@ -596,9 +621,14 @@
     "b": "#1a5080",
     "accent": "#8fd3ff"
    },
+   "motifs": [
+    "umbrella",
+    "pint"
+   ],
    "bg": [
     "rain"
    ],
+   "prop": "umbrella",
    "news": [
     {
      "kind": "general",
@@ -691,10 +721,13 @@
     "b": "#3f1659",
     "accent": "#ff8c1a"
    },
-   "bg": [
-    "stars",
-    "bolts"
+   "motifs": [
+    "pumpkin",
+    "bat",
+    "ghost"
    ],
+   "bg": [],
+   "prop": "pumpkin",
    "jersey": {
     "N": "#1a1a1a",
     "n": "#333333",
@@ -795,9 +828,13 @@
     "b": "#24365f",
     "accent": "#ff6b6b"
    },
-   "bg": [
-    "stars"
+   "motifs": [
+    "ballot",
+    "tick",
+    "star"
    ],
+   "bg": [],
+   "prop": "ballot",
    "news": [
     {
      "kind": "general",
@@ -890,9 +927,13 @@
     "b": "#10408f",
     "accent": "#ffd500"
    },
-   "bg": [
-    "stars"
+   "motifs": [
+    "star",
+    "mic",
+    "clipboard"
    ],
+   "bg": [],
+   "prop": "clipboard",
    "news": [
     {
      "kind": "general",
@@ -985,9 +1026,14 @@
     "b": "#7a1018",
     "accent": "#f6f6f0"
    },
+   "motifs": [
+    "soccer",
+    "shamrock"
+   ],
    "bg": [
     "rain"
    ],
+   "prop": "soccer",
    "jersey": {
     "N": "#1f7a3e",
     "n": "#2e9b55",
@@ -1087,9 +1133,13 @@
     "b": "#0f4f4d",
     "accent": "#ff9f1c"
    },
-   "bg": [
-    "bolts"
+   "motifs": [
+    "clipboard",
+    "pill",
+    "bolt"
    ],
+   "bg": [],
+   "prop": "pill",
    "news": [
     {
      "kind": "general",
@@ -1181,10 +1231,15 @@
     "b": "#13284a",
     "accent": "#f2c14e"
    },
-   "bg": [
-    "snow",
-    "bolts"
+   "motifs": [
+    "present",
+    "tree",
+    "clock"
    ],
+   "bg": [
+    "snow"
+   ],
+   "prop": "present",
    "jersey": {
     "N": "#b3262e",
     "n": "#d94a4a",
@@ -1192,7 +1247,6 @@
     "O": "#2e8b57",
     "o": "#1f6b3e"
    },
-   "prop": "present",
    "news": [
     {
      "kind": "general",

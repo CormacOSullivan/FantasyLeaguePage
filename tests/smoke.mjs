@@ -142,6 +142,7 @@ try {
       const v = n => { pr.style.color = `var(${n})`; return getComputedStyle(pr).color; };
       return Math.min(cr(v('--ink'), v('--bg')), cr(v('--ink-2'), v('--bg')), cr(v('--ink-2'), v('--surface')), cr(v('--turf'), v('--bg')), cr(v('--on-btn'), v('--btn'))); });
     check(low >= 4.5, `weekly theme: page text stays readable (worst contrast ${low.toFixed(1)}:1)`);
+    check(await r.pg.evaluate(() => getComputedStyle(document.querySelector('.hero .hero-pad')).backgroundImage.startsWith('url(')) && await r.pg.locator('.hero-mascot .wkt-prop').count() === 1, 'weekly theme: its pictures line the header and sit by the weasel');
     await r.pg.evaluate(() => { location.hash = 'week' }); await wait(900);
     check(await r.pg.locator('.wkt-tag').count() === 0 && !(await r.pg.evaluate(() => document.documentElement.hasAttribute('data-wkt'))), 'weekly theme: not on a finished week without its own theme');
     await r.pg.evaluate(() => { location.hash = 'standings' }); await wait(700);
@@ -156,6 +157,7 @@ try {
   // 3c. the awards page lists awards and can make a picture
   { const { ctx, pg, errs } = await open(browser, F0, `http://lab.test/?league=${LID}#awards`);
     check(await pg.locator('.award').count() >= 6, 'awards: at least six awards');
+    check(await pg.locator('#s-prize-awards .award').count() >= 3 && await pg.locator('#s-player-awards .award').count() >= 8, 'awards: an award for each weekly prize, and the extra player awards');
     const dl = pg.waitForEvent('download', { timeout: 15000 }).catch(() => null);
     await pg.locator('[data-act=shareAwards]').click(); const d = await dl;
     check(!!d && /awards\.png$/.test(d.suggestedFilename()), 'awards: share button makes a picture');
