@@ -68,6 +68,9 @@ small,.sm{font-size:13px;color:var(--ink-2)}
 .hero-body{position:relative;z-index:1;padding:22px 0 8px;max-width:780px}
 .kicker{font-size:14px;opacity:.92;margin:0 0 .45em}
 .sb{display:block;height:.3em}
+p.bl>.sl{display:block;position:relative;padding-left:1.05em}
+p.bl>.sl+.sl{margin-top:.3em}
+p.bl>.sl::before{content:'•';position:absolute;left:.15em;top:0;opacity:.75}
 .memes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
 .meme{margin:0}
 .meme-img{position:relative;aspect-ratio:1;border-radius:4px;overflow:hidden;container-type:inline-size;border:2px solid var(--line);background:var(--panel)}
@@ -341,6 +344,9 @@ main.wrap{padding-top:26px;padding-bottom:56px}
 .gl-rail i{display:block;height:100%;background:var(--turf)}
 .gl-val{font:22px var(--disp);min-width:64px;text-align:right}
 .gl-sub{font-size:13px;color:var(--ink-2)}
+.gl-list{margin:8px 0 0;padding-left:1.15em}
+.gl-list li{margin:2px 0}
+.gl-list li::marker{color:var(--ink-2)}
 .tag{display:inline-block;padding:1px 6px;border-radius:2px;font:12px var(--disp);letter-spacing:.03em;background:var(--line);color:var(--ink-2);vertical-align:middle;margin-left:6px}
 .tag.in{background:var(--turf);color:var(--bg)}.tag.out{background:var(--lk-neg);color:#fff}
 .alert-list{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
@@ -1008,7 +1014,7 @@ function header(){
  const web=/^https?:$/.test(location.protocol);
  $('#prefs').innerHTML=`<label>Your team<select id="mySel"><option value="">Just looking</option>${S.rids.map(r=>`<option value="${r}" ${r===S.my?'selected':''}>${esc(S.T[r].name)} (${esc(S.T[r].sub)})</option>`).join('')}</select></label>
  <div class="seg"><span class="lbl" id="namesLbl">Show names as</span><div class="chips" role="group" aria-labelledby="namesLbl"><button class="chip" type="button" data-names="team" aria-pressed="${UI.names!=='user'}">Team names</button><button class="chip" type="button" data-names="user" aria-pressed="${UI.names==='user'}">Usernames</button></div></div>
- <div class="seg"><span class="lbl" id="linesLbl">Paragraphs</span><div class="chips" role="group" aria-labelledby="linesLbl"><button class="chip" type="button" data-lines="1" aria-pressed="${UI.lines}">One sentence per line</button><button class="chip" type="button" data-lines="0" aria-pressed="${!UI.lines}">Normal</button></div></div>
+ <div class="seg"><span class="lbl" id="linesLbl">Paragraphs</span><div class="chips" role="group" aria-labelledby="linesLbl"><button class="chip" type="button" data-lines="1" aria-pressed="${UI.lines}">Bullet points</button><button class="chip" type="button" data-lines="0" aria-pressed="${!UI.lines}">Normal</button></div></div>
  <div class="seg"><span class="lbl" id="ltLbl">Theme for this league</span><div class="chips" role="group" aria-labelledby="ltLbl">${[['auto','Auto'],['classic','Classic'],...Object.entries(THEMES).map(([k,v])=>[k,v.label])].map(([k,l])=>`<button class="chip" type="button" data-ltheme="${k}" aria-pressed="${themePick()===k}">${l}</button>`).join('')}</div></div>
  ${web?'<button class="btn ghost" id="share" type="button">Copy league link</button>':''}`;
  $('#tabs').innerHTML=NAV.map(([k,l])=>`<a href="#${k}" data-tab="${k}">${l}</a>`).join('');
@@ -1044,7 +1050,7 @@ function render(){
  zoomify($('#view'));
  fillGifs($('#view'));
 }
-/* "One sentence per line": break paragraphs after each full stop, but not after initials
+/* "Bullet points": split paragraphs into one bullet per sentence, but not after initials
    (D.J. Moore), abbreviations (vs., No. 1) or decimals. */
 const LB_SKIP=/(?:^|[\s(“"‘])(?:(?:[A-Z]\.)*[A-Z]\.|vs\.|v\.|e\.g\.|i\.e\.|etc\.|approx\.|Mr\.|Mrs\.|Ms\.|Dr\.|St\.|Jr\.|Sr\.|No\.|Wk\.|pts\.)$/;
 function lineBreaks(root){
@@ -1063,6 +1069,13 @@ function lineBreaks(root){
    for(const [a,b] of cuts){const g=document.createElement('span');g.className='sb';f.append(t.slice(last,a),g);last=b}
    f.append(t.slice(last));n.replaceWith(f);
   });
+  // regroup into one bullet per sentence when every break sits directly in the paragraph
+  const seps=[...p.querySelectorAll('span.sb')];
+  if(seps.length&&seps.every(x=>x.parentNode===p)){
+   const f=document.createDocumentFragment(),item=()=>{const e=document.createElement('span');e.className='sl';return e};let cur=item();
+   for(const n of [...p.childNodes]){if(n.nodeType===1&&n.classList.contains('sb')){f.append(cur);cur=item();continue}cur.append(n)}
+   f.append(cur);p.textContent='';p.append(f);p.classList.add('bl');
+  }
  }
 }
 function abbrs(R){
@@ -1987,7 +2000,7 @@ function vNext(){
  if(topProj!=null)intro.push(`${tname(topProj)} projects highest, ${fx(proj(topProj),1)}.`);
  if(S.my&&sim&&!isPO){const mp=sim.T[S.my].po;intro.push(mp>=1?`You're in.`:mp<=0?`You're out of the race.`:`You're at ${pc(mp)} to make the playoffs.`)}
  HERO={kicker:`${S.league.name} · Week ${w} preview · ${S.league.season} Season`,title:gotw?`${isPO?'':'Game of the week: '}${tname(gotw.g.a)} v ${tname(gotw.g.b)}`:`Week ${w} preview`,intro:intro.join(' '),links:`<a class="hlink" href="#week">← Week ${S.done} review</a><a class="hlink" href="#playoffs">Playoff machine</a>`};
- let h=jump([['s-the-games','Games'],sim&&!isPO?['s-road-to-glory','Road to glory']:null,sim&&!isPO?['s-what-each-of-you-needs','What you need']:null,['s-lineup-watch','Lineup watch'],P?['s-players-to-watch','Watch list']:null,['s-best-available','Best available']]);
+ let h=jump([['s-the-games','Games'],sim&&!isPO?['s-road-to-glory','Road to glory']:null,sim&&!isPO?['s-what-each-of-you-needs','What you need']:null,['s-best-available','Best available']]);
  if(!P)h+=`<p class="note warn">Sleeper's projections aren't loaded${S.proj?' (switched off in the playoff simulator)':''}, so projections here are estimates from each team's season.</p>`;
  // games
  const topStarter=r=>{if(!P)return null;const m=S.MP[w]&&S.MP[w][r];const list=(m&&m.starters.length?m.starters:(S.T[r].r.starters||[])).filter(p=>p&&p!=='0');return list.map(p=>({p,s:P[p]||0})).sort((a,b)=>b.s-a.s)[0]};
@@ -2019,7 +2032,7 @@ function vNext(){
    const bits=[];if(opp!=null&&c&&c.win!=null&&c.lose!=null&&!(E&&(E.clinched||E.eliminated)))bits.push(`Week ${w} v ${esc(tname(opp))}: win ${E&&E.winIn?'in':pc1(c.win)}, lose ${E&&E.loseOut?'out':pc1(c.lose)}`);
    if(nBye&&!(E&&E.eliminated))bits.push(`Bye ${E&&E.byeClinched?'clinched':E&&E.byeGone?'gone':pc1(T.bye)}`);
    if(prev)bits.push(`After week ${prevW}: ${pc1(prev.T[r].po)}`);
-   return `<div class="gl"><div class="gl-head"><span class="gl-name">${esc(tname(r))}<small>${esc(S.T[r].sub)}</small>${tag}</span><span class="gl-rec">${st.by[r]?esc(st.by[r].rec):''}</span></div><div class="gl-track"><span class="gl-rail"><i style="width:${w2.toFixed(1)}%"></i></span><span class="gl-val">${val}</span></div><div class="gl-sub">${bits.join(' · ')}</div></div>`}).join('')}</div>`);
+   return `<div class="gl"><div class="gl-head"><span class="gl-name">${esc(tname(r))}<small>${esc(S.T[r].sub)}</small>${tag}</span><span class="gl-rec">${st.by[r]?esc(st.by[r].rec):''}</span></div><div class="gl-track"><span class="gl-rail"><i style="width:${w2.toFixed(1)}%"></i></span><span class="gl-val">${val}</span></div>${bits.length?`<ul class="gl-sub gl-list">${bits.map(b=>`<li>${b}</li>`).join('')}</ul>`:''}</div>`}).join('')}</div>`);
   const need=r=>{const T=sim.T[r],E=ex&&ex.teams[r],x=gameFor(r),c=x?(x.g.a===r?x.ca:x.cb):null,opp=x?(x.g.a===r?x.g.b:x.g.a):null;
    if(E&&E.clinched)return `Clinched${E.byeClinched?', with a bye':nBye?`. Bye chance ${pc1(T.bye)}`:''}. Title odds ${pc1(T.ch)}.`;
    if(E&&E.eliminated)return `Out.${T.last>.05?` Last-place chance: ${pc1(T.last)}.`:''}`;
@@ -2031,24 +2044,6 @@ function vNext(){
    if(best)s+=` Also root for ${tname(best.want)} over ${tname(best.other)} (${pc1(best.hi)} against ${pc1(best.lo)}).`;return s};
   h+=sec('What each of you needs','',`<div class="txg">${rows.map(r=>`<div class="dcard" ${r===S.my?'style="border-color:var(--me-edge)"':''}><div class="gl-head"><span class="gl-name">${esc(tname(r))}</span><span class="gl-rec">${st.by[r]?esc(st.by[r].rec):''}</span></div><p style="margin:6px 0 0">${esc(need(r))}</p></div>`).join('')}</div>`);
  }
- // lineup watch
- const alertsFor=r=>{const m=S.MP[w]&&S.MP[w][r];const R=S.T[r].r;const starters=m&&m.starters.length?m.starters:(R.starters||[]);const players=m&&m.players.length?m.players:(R.players||[]);
-  const out=new Set(R.reserve||[]),bench=players.filter(p=>!starters.includes(p)&&!out.has(p));const list=[];const used=new Set();
-  starters.forEach((p,i)=>{const slot=S.slots[i],lab=SLOT_LABEL[slot]||slot;if(!p||p==='0'){list.push({bad:1,t:`Empty ${lab} slot`});return}
-   const inf=pinfo(p),pj=P?(P[p]||0):null,inj=inf.inj||'';
-   if(/^(IR|Out|PUP|Sus|NA|DNR)$/i.test(inj))list.push({bad:1,t:`${inf.n} (${lab}) is listed ${inj}`});
-   else if(P&&pj===0)list.push({bad:1,t:`${inf.n} (${lab}) projects 0: bye week or not expected to play`});
-   else if(/^(Doubtful|Questionable)$/i.test(inj))list.push({t:`${inf.n} (${lab}) is ${inj.toLowerCase()}`});
-   if(P){const el=SLOT_ELIG[slot]||[slot];const alt=bench.filter(b=>!used.has(b)&&elig(b).some(e=>el.includes(e))&&!/^(IR|Out|PUP|Sus)$/i.test(pinfo(b).inj||'')).map(b=>({b,s:P[b]||0})).sort((a,b)=>b.s-a.s)[0];
-    if(alt&&alt.s>pj+2){used.add(alt.b);list.push({t:`Projections prefer ${pinfo(alt.b).n} (${fx(alt.s,1)}) over ${inf.n} (${fx(pj,1)}) at ${lab}`})}}});
-  const pr=P?teamProj(r,w):null,best=P?optimalItems(players.filter(p=>!out.has(p)).map(p=>({p,s:P[p]||0,e:elig(p)}))):null;
-  return {list,pr,best}};
- const order=[...S.rids].sort((a,b)=>(b===S.my)-(a===S.my));
- h+=sec('Lineup watch',`Injured, empty or idle starters${P?', and bench players Sleeper projects higher than the starter they could replace':''}. Lineups as currently set in Sleeper.`,`<div class="txg">${order.map(r=>{const a=alertsFor(r);return `<div class="dcard" ${r===S.my?'style="border-color:var(--me-edge)"':''}><div class="gl-head"><span class="gl-name">${esc(tname(r))}${r===S.my?'<span class="tag">You</span>':''}</span>${a.pr!=null?`<span class="gl-rec">proj ${fx(a.pr,1)}${a.best>a.pr+0.05?` <small>of ${fx(a.best,1)}</small>`:''}</span>`:''}</div><ul class="alert-list">${a.list.length?a.list.map(x=>`<li class="${x.bad?'bad':''}">${esc(x.t)}</li>`).join(''):'<li class="ok">Lineup looks set.</li>'}</ul></div>`}).join('')}</div>`);
- // watch list
- if(P){const all=[];for(const r of S.rids){const m=S.MP[w]&&S.MP[w][r];const list=(m&&m.starters.length?m.starters:(S.T[r].r.starters||[])).filter(p=>p&&p!=='0');for(const p of list)all.push({p,r,s:P[p]||0,pos:pinfo(p).pos})}
-  all.sort((a,b)=>b.s-a.s);
-  h+=sec('Players to watch','The highest projected starters this week.',`<ul class="list">${all.slice(0,12).map(x=>{const o=S.OPP[w]&&S.OPP[w][x.r];return `<li><span>${psChip(x.pos)} ${esc(pname(x.p))} <small>${esc(pinfo(x.p).team||'')} · ${esc(tname(x.r))}${o!=null?' v '+esc(tname(o)):''}</small></span><b>${fx(x.s,1)}</b></li>`}).join('')}</ul>`)}
  // best available
  {const A=agg();const fa=Object.values(A).filter(a=>a.own==null&&a.pos!=='?').map(a=>({...a,pj:P?(P[a.id]||0):null}));
   const key=P?'pj':'l3';const list=fa.filter(a=>(P?a.pj:a.l3)>0&&!/^(IR|Out|PUP|Sus)$/i.test(a.inj||'')).sort((a,b)=>b[key]-a[key]).slice(0,15);
