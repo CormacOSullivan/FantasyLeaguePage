@@ -1,4 +1,4 @@
-// Posts a week's recap (the week's theme, headline, every prize, a link) to the league's group chat
+// Posts a week's recap (the week's theme, headline, the main prizes, a link) to the league's group chat
 // once that NFL week is final. The prizes are read off the site itself (rendered headless), so
 // the chat always says exactly what the site says.
 //
@@ -16,6 +16,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const HOOK = process.env.RECAP_WEBHOOK || '';
+// the prizes that go in the chat, in this order; the rest stay on the site's full review
+const MAIN = ['top', 'low', 'nap', 'blow'];
 const FORCE = process.env.FORCE === 'true';
 const SITE = (process.env.SITE_URL || 'https://cormacosullivan.github.io/FantasyLeaguePage/').replace(/\/?$/, '/');
 const out = (k, v) => { if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, `${k}=${v}\n`); };
@@ -67,7 +69,7 @@ try {
   recap = await pg.evaluate(() => ({
     league: (document.querySelector('#heroBody .kicker') || {}).textContent || '',
     title: (document.querySelector('#heroBody h1') || {}).textContent || '',
-    prizes: [...document.querySelectorAll('#s-prize-review figure.meme figcaption')].map(f => ({
+    prizes: [...document.querySelectorAll('#s-prize-review figure.meme')].map(m => [m.dataset.gs, m.querySelector('figcaption')]).filter(([, f]) => f).map(([id, f]) => ({ id,
       tag: (f.querySelector('.prize-tag') || {}).textContent || '', who: (f.querySelector('.prize-who') || {}).textContent || '', stat: (f.querySelector('.prize-stat') || {}).textContent || '' })),
   }));
 } finally { await browser.close(); }
@@ -78,17 +80,20 @@ const top = (gifs.picks[season][week] || {}).top || [], g = top.length && gifs.p
 const gif = g ? (g.img || g.url) : '';
 const title = recap.title.replace(/\s+/g, ' ').trim();
 const sq = t => t.replace(/\s+/g, ' ').trim();
-const lines = recap.prizes.map(p => `${sq(p.tag)}: ${sq(p.who)} (${sq(p.stat)})`);
+const kind = process.env.RECAP_KIND || (/discord(app)?\.com\/api\/webhooks/.test(HOOK) ? 'discord' : /hooks\.slack\.com/.test(HOOK) ? 'slack' : /^groupme:/.test(HOOK) ? 'groupme' : /^telegram:/.test(HOOK) ? 'telegram' : 'generic');
+const B = t => kind === 'discord' ? `**${t}**` : kind === 'slack' ? `*${t}*` : t;   // bold where the chat supports it
+// each prize gets its own little block: the prize and who won it in bold, the numbers and the joke underneath
+const main = MAIN.map(id => recap.prizes.find(p => p.id === id)).filter(Boolean);
+const lines = (main.length ? main : recap.prizes.slice(0, 4)).map(p => `${B(`${sq(p.tag)}: ${sq(p.who)}`)}\n${sq(p.stat)}`);
 // the week's theme on top: its name and the two news one-liners (swear-free only, like the site's default)
 const themes = readJSON('week-themes.json', {}), T = (themes[String(home.id)] || {})[String(week)] || null;
 const SWEAR = /\b(shite|bollocks|bollocksed|bellend|wankers?|gobshites?|arse|arses|arseways|bastards?|piss|pissing)\b/i;
-const head = T ? [`🗞️ Week ${week} theme: ${T.name}`, ...(T.news || []).filter(x => x && x.line && !SWEAR.test(x.line)).map(x => `${x.kind === 'nfl' ? '🏈' : '📰'} ${x.line}`)].join('\n') + '\n\n' : '';
-const text = `${head}🏁 Week ${week} is final${title ? `: ${title}` : ''}\n\n${lines.join('\n')}\n\nFull review: ${link}`;
+const head = T ? [B(`🗞️ Week ${week} theme: ${T.name}`), ...(T.news || []).filter(x => x && x.line && !SWEAR.test(x.line)).map(x => `${x.kind === 'nfl' ? '🏈' : '📰'} ${x.line}`)].join('\n') + '\n\n' : '';
+const text = `${head}${B(`🏁 Week ${week} is final`)}${title ? `\n${title}` : ''}\n\n${lines.join('\n\n')}\n\nFull review: ${link}`;
 const color = T && T.palette && /^#[0-9a-f]{6}$/i.test(T.palette.accent || '') ? parseInt(T.palette.accent.slice(1), 16) : undefined;
 console.log(text);
 
 // ---- post it
-const kind = process.env.RECAP_KIND || (/discord(app)?\.com\/api\/webhooks/.test(HOOK) ? 'discord' : /hooks\.slack\.com/.test(HOOK) ? 'slack' : /^groupme:/.test(HOOK) ? 'groupme' : /^telegram:/.test(HOOK) ? 'telegram' : 'generic');
 const post = async (url, body) => { const r = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }); if (!r.ok) throw new Error(`The chat answered ${r.status}: ${(await r.text()).slice(0, 200)}`); };
 if (kind === 'discord') {
   const content = text.length > 1900 ? text.slice(0, 1890) + '…' : text;

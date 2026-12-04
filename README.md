@@ -72,7 +72,7 @@ Setup, once:
 Everything posts through the `RECAP_WEBHOOK` secret, as "Weasel Lab" with `weasel-avatar.png`:
 
 - **Weekly recap** (`recap.yml`, `scripts/post-recap.mjs`): once per week, when every NFL game that
-  week is final. The week's theme and its two news lines, the headline, every prize, and a link.
+  week is final. The week's theme and its two news lines, the headline, the main prizes (Top dog, Wooden spoon, Bench warmer, Flattened; `MAIN` at the top of the script), and a link.
 - **Sunday update** (`update.yml`, `scripts/post-update.mjs`): once a week after Sunday's games. Live
   scores, projections, win chances and the live highlights for every matchup.
 - **/update on request**: anyone in the channel types `/update` and the same update arrives a minute or

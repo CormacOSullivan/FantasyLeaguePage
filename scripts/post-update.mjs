@@ -88,11 +88,14 @@ if (!st || !st.games.length) { console.error('The page had no games; not posting
 
 const wk = (/Week (\d+)/.exec(st.kicker) || [])[1] || week || '';
 const isLive = /\(live\)/i.test(st.kicker);
+const kind = /discord(app)?\.com\/api\/webhooks/.test(HOOK) ? 'discord' : /hooks\.slack\.com/.test(HOOK) ? 'slack' : 'generic';
+const B = t => kind === 'discord' ? `**${t}**` : kind === 'slack' ? `*${t}*` : t;   // bold where the chat supports it
 const head = [
-  st.tag ? `🗞️ Week ${wk} theme: ${st.tag}` : null,
-  `📡 Week ${wk} ${MODE === 'sunday' ? 'after Sunday’s games' : isLive ? 'so far' : 'preview'}${MODE === 'request' && BY ? ` (asked for by ${BY})` : ''}`,
+  st.tag ? B(`🗞️ Week ${wk} theme: ${st.tag}`) : null,
+  B(`📡 Week ${wk} ${MODE === 'sunday' ? 'after Sunday’s games' : isLive ? 'so far' : 'preview'}`) + (MODE === 'request' && BY ? ` (asked for by ${BY})` : ''),
 ].filter(Boolean).join('\n');
-const liveLines = st.live.map(L => `${L[0]}: ${L[1] || ''}${L[2] ? ` (${L[2]})` : ''}`);
+// each live card on its own: the prize and who's on course in bold, the numbers underneath
+const liveLines = st.live.map(L => `${B(`${L[0]}: ${L[1] || ''}`)}${L[2] ? `\n${L[2]}` : ''}`);
 const gameLines = st.games.map(g => {
   const fav = g.a.win && g.b.win ? (parseFloat(g.a.win) >= parseFloat(g.b.win) ? `${g.a.n} ${g.a.win}` : `${g.b.n} ${g.b.win}`) : '';
   const score = isLive || MODE === 'sunday' ? `${g.a.n} ${g.a.s} – ${g.b.s} ${g.b.n}` : `${g.a.n} v ${g.b.n}`;
@@ -100,11 +103,10 @@ const gameLines = st.games.map(g => {
   return `• ${score}${proj}${fav ? ` · ${fav} to win` : ''}`;
 });
 const link = `${SITE}?league=${home.id}#next`;
-let text = `${head}\n\n${liveLines.length ? liveLines.join('\n') + '\n\n' : ''}${gameLines.join('\n')}\n\nLive page: ${link}`;
+let text = `${head}\n\n${liveLines.length ? liveLines.join('\n\n') + '\n\n' : ''}${gameLines.join('\n')}\n\nLive page: ${link}`;
 if (text.length > 1900) text = text.slice(0, 1890) + '…';
 console.log(text);
 
-const kind = /discord(app)?\.com\/api\/webhooks/.test(HOOK) ? 'discord' : /hooks\.slack\.com/.test(HOOK) ? 'slack' : 'generic';
 const post = async (url, body) => { const r = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }); if (!r.ok) throw new Error(`The chat answered ${r.status}: ${(await r.text()).slice(0, 200)}`); };
 if (kind === 'discord') await post(HOOK, { username: 'Weasel Lab', avatar_url: `${SITE}weasel-avatar.png`, content: text, allowed_mentions: { parse: [] } });
 else await post(HOOK, { text });
