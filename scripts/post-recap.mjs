@@ -61,6 +61,9 @@ try {
   const pg = await ctx.newPage();
   await pg.goto(`http://lab.test/?league=${home.id}#week-${week}`);
   await pg.waitForSelector('#s-prize-review figure.meme', { timeout: 60000 });
+  // the weekly theme loads a moment later and re-draws the review with its lines; wait for it if this week has one
+  const themed = !!((readJSON('week-themes.json', {})[String(home.id)] || {})[String(week)]);
+  if (themed) { await pg.waitForSelector('.hero.wkt', { timeout: 15000 }).catch(() => {}); await pg.waitForTimeout(500); }
   recap = await pg.evaluate(() => ({
     league: (document.querySelector('#heroBody .kicker') || {}).textContent || '',
     title: (document.querySelector('#heroBody h1') || {}).textContent || '',
@@ -76,7 +79,12 @@ const gif = g ? (g.img || g.url) : '';
 const title = recap.title.replace(/\s+/g, ' ').trim();
 const sq = t => t.replace(/\s+/g, ' ').trim();
 const lines = recap.prizes.map(p => `${sq(p.tag)}: ${sq(p.who)} (${sq(p.stat)})`);
-const text = `🏈 Week ${week} is final${title ? `: ${title}` : ''}\n\n${lines.join('\n')}\n\nFull review: ${link}`;
+// the week's theme on top: its name and the two news one-liners (swear-free only, like the site's default)
+const themes = readJSON('week-themes.json', {}), T = (themes[String(home.id)] || {})[String(week)] || null;
+const SWEAR = /\b(shite|bollocks|bollocksed|bellend|wankers?|gobshites?|arse|arses|arseways|bastards?|piss|pissing)\b/i;
+const head = T ? [`🗞️ Week ${week} theme: ${T.name}`, ...(T.news || []).filter(x => x && x.line && !SWEAR.test(x.line)).map(x => `${x.kind === 'nfl' ? '🏈' : '📰'} ${x.line}`)].join('\n') + '\n\n' : '';
+const text = `${head}🏁 Week ${week} is final${title ? `: ${title}` : ''}\n\n${lines.join('\n')}\n\nFull review: ${link}`;
+const color = T && T.palette && /^#[0-9a-f]{6}$/i.test(T.palette.accent || '') ? parseInt(T.palette.accent.slice(1), 16) : undefined;
 console.log(text);
 
 // ---- post it
@@ -84,7 +92,7 @@ const kind = process.env.RECAP_KIND || (/discord(app)?\.com\/api\/webhooks/.test
 const post = async (url, body) => { const r = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }); if (!r.ok) throw new Error(`The chat answered ${r.status}: ${(await r.text()).slice(0, 200)}`); };
 if (kind === 'discord') {
   const content = text.length > 1900 ? text.slice(0, 1890) + '…' : text;
-  await post(HOOK, { username: 'Weasel Lab', content, embeds: gif ? [{ title: `Week ${week} review`, url: link, image: { url: gif }, footer: { text: 'GIF via GIPHY' } }] : [] });
+  await post(HOOK, { username: 'Weasel Lab', content, embeds: gif ? [{ title: T ? `Week ${week} review: ${T.name}` : `Week ${week} review`, url: link, color, image: { url: gif }, footer: { text: 'GIF via GIPHY' } }] : [] });
 } else if (kind === 'slack') {
   await post(HOOK, { text: text + (gif ? `\n${gif}` : '') });
 } else if (kind === 'groupme') {
