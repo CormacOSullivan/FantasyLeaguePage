@@ -1114,7 +1114,7 @@ const NAV=[
  ['season','Season','The season so far: every score, luck, bench, form'],
  ['playoffs','Playoffs','Odds, the playoff machine and the bracket'],
  ['teams','Teams','One team at a time: roster, form, head to head'],
- ['whatif','Crystal ball','What-ifs: other schedules, perfect lineups, redraft, undone trades'],
+ ['whatif','Crystal ball','The prophecy and what-ifs: other schedules, perfect lineups, redraft, undone trades'],
  ['moves','Economy','The league economy: trades, waivers, free agents and FAAB'],
  ['medbay','Medical bay','Every rostered player on the injury report'],
  ['players','Players','The best free agents, and every player’s points in your league’s scoring'],
@@ -1312,8 +1312,8 @@ const secIco=()=>{if(THEME!=='weasel')return BALL;
  const t=UI.tab,k={standings:'king',playoffs:'champ',draft:'scout',moves:'banker',history:'archivist',next:'reporter',awards:'host'}[t];
  if(k)return castSprite(k,'wz-ico ball',false,24);
  // the doctor and the fortune teller are bigger pictures: their icon is a crop of the head
- if(t==='medbay')return `<svg class="wz-ico ball" viewBox="0 0 24 24" width="24" height="24" shape-rendering="crispEdges" aria-hidden="true" focusable="false">${pxPaths(PX_DOC.rows.slice(0,24),PX_DOC.pal)}</svg>`;
- if(t==='whatif')return `<svg class="wz-ico ball" viewBox="10 0 28 28" width="24" height="24" shape-rendering="crispEdges" aria-hidden="true" focusable="false">${pxPaths(PX_SEER.rows,PX_SEER.pal)}</svg>`;
+ if(t==='medbay')return `<svg class="wz-ico ball" viewBox="0 0 24 24" width="24" height="24" style="overflow:hidden" shape-rendering="crispEdges" aria-hidden="true" focusable="false">${pxPaths(PX_DOC.rows.slice(0,24),PX_DOC.pal)}</svg>`;
+ if(t==='whatif')return `<svg class="wz-ico ball" viewBox="10 0 28 28" width="24" height="24" style="overflow:hidden" shape-rendering="crispEdges" aria-hidden="true" focusable="false">${pxPaths(PX_SEER.rows,PX_SEER.pal)}</svg>`;
  return weaselHead(24,'ball')};
 const WZ={O:'#3B2416',B:'#9A5B2E',C:'#F4E3C3',P:'#E9A3A3',K:'#1B1410'};
 /* Pixel-art helmet weasel (32x32). Head and body are separate layers so the head can bob. */
@@ -2423,7 +2423,7 @@ function vSeason(){
 }
 
 /* ---------------- the crystal ball: what-ifs ---------------- */
-const CB_VIEWS=[['schedules','Other schedules'],['lineups','Perfect lineups'],['draft','Redraft'],['trades','Undo a trade'],['prophecy','The prophecy']];
+const CB_VIEWS=[['prophecy','The prophecy'],['schedules','Other schedules'],['lineups','Perfect lineups'],['draft','Redraft'],['trades','Undo a trade']];
 const FORTUNES={
  crown:['I see a trophy. I also see you never shutting up about it.','Gold in the glass. Your friends will hate you by February.','The stars bow. They’d rather not, but rules are rules.','A parade forms in the mist. Nobody asked for it.','The spirits are engraving your name, and spelling it wrong out of spite.'],
  safe:['Your ticket is punched. Try not to choke on it.','The playoffs are written in the stars. So is your first-round exit.','Clinched. Enjoy it while it lasts.','Safe, for now. The ball has seen you play in December.','A seat at the table is yours. The table is on fire.'],
