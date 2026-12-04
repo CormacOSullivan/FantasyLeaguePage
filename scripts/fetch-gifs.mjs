@@ -1,4 +1,4 @@
-// Builds gifs.json for the Meme review, so phones never search GIPHY themselves.
+// Builds gifs.json for the Prize review, so phones never search GIPHY themselves.
 //
 // gifs.json = {
 //   terms: { prize: [search terms used to build its pool] },

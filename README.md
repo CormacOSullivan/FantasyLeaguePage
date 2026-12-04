@@ -20,12 +20,12 @@ Any page can be linked directly with a hash, such as `#standings`, `#playoffs` o
 
 - `index.html`: the whole app (HTML, CSS and JavaScript in one file)
 - `manifest.webmanifest` and the `icon-*.png` / `favicon-48.png` files: let phones install it as an app
-- `gifs.json`: the Meme review's GIFs, written by the GitHub Action below (don't edit by hand)
+- `gifs.json`: the Prize review's GIFs, written by the GitHub Action below (don't edit by hand)
 - `gif-terms.json`: the GIPHY search terms for each prize; edit these to change the GIFs
 - `scripts/fetch-gifs.mjs` and `.github/workflows/gifs.yml`: the job that builds `gifs.json`
 - `.nojekyll`: tells GitHub Pages to serve the files as-is
 
-## GIFs in the Meme review
+## GIFs in the Prize review
 
 Phones never search GIPHY. A GitHub Action does it with a secret key and saves the results in
 `gifs.json`, which the site reads:

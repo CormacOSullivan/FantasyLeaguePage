@@ -1017,7 +1017,7 @@ async function loadHistory(){
 /* ---------------- chrome ---------------- */
 function scoringLabel(){const s=S.scoring,rec=s.rec||0;let t=rec===1?'PPR':rec===.5?'Half PPR':rec?`${rec} PPR`:'Standard';if(s.bonus_rec_te)t+=' + TE premium';if((s.pass_td||4)>=6)t+=' · 6-pt pass TD';return t}
 const NAV=[
- ['week','This week','The latest week, reviewed: memes, awards, stories, results, the table'],
+ ['week','This week','The latest week, reviewed: prizes, awards, stories, results, the table'],
  ['next','Next week','Matchups, projections and playoff stakes'],
  ['standings','Standings','The full table, power rankings, schedule luck and the prize leaderboard'],
  ['season','Season','The season so far: every score, luck, bench, form'],
@@ -1221,7 +1221,7 @@ function wzSprite(px,cls,anim){
  let gl='';for(let y=0;y<13;y++)gl+=`M${-y} ${y}h2v1h-2zM${3-y} ${y}h1v1h-1z`;
  return `<svg class="${cls||''} wz-anim" viewBox="0 0 32 32"${px?` width="${px}" height="${px}"`:''} shape-rendering="crispEdges" aria-hidden="true" focusable="false"><defs><clipPath id="${id}">${wzPaths(shell,'#000')}</clipPath></defs>${wzPaths(WZP.body)}<g class="wz-head">${wzPaths(WZP.head)}<g clip-path="url(#${id})"><path class="wz-glint" fill="#fff" fill-opacity=".55" d="${gl}"/></g><g class="wz-shut"><path fill="${WZP.pal.F}" d="M10 16h3v1h-3zM19 16h3v1h-3z"/><path fill="${WZP.pal.L}" d="M10 17h3v1h-3zM19 17h3v1h-3z"/></g></g></svg>`}
 function weaselHead(px,cls,anim){return wzSprite(px,'wz-ico'+(cls?' '+cls:''),anim)}
-/* ---------------- weekly prizes (Meme review) ---------------- */
+/* ---------------- weekly prizes (Prize review) ---------------- */
 /* g: 1 glory, -1 shame, 0 neither. terms: GIPHY searches for that prize's GIF. */
 const PRIZES=[
  {id:'top',e:'🏆',name:'Top dog',g:1,bottom:'Bow down, peasants',terms:['mic drop','flex','too easy','victory dance','built different','i am the best']},
@@ -1366,7 +1366,7 @@ function vStandings0(){
  if(S.divs>1){h+=sec('Divisions','',`<div class="grid">${range(1,S.divs).map(d=>`<div class="card"><h3>${esc(S.divName(d))}</h3>${tbl('dv'+d,[{k:'r',l:'Team',f:v=>tcell(v,false)},{k:'rec',l:'Record'},{k:'pf',l:'PF',num:true,f:v=>fx(v)}],rows.filter(x=>S.T[x.r].div===d),null)}</div>`).join('')}</div>`)}
  const pr=[...rows].sort((a,b)=>b.power-a.power),lk=[...rows].sort((a,b)=>b.luck-a.luck);
  h+=`<div class="grid">${sec('Power rankings','Who is actually good right now, ignoring the schedule',`<div class="bars">${pr.map((x,i)=>bar(`${i+1}. ${esc(tname(x.r))}`,x.power,100,x.power,{tip:`${tname(x.r)}\nSeason avg ${fx(x.avg)} · last 3 ${fx(x.last3)} · all-play ${pc(x.apPct)}`})).join('')}</div>`)}
- ${S.doneAll.length?sec('Prize leaderboard',`Every Meme review prize won this season, through week ${S.doneAll.at(-1)}. Sorted by shame; tap a column to re-sort.`,prizeBoard(S.doneAll.at(-1))):''}
+ ${S.doneAll.length?sec('Prize leaderboard',`Every weekly prize won this season, through week ${S.doneAll.at(-1)}. Sorted by shame; tap a column to re-sort.`,prizeBoard(S.doneAll.at(-1))):''}
  ${sec('Luck','Wins gained or lost to the schedule, against the all-play expectation',`<div class="bars">${lk.map(x=>dbar(esc(tname(x.r)),x.luck,mx,sg(x.luck),`${tname(x.r)}\nActual ${x.w}${x.t?'.5':''} wins vs ${fx(x.expW)} expected`)).join('')}</div>`)}</div>`;
  const lm=[...rows].sort((a,b)=>b.eff-a.eff);
  h+=sec('Lineup management','Lineup accuracy is the points a team actually scored divided by the most it could have scored if it had started its best possible legal lineup every week, using only players on its roster that week. 100% means a manager never left a better player on the bench. 90% means about 1 point in 10 was left sitting.',
@@ -1894,7 +1894,7 @@ function vWeek(){
  const left=S.regEnd-w;if(!d.isPO&&left>0&&S.nPO)s.push(`${left} regular-season week${left>1?'s':''} left.`);
  HERO={kicker:`${S.league.name} · Week ${w}${d.isPO?' · Playoffs':''} · ${S.league.season} Season · ${S.N}-Team ${scoringLabel()}`,title,intro:s.join(' '),
   links:weeks.map(v=>`<a class="hlink" href="#week-${v}" ${v===w?'aria-current="page"':''}>Week ${v}</a>`).join('')+(S.curWeek&&!S.complete?`<a class="hlink" href="#next">Week ${S.curWeek} preview →</a>`:''),linksLabel:'Review weeks'};
- let h=jump([['s-meme-review','Memes'],['s-the-team-sheet','Awards'],['s-the-big-stories','Stories'],['s-the-results','Results'],['s-the-table','Table'],['s-what-the-bench-cost','Bench'],['s-the-wire','Pickups'],['s-trade-talk','Trade talk'],['s-also-this-week','Also this week'],latest?['s-the-medical-bay','Medical bay']:null]);
+ let h=jump([['s-prize-review','Prizes'],['s-the-team-sheet','Awards'],['s-the-big-stories','Stories'],['s-the-results','Results'],['s-the-table','Table'],['s-what-the-bench-cost','Bench'],['s-the-wire','Pickups'],['s-trade-talk','Trade talk'],['s-also-this-week','Also this week'],latest?['s-the-medical-bay','Medical bay']:null]);
  const bv2=[...bv].sort((a,b)=>b-a),bRank=bv2.indexOf(d.benchTot)+1;
  h+=`<div class="kpis">${bestS?kpi(fx(bestS.s,2),`${esc(shortName(bestS.p))}, for ${esc(n(bestS.r))}`,`the best start of the week${d.sheet.find(x=>x.best===bestS&&x.seasonHigh)?', a season high at the position':''}`):''}
  ${kpi(fx(topT.sc,2),esc(n(top)),'the top score'+(d.highBefore>0&&topT.sc>d.highBefore?', a new season high':''))}
@@ -1902,7 +1902,7 @@ function vWeek(){
  ${kpi(fx(d.benchTot,2),'The leftovers',`left on benches, ${bv.length>1?`${ordn(bRank)}-most of ${bv.length} weeks`:'league-wide'}`)}</div>`;
  {const P=weekPrizes(w);
   if(P.length){
-   h+=sec('Meme review',`Week ${w}’s prizes.`,`<div class="memes${gifsOn()?' live':''}">${P.map(z=>{const D=PRIZE[z.id];return memeSlot(w,z.id,D,z)}).join('')}</div>${gifsOn()?'<p class="giphy-attr"><a href="https://giphy.com" target="_blank" rel="noopener">Powered by GIPHY</a></p>':''}`);
+   h+=sec('Prize review',`Week ${w}’s prizes.`,`<div class="memes${gifsOn()?' live':''}">${P.map(z=>{const D=PRIZE[z.id];return memeSlot(w,z.id,D,z)}).join('')}</div>${gifsOn()?'<p class="giphy-attr"><a href="https://giphy.com" target="_blank" rel="noopener">Powered by GIPHY</a></p>':''}`);
   }}
  // team sheet
  h+=sec('The team sheet',`The best starter at every position in week ${w}.`,`<div class="sheet">${d.sheet.map(x=>{const b=x.best,i=pinfo(b.p),g=gameOf(b.r);
