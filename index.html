@@ -100,6 +100,17 @@ p.bl>.sl::before{content:'•';position:absolute;left:.15em;top:0;opacity:.75}
 .wz-anim .wz-glint{transform:translateX(4px);animation:wzGlint 7s steps(40,end) infinite 1.5s}
 .brand .wz-anim .wz-head{animation-delay:-.9s}.brand .wz-anim .wz-shut{animation-delay:-1.7s}
 @keyframes wzBob{50%{transform:translateY(-1px)}}
+.px-anim .px-shut{opacity:0;animation:wzBlink 5.2s steps(1,end) infinite}
+.cb-seer .px-shut{animation-delay:-2.3s}
+.cb-seer{position:relative;width:144px;flex:none;align-self:center}
+.cb-seer svg{display:block;width:100%;height:auto;filter:drop-shadow(0 6px 0 #0a0518)}
+.cb-orb{position:absolute;image-rendering:pixelated;pointer-events:none}
+.cb-seer .sp{opacity:0;animation:pxTwinkle 2.6s steps(1,end) infinite}
+.cb-orb.lit{animation:orbGlow 2.4s steps(3,end) infinite}
+@keyframes pxTwinkle{0%{opacity:0}30%{opacity:1}55%{opacity:.4}70%{opacity:0}}
+@keyframes orbGlow{0%,100%{filter:drop-shadow(0 0 0 #b794f600)}50%{filter:drop-shadow(0 0 5px #b794f6)}}
+@media(min-width:760px){.cb-seer{width:192px}}
+@media (prefers-reduced-motion:reduce){.px-anim *,.cb-orb{animation:none!important}.cb-seer .sp{opacity:1}}
 @keyframes wzBlink{0%{opacity:0}88%{opacity:1}91%{opacity:0}}
 @keyframes wzGlint{0%{transform:translateX(4px)}16%,100%{transform:translateX(44px)}}
 @media (prefers-reduced-motion:reduce){.wz-anim *{animation:none!important}}
@@ -388,9 +399,9 @@ main.wrap{padding-top:26px;padding-bottom:56px}
 /* ---------- medical bay: retro handheld RPG style, original artwork ---------- */
 .mb{--px:"Press Start 2P",ui-monospace,monospace;--vt:VT323,ui-monospace,monospace;background:light-dark(#f8f8e8,#10170f);border:4px solid light-dark(#2b2b2b,#d8e8c8);border-radius:6px;padding:16px;box-shadow:inset 0 0 0 4px light-dark(#d8d8c0,#24331f)}
 .mb-top{display:flex;align-items:center;gap:14px;margin-bottom:14px}
-.mb-top svg.nurse{width:72px;height:99px;flex:none;image-rendering:pixelated;align-self:flex-end}
+.mb-top svg.nurse{width:72px;height:96px;flex:none;image-rendering:pixelated;align-self:flex-end}
 .mb-who{display:block;font:10px/1 var(--px);color:light-dark(#2e8c55,#7fd8a4);margin-bottom:8px;letter-spacing:.05em}
-.mb-ball svg{width:34px;height:34px;flex:none}
+.mb-ball{flex:none;display:block;width:34px;height:34px}.mb-ball svg{display:block;width:34px;height:34px}
 .mb-foot{display:flex;align-items:center;gap:10px}
 .mb-say{flex:1;font:22px/1.15 var(--vt);background:light-dark(#fff,#0b0f0a);border:3px solid light-dark(#2b2b2b,#d8e8c8);border-radius:4px;padding:10px 14px;color:light-dark(#1d1d1d,#e8f4dc)}
 .mb-say b{font-weight:400;color:light-dark(#c0392b,#ff8a7a)}
@@ -415,17 +426,28 @@ main.wrap{padding-top:26px;padding-bottom:56px}
  --dv-mid:#2a1d55;--me-bg:#2d2a72;--me-edge:#9dbdff;--seq-lo:#1c1238;--win:#86e8b0;--loss:#ffa3a3;--axis:#4a3a80;
  color-scheme:dark;color:var(--ink);border-radius:8px;padding:clamp(16px,3vw,28px);
  background:radial-gradient(1.5px 1.5px at 12% 18%,#ffffffaa 50%,transparent 51%),radial-gradient(1px 1px at 32% 72%,#ffffff88 50%,transparent 51%),radial-gradient(1.6px 1.6px at 58% 9%,#ffffffbb 50%,transparent 51%),radial-gradient(1px 1px at 78% 44%,#ffffff99 50%,transparent 51%),radial-gradient(1.2px 1.2px at 91% 82%,#ffffffaa 50%,transparent 51%),radial-gradient(1px 1px at 44% 36%,#ffffff77 50%,transparent 51%),radial-gradient(1px 1px at 6% 60%,#ffffff88 50%,transparent 51%),radial-gradient(130% 70% at 50% 0%,#33196e 0%,#140b2b 62%)}
-.cb h2,.cb h3,.cb .sec-head,.cb .gl-name{font-family:Cinzel,Georgia,serif;letter-spacing:.04em}
+.cb{--px:"Press Start 2P",ui-monospace,monospace;--vt:VT323,ui-monospace,monospace;border-radius:0!important;border:4px solid #f2c14e!important;box-shadow:inset 0 0 0 4px #251852,0 6px 0 #0a0518!important;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' shape-rendering='crispEdges'%3E%3Cg fill='%23f3e8ff'%3E%3Crect x='6' y='9' width='2' height='2' opacity='.55'/%3E%3Crect x='41' y='4' width='2' height='2' opacity='.35'/%3E%3Crect x='27' y='37' width='2' height='2' opacity='.45'/%3E%3Crect x='55' y='50' width='2' height='2' opacity='.3'/%3E%3C/g%3E%3Crect x='17' y='56' width='2' height='2' fill='%23f2c14e' opacity='.5'/%3E%3Crect x='50' y='24' width='2' height='2' fill='%23f2c14e' opacity='.35'/%3E%3C/svg%3E"),radial-gradient(130% 70% at 50% 0%,#33196e 0%,#140b2b 62%)!important}
+.cb h2,.cb h3,.cb .sec-head,.cb .gl-name{font-family:var(--px);font-weight:400;letter-spacing:.02em;text-transform:uppercase;line-height:1.5}
+.cb h2,.cb .sec-head{font-size:clamp(13px,2.2vw,16px)}.cb h3{font-size:12px}.cb .gl-name{font-size:12px!important}
+.cb .gl-rec{font:11px var(--px)}
+.cb .gl,.cb .dcard,.cb .card,.cb .game,.cb .fix{border-radius:0!important;border-width:3px!important;box-shadow:4px 4px 0 #0a0518}
+.cb .lede,.cb .sm,.cb .dc-sub,.cb .note,.cb .dc-note{font-family:var(--vt);font-size:19px;line-height:1.2;letter-spacing:.01em}
+.cb .chip{font:9px/1.4 var(--px);border-radius:0!important;border-width:3px!important;padding:9px 10px;text-transform:uppercase}
+.cb .chip[aria-pressed=true]::before{content:'▶ '}
+.cb select,.cb .btn,.cb input{border-radius:0!important}
+.cb select{font:20px var(--vt)}
+.cb-who{display:block;font:9px/1 var(--px);color:#b794f6;margin-bottom:8px;letter-spacing:.05em;font-style:normal}
 .cb .sec{margin-bottom:28px}
 .cb-top{display:flex;align-items:center;gap:clamp(12px,3vw,28px);margin-bottom:22px}
 .cb-ball{width:clamp(92px,14vw,130px);flex:none;filter:drop-shadow(0 0 18px #9f7aea88)}
 .cb-top-txt{display:grid;gap:12px}
-.cb-say{margin:0;font:italic clamp(18px,2.4vw,23px)/1.35 Georgia,"Times New Roman",serif;color:var(--cb-gold);max-width:58ch}
-.cb-note{margin:0 0 14px;font:italic 17px/1.45 Georgia,serif;color:var(--ink-2)}
-.cb-fortune{margin:8px 0 0;font:italic 17px/1.4 Georgia,serif;color:var(--cb-gold)}
+.cb-say{margin:0;font:clamp(23px,3vw,27px)/1.05 var(--vt);color:var(--cb-gold);max-width:58ch;background:#0d0720;border:3px solid #f2c14e;padding:10px 14px;box-shadow:4px 4px 0 #0a0518}
+.cb-note{margin:0 0 14px;font:21px/1.15 var(--vt);color:var(--ink-2)}
+.cb-fortune{margin:8px 0 0;font:22px/1.1 var(--vt);color:var(--cb-gold)}
 .cb .chip{background:transparent;color:var(--cb-gold);border-color:var(--line)}
 .cb .chip[aria-pressed=true]{background:var(--cb-gold);color:#140b2b;border-color:var(--cb-gold)}
-@media(max-width:600px){.cb-top{flex-direction:column;align-items:flex-start}}
+@media(max-width:600px){.cb-top{flex-direction:column;align-items:stretch}}
 /* ---------- misc ---------- */
 .note{font-size:14px;color:var(--ink-2);border-left:3px solid var(--line);padding:2px 0 2px 12px;margin:10px 0}
 .warn{border-left-color:var(--flag)}
@@ -1088,6 +1110,7 @@ function render(){
  lineBreaks($('#view'));
  zoomify($('#view'));
  fillGifs($('#view'));
+ document.querySelectorAll('#view canvas.cb-orb').forEach(orbPaint);
 }
 /* "Bullet points": split paragraphs into one bullet per sentence, but not after initials
    (D.J. Moore), abbreviations (vs., No. 1) or decimals. */
@@ -1213,6 +1236,8 @@ const WZ={O:'#3B2416',B:'#9A5B2E',C:'#F4E3C3',P:'#E9A3A3',K:'#1B1410'};
 const WZP={pal:{"k":"#110d12","N":"#22325a","n":"#3d5590","d":"#141d38","O":"#f07a1c","o":"#b8540c","W":"#f4ecdc","G":"#b9c0ca","g":"#6b727e","F":"#8a5a36","f":"#5e3b22","L":"#3a2315","C":"#ecd9b4","A":"#f0a030","E":"#120a06","H":"#ffffff","P":"#2a1512","p":"#d9879a","T":"#ffffff","S":"#2c2f3a","J":"#f07a1c","j":"#b8540c"},
  head:["...........kkkkkkkkkk...........","......kk.kkNNNoOOONNNkk.kk......",".....kFFknnnNNoOOONNNNNkFFk.....","....kFFFnnnnnnoOOONNNNNNFFFk....","....kFpnnnnnnnoOOONNNNNNNpFk....","....kFnnnnnnnnoOOONNNNNNNNFk....","....knnnnnnnnnoOOONNNNNNNNdk....","...knnnnnnnnWnnnnNNWNNNNNNddk...","...knnnnnnnnWnnnnNNWNNNNNNddk...","..kNNnnnnnnnWnnWWNNWNNNNNNdddk..","..kNNNnnnnnnWnWNNWNWNNNNNNdddk..","..kNNNNNNnnnNWNNNNWNNNNNNNdddk..","..kNNNNNNSSSSSSSSSSSSSSNNNdddk..","..kNNNNNSSFFFFFFFFFFFFSSNNdddk..","..kNNNNSSLLFFFFFFFFFFLLSSNdddk..","..kNNNNSfFFLLLFFFFLLLFFfSNdddk..","..kNNNNSfFAEHFFFFFFAEHFfSNdddk..","..kNNNNSfFAEEFFFFFFAEEFfSNdddk..","..kNNgGGGGGGGGGGGGGGGGGGGGgddk..","...kNNNGfFFGFFPPPPFFGFFfGdddk...","...kNNNGfFfGCCCPPCCCGfFfGdddk...","....kNNGffFGCCCffCCCGFffGddk....","....kNNGfFFGCffCCffCGFFfGddk....",".....kNGfFCGCCCCCTCCGCFfGdk.....","....kgGGGGGGGGGGGGGGGGGGGGgk....",".....kkkfFFCCCCCCCCCCFFfkkk.....",".......kSSSSCCCCCCCCSSSSk.......",".......kfFFFSSSSSSSSFFFfk.......","........kkkkkSSSSSSkkkkk........",".............kkkkkk.............","................................","................................"],
  body:["................................","................................","................................","................................","................................","................................","................................","................................","................................","................................","................................","................................","................................","................................","................................","................................","................................","................................","................................","................................","................................","................................","................................","................................","................................","................................","........kkkkkkkkkkkkkkkk........","......kkJJJJffffffffJJJJkk......","....kkJJJJJJffffffffJJJJJJkk....","...kjjjjJJJJJJJNNJJJJJJJjjjjk...","..kjjjjjJJJJJJNNNNJJJJJJjjjjjk..","..kjjjjjJJJJJNNNNNNJJJJJjjjjjk.."]};
+function pxPaths(rows,pal){const d={};rows.forEach((r,y)=>{let x=0;while(x<r.length){const c=r[x];if(!pal[c]){x++;continue}let e=x+1;while(e<r.length&&r[e]===c)e++;(d[c]=d[c]||[]).push(`M${x} ${y}h${e-x}v1h-${e-x}z`);x=e}});
+ return Object.entries(d).map(([c,p])=>`<path fill="${pal[c]}" d="${p.join('')}"/>`).join('')}
 let wzN=0,wzStill=null;
 function wzPaths(rows,fill){const d={};rows.forEach((r,y)=>{let x=0;while(x<r.length){const c=r[x];if(c==='.'){x++;continue}let e=x+1;while(e<r.length&&r[e]===c)e++;(d[c]=d[c]||[]).push(`M${x} ${y}h${e-x}v1h-${e-x}z`);x=e}});
  return Object.entries(d).map(([c,p])=>`<path fill="${fill||WZP.pal[c]}" d="${p.join('')}"/>`).join('')}
@@ -1978,35 +2003,10 @@ function pixelPatient(){
   if(c)r+=`<rect x="${x}" y="${y}" width="1" height="1" fill="${c}"/>`}
  return `<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`;
 }
-function pixelNurse(){
- // original 16x22 pixel nurse: league-green scrubs, white cap with a green cross, clipboard
- const M=[
- "......kkkk......",
- ".....kwwwwk.....",
- "....kwwggwwk....",
- "....kwggggwk....",
- "....kkwggwkk....",
- "...khhhhhhhhk...",
- "..khhssssssshk..",
- "..khsseesseshk..",
- "..khssssssssk...",
- "...ksssmmsssk...",
- "....kssssssk....",
- "...kgggwwgggk...",
- "..kggggwwggggk..",
- ".ksggggggggcccck",
- ".ksgggggggckllck",
- "..kgggggggcccck.",
- "..kgggggggggk...",
- "...kgggkkgggk...",
- "...kgggk.kgggk..",
- "...ksssk.ksssk..",
- "..kwwwwk.kwwwwk.",
- "..kkkkk...kkkkk."];
- const P={k:'#1d1d1d',w:'#f6f6f0',g:'#2e8c55',h:'#6b3f22',s:'#f2c79b',e:'#1d1d1d',m:'#c0392b',c:'#d9b07a',l:'#7a6a50'};
- let r='';M.forEach((row,y)=>[...row].forEach((ch,x)=>{if(P[ch])r+=`<rect x="${x}" y="${y}" width="1" height="1" fill="${P[ch]}"/>`}));
- return `<svg class="nurse" viewBox="0 0 16 22" shape-rendering="crispEdges" role="img" aria-label="Pixel-art nurse">${r}</svg>`;
-}
+// original 24x32 pixel weasel doctor: head mirror, silver glasses, white coat, stethoscope, clipboard, tail
+const PX_DOC={pal:{"k":"#141012","F":"#8a5a36","f":"#5e3b22","C":"#ecd9b4","A":"#f0a030","E":"#120a06","H":"#ffffff","P":"#2a1512","p":"#d9879a","T":"#ffffff","W":"#f6f6f0","w":"#c9ccd2","B":"#7fc8d8","S":"#3b3f48","s":"#9aa3ae","M":"#dfe6ee","m":"#8e99a6","Y":"#e0b44a","R":"#c0392b","N":"#2b2f3a","c":"#d9b07a","l":"#7a6a50","t":"#3a2315"},
+ rows:["........................",".....kkk..kkk..kkk......","....kFFFkkMMMkkFFFk.....","...kFppFkMHMMMkFppFk....","....kFpFFMMMMMFFpFk.....","....kSSSSSMMMmSSSSSk....",".....kFFFFFMmFFFFkk.....","....kFFFFFFFFFFFFFk.....","....kFFmmmmFFmmmmFk.....","....kFFmAHmmmmAHmFk.....","....kFFmAEmCCmAEmFk.....","....kFFmmmmCCmmmmFk.....",".....kFFCCCPPCCFFk......","......kFCCCffCCFk.......",".......kFCfCTfFk........","......kkkkkkkkkkkk..k...","...kkkwWWSBBBBSWWwkktk..","..kwWWwWWSwBBwSWWwWWttk.",".kkwWWwWWSwBBwWWWwWWFFk.","kccssccWWSwWWwWYWwWWkFFk","kcWWWWcWWSWWWWWRWwWWkFFk","kcWlRWcWWWSWWWwwwwWWkFFk","kcWllWFWWWsMsWWWWwWWkFFk","kcWllWFWWWWsWWWWWwWWkFFk","kcWWWWcWWWWWWWWWWwFFFFk.","kccccccWWWWWWWWWWwFFFk..",".kkkkkWWWWWWWWWWWWkkk...","......kNNNNkkNNNNk......","......kNNNNkkNNNNk......","......kNNNNkkNNNNk......",".....kkkkkkkkkkkkkk.....","......kkkkk..kkkkk......"]};
+function pixelNurse(){return `<svg class="nurse px-anim" viewBox="0 0 24 32" shape-rendering="crispEdges" role="img" aria-label="Pixel-art weasel doctor">${pxPaths(PX_DOC.rows,PX_DOC.pal)}<g class="px-shut"><path fill="${PX_DOC.pal.F}" d="M8 9h2v1h-2zM14 9h2v1h-2z"/><path fill="${PX_DOC.pal.L}" d="M8 10h2v1h-2zM14 10h2v1h-2z"/></g></svg>`}
 function medicalBay(){
  const sev=s=>{s=String(s||'').toLowerCase();
   if(s==='questionable')return {c:'q',lab:'Q',hp:.62,col:'y',say:'Might play. Don’t bet your week on it.'};
@@ -2017,10 +2017,10 @@ function medicalBay(){
   return null};
  const parties=S.rids.map(r=>{const R=S.T[r].r,st=new Set(R.starters||[]);return {r,mons:(R.players||[]).map(p=>({p,i:pinfo(p),v:sev(pinfo(p).inj),st:st.has(p)})).filter(x=>x.v).sort((a,b)=>a.v.hp-b.v.hp)}}).filter(x=>x.mons.length).sort((a,b)=>b.mons.length-a.mons.length);
  const total=sum(parties.map(x=>x.mons.length)),starting=sum(parties.map(x=>x.mons.filter(m=>m.st).length));
- if(!total)return `<div class="mb"><div class="mb-top">${pixelNurse()}<div class="mb-say"><span class="mb-who">NURSE</span>The ward is empty. Everybody is fit to play!</div></div></div>`;
+ if(!total)return `<div class="mb"><div class="mb-top">${pixelNurse()}<div class="mb-say"><span class="mb-who">DR. WEASEL</span>The ward is empty. Everybody is fit to play!</div></div></div>`;
  const most=parties[0],tie=parties.filter(x=>x.mons.length===most.mons.length);
  const intro=`<b>${total}</b> patient${total>1?'s':''} from ${parties.length} team${parties.length>1?'s':''}.${most.mons.length>1?` Busiest: ${esc(andList(tie.map(x=>tname(x.r))))}, ${most.mons.length}${tie.length>1?' each':''}.`:''}${starting?` ${starting} ${starting===1?'is':'are'} in a starting lineup.`:''}`;
- return `<div class="mb"><div class="mb-top">${pixelNurse()}<div class="mb-say"><span class="mb-who">NURSE</span>Welcome to the ward: ${intro}</div></div><div class="mb-parties">${parties.map(x=>`<div class="party"><h4>${esc(poss(tname(x.r)))} party</h4>${x.mons.map(m=>{const name=m.i.n,hp=Math.round(m.v.hp*100);const line=(m.i.body?`${lastName(name)} hurt their ${m.i.body.toLowerCase()}. `:'')+m.v.say;
+ return `<div class="mb"><div class="mb-top">${pixelNurse()}<div class="mb-say"><span class="mb-who">DR. WEASEL</span>Welcome to the ward: ${intro}</div></div><div class="mb-parties">${parties.map(x=>`<div class="party"><h4>${esc(poss(tname(x.r)))} party</h4>${x.mons.map(m=>{const name=m.i.n,hp=Math.round(m.v.hp*100);const line=(m.i.body?`${lastName(name)} hurt their ${m.i.body.toLowerCase()}. `:'')+m.v.say;
   return `<div class="mon"><span class="mon-st ${m.v.c}">${m.v.lab}</span><div class="mon-name"><span>${esc(name)}${m.st?' <span class="mon-tag">STARTER</span>':''}</span><small>${esc(m.i.pos)} ${esc(m.i.team||'FA')}${m.i.age?' Lv'+esc(m.i.age):''}</small></div><div class="hp"><span>HP</span><span class="hp-rail"><i class="${m.v.hp>.5?'g':m.v.hp>.2?'y':'r'}" style="width:${hp}%"></i></span><span>${hp}/100</span></div><div class="mon-txt">${esc(line)}</div></div>`}).join('')}</div>`).join('')}</div><div class="mb-foot"><span class="mb-ball">${pixelPatient()}</span><span>Statuses are Sleeper's current injury designations. HP is just for fun: the worse the status, the lower it goes.</span></div></div>`;
 }
 
@@ -2171,16 +2171,33 @@ const CB_SAY={draft:'Pick again, and see exactly how badly you blew it.',
  formats:'Change the rules, and see who’s only good because of them.',
  trades:'Some deals should be undone. Some should be investigated.',
  prophecy:'The mists part. Brace yourselves.'};
-function crystalBall(){return `<svg class="cb-ball" viewBox="0 0 120 132" aria-hidden="true"><defs><radialGradient id="cbg" cx="38%" cy="32%" r="70%"><stop offset="0" stop-color="#f3e8ff"/><stop offset=".3" stop-color="#b794f6"/><stop offset=".75" stop-color="#5b34b0"/><stop offset="1" stop-color="#26105a"/></radialGradient><radialGradient id="cbw" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#c4a6ff" stop-opacity=".55"/><stop offset="1" stop-color="#c4a6ff" stop-opacity="0"/></radialGradient></defs>
- <circle cx="60" cy="58" r="58" fill="url(#cbw)"/><circle cx="60" cy="58" r="44" fill="url(#cbg)"/>
- <ellipse cx="62" cy="64" rx="15" ry="9" transform="rotate(-30 62 64)" fill="#8C4A24" opacity=".7"/><path d="M56 69l12-10M58 62l3 3M61 60l3 3" stroke="#f3e8ff" stroke-width="1.4" stroke-linecap="round" opacity=".8"/>
- <path d="M34 70c6-16 30-22 44-10" stroke="#f3e8ff" stroke-width="2.5" fill="none" opacity=".45" stroke-linecap="round"/>
- <ellipse cx="44" cy="38" rx="11" ry="6" transform="rotate(-32 44 38)" fill="#fff" opacity=".65"/>
- <path d="M36 98h48l7 10H29z" fill="#d6a640"/><rect x="22" y="108" width="76" height="11" rx="3" fill="#a87a24"/><rect x="30" y="119" width="60" height="6" rx="2" fill="#7d5a18"/>
- <g fill="#f2c14e"><path d="M104 18l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/><path d="M12 30l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5z"/><path d="M108 70l1.2 3.4 3.4 1.2-3.4 1.2-1.2 3.4-1.2-3.4-3.4-1.2 3.4-1.2z"/></g></svg>`}
+// original 48x46 pixel scene: a weasel fortune teller over a crystal ball. The ball shows Doncitrique's
+// Sleeper photo, pixelated in a canvas; CB_CROP picks the part of the photo that fills it (centre x, y, zoom).
+const PX_SEER={pal:{"k":"#120a1c","F":"#8a5a36","f":"#5e3b22","L":"#3a2315","C":"#ecd9b4","A":"#f0a030","E":"#120a06","P":"#2a1512","p":"#d9879a","T":"#ffffff","U":"#7a45b8","u":"#4c2884","Y":"#f2c14e","y":"#a8782a","R":"#e0435a","Q":"#4fd1c5","q":"#2c8f87","V":"#3b2b82","v":"#251a58","X":"#7a2160","x":"#4a1240","O":"#b794f6","o":"#5b34b0","Z":"#f3e8ff"},
+ rows:[".....................kkkkkQk....................","..................kkkUUUUQQkkk..................","................kkUUUUUQqQUUUUkk................","...............kUUuUUUUUQqUUUuUUk...............","..............kUUuUUUuUUQUuUUUuUUk..............","..............kUUUUUuUUYYUUuUUUUUk..............","..............kUUUUuUUYRRYUUuUUUUk..............","..............kUuUUUUUUYYUUUUUUuUk..............",".............kFFUUUUUUuUUuUUUUUUFFk.............",".............kFuuuuuuuuuuuuuuuuuuuk.............",".............kFpFFLLFFFFFFFFLLFFpFk.............","..............kkkFFLLLFFFFLLLFFkkk..............","..............kYFFFAEAFFFFAEAFFFk...............",".............kYkYFFFFFCCCCFFFFFFk...............","..............kYkFFFCCCCCCCCFFFk................","...............kkFFFCCCPPCCCFFFk................","................kFFFCCCCfCCCFFFk................",".................kFFCffCCffCFFk.................","..................kkFCCffTCFkk..................","..................kkkooooookkk..................",".................kYooooooooooYk.................","...............kkoOOOOOOOOoooookk...............","..........kkkkkVoOOOOOOOOOOoooooVkkkkk..........",".........kvvvvVoOOOZZZOOOOOOoooooVvvvvk.........","........kvvvvvVoOOZZZZZOOOOOoooooVvvvvvk........",".......kvvvvvvoOOOZZZZZOOOOOOooooovvvvvvk.......",".......kvvvvvvoOOOZZZZZOOOOOOooooovvvvvvk.......",".......kvvvvvvoOOOZZZZZOOOOOOooooovvvvvvk.......",".......kvvvFvvoOOOOZZZOOOOOOOooooovvFvvvk.......",".......kvFFFFooOOOOOOOOOOOOOOooooooFFFFvk.......",".......kvFFFFFooOOOOOOOOOOOOooooooFFFFFvk.......","........kFFFFFooOOOOOOOOOOOOooooooFFFFFk........","........kvCFCvoooOOOOOOOOOOoooooooVCFCvk........","........kvvvvvooooOOOOOOOOooooooooVvvvvk........","........kvvvvvVooooooooooooooooooVVvvvvk........","........kvvvvvVooooooooooooooooooVVvvvvk........",".........kvvvvVVooooooooooooooooVVVvvvk.........",".........kvvvvVVVooooooooooooooVVVVvvvk.........",".........kvvvvVVVVVooooooooooVVVVVVvvvk.........","..........kvvvVVVVYYYYYYYYYYYYYVVVVvvk..........","...........kvvVVVVyYYYYYYYYYYYyVVVVvk...........","kkkkkkkkkkkkkvVVyyyyyyyyyyyyyyyyyVVkkkkkkkkkkkkk","YYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYY","XxXXXxXXXxXXXxXXXxXXXxXXXxXXXxXXXxXXXxXXXxXXXxXX","XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX","xXxXxXxXxXxXxXxXxXxXxXxXxXxXxXxXxXxXxXxXxXxXxXxX"],ball:[24,29.5,10.5]};
+const CB_FACE=/^doncitrique$/i,CB_CROP={x:.5,y:.42,z:1.4},ORB={x0:13,y0:18,n:22};
+function cbFace(){if(!S)return null;const t=Object.values(S.T).find(t=>t.hasU&&CB_FACE.test(t.mgr||''));return t&&t.avatar?{src:`https://sleepercdn.com/avatars/${t.avatar}`,name:t.mgr}:null}
+function crystalBall(){
+ const f=cbFace(),pc=(v,of)=>(v/of*100).toFixed(3)+'%';
+ const spark=[[11,19],[37,21],[9,37],[39,36],[31,15],[16,14]].map(([x,y],i)=>`<path class="sp" style="animation-delay:${(i*.37).toFixed(2)}s" d="M${x} ${y-1}h1v3h-1zM${x-1} ${y}h3v1h-3z"/>`).join('');
+ return `<div class="cb-seer px-anim" role="img" aria-label="Pixel-art weasel fortune teller with a crystal ball${f?`, ${esc(f.name)} in the ball`:''}"><svg viewBox="0 0 48 46" shape-rendering="crispEdges" aria-hidden="true">${pxPaths(PX_SEER.rows,PX_SEER.pal)}<g class="px-shut"><path fill="${PX_SEER.pal.F}" d="M19 12h3v1h-3zM26 12h3v1h-3z"/></g><g fill="#f2c14e">${spark}</g></svg><canvas class="cb-orb" width="${ORB.n}" height="${ORB.n}" style="left:${pc(ORB.x0,48)};top:${pc(ORB.y0,46)};width:${pc(ORB.n,48)};height:${pc(ORB.n,46)}"${f?` data-src="${esc(f.src)}"`:''}></canvas></div>`}
+function orbPaint(cv){
+ if(cv.dataset.done||!cv.dataset.src)return;cv.dataset.done='1';
+ const [bx,by,br]=PX_SEER.ball,N=ORB.n,ctx=cv.getContext('2d');
+ const ins=(i,j)=>i>=0&&j>=0&&i<N&&j<N&&((ORB.x0+i+.5-bx)/br)**2+((ORB.y0+j+.5-by)/br)**2<=1;
+ const im=new Image();
+ im.onload=()=>{const w=im.naturalWidth,h=im.naturalHeight,z=Math.min(w,h)/CB_CROP.z,sx=Math.max(0,Math.min(w-z,w*CB_CROP.x-z/2)),sy=Math.max(0,Math.min(h-z,h*CB_CROP.y-z/2));
+  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(im,sx,sy,z,z,0,0,N,N);
+  ctx.globalCompositeOperation='destination-in';ctx.fillStyle='#000';ctx.beginPath();for(let j=0;j<N;j++)for(let i=0;i<N;i++)if(ins(i,j))ctx.rect(i,j,1,1);ctx.fill();
+  ctx.globalCompositeOperation='source-atop';ctx.fillStyle='rgba(124,77,224,.30)';ctx.fillRect(0,0,N,N);
+  ctx.fillStyle='rgba(40,16,96,.6)';for(let j=0;j<N;j++)for(let i=0;i<N;i++)if(ins(i,j)&&!(ins(i+1,j)&&ins(i-1,j)&&ins(i,j+1)&&ins(i,j-1)))ctx.fillRect(i,j,1,1);
+  ctx.globalCompositeOperation='source-over';ctx.fillStyle='rgba(243,232,255,.9)';[[5,5],[6,5],[4,6],[5,6],[4,7]].forEach(([i,j])=>ctx.fillRect(i,j,1,1));
+  ctx.fillStyle='rgba(243,232,255,.5)';[[7,4],[3,8]].forEach(([i,j])=>ctx.fillRect(i,j,1,1));
+  cv.classList.add('lit')};
+ im.src=cv.dataset.src}
 function vWhatIf(){
  const v=CB_VIEWS.some(x=>x[0]===UI.cb)?UI.cb:'draft';UI.cb=v;
- const top=`<div class="cb-top">${crystalBall()}<div class="cb-top-txt"><p class="cb-say">“${esc(CB_SAY[v])}”</p><nav class="chips" aria-label="Readings">${CB_VIEWS.map(([k,l])=>`<a class="chip" href="#whatif-${k}" aria-pressed="${k===v}">${l}</a>`).join('')}</nav></div></div>`;
+ const top=`<div class="cb-top">${crystalBall()}<div class="cb-top-txt"><p class="cb-say"><span class="cb-who">MYSTIC WEASEL</span>${esc(CB_SAY[v])}</p><nav class="chips" aria-label="Readings">${CB_VIEWS.map(([k,l])=>`<a class="chip" href="#whatif-${k}" aria-pressed="${k===v}">${l}</a>`).join('')}</nav></div></div>`;
  let body;try{body={draft:vRedraft,lineups:cbLineups,schedules:cbSchedules,formats:cbFormats,trades:cbTrades,prophecy:cbProphecy}[v]()}catch(e){console.error(e);body=`<p class="note warn">The ball clouded over: ${esc(e.message)}</p>`}
  return `<div class="cb">${top}${body}</div>`;
 }
