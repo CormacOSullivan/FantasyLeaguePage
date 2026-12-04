@@ -1055,7 +1055,7 @@ function render(){
 const LB_SKIP=/(?:^|[\s(“"‘])(?:(?:[A-Z]\.)*[A-Z]\.|vs\.|v\.|e\.g\.|i\.e\.|etc\.|approx\.|Mr\.|Mrs\.|Ms\.|Dr\.|St\.|Jr\.|Sr\.|No\.|Wk\.|pts\.)$/;
 function lineBreaks(root){
  if(!UI.lines||!root)return;
- for(const p of root.querySelectorAll('p:not(.kicker):not([data-lb])')){
+ for(const p of root.querySelectorAll('p:not(.kicker):not(.cb-fortune):not(.cb-say):not([data-lb])')){
   p.dataset.lb='';
   const w=document.createTreeWalker(p,NodeFilter.SHOW_TEXT),nodes=[];while(w.nextNode())nodes.push(w.currentNode);
   nodes.forEach((n,i)=>{
@@ -2122,6 +2122,17 @@ function vSeason(){
 
 /* ---------------- the crystal ball: what-ifs ---------------- */
 const CB_VIEWS=[['draft','Redraft'],['lineups','Perfect lineups'],['schedules','Other schedules'],['formats','Other formats'],['trades','Undo a trade'],['prophecy','The prophecy']];
+const FORTUNES={
+ crown:['I see a trophy, or something shaped very like one.','Gold glints in the glass. It is shaped like your name.','The stars bow. Even they want a group photo.','A parade forms in the mist. You are at the front of it.','The spirits are already engraving something.'],
+ safe:['The playoffs are written in the stars. Beyond that, the mist thickens.','Your ticket is punched. What you do with it is cloudy.','You are through the first door. The next one is heavier.','The ball confirms your seat at the table. The menu is unclear.','Safe passage is granted. The bridge after it creaks.'],
+ gone:['The ball shows… next season. It looks lovely.','I see a draft board, and a fresh start.','The spirits suggest a long, restful December.','The glass is clear: your season ends on time.','I see you on the couch, cheering for someone else.'],
+ bright:['The path is bright. Do not trip on the last step.','The cards say yes, in fairly large letters.','A warm light follows you into the playoffs.','The omens are kind. Do not anger them.','Fortune smiles, but she is watching your bench.'],
+ coin:['Two roads diverge, and one of them leads to the playoffs.','The scales tip your way, but only just.','I see a coin in the air. It is spinning slowly.','The spirits lean your way, if you start the right people.','Hope is strong in this one. So is doubt.'],
+ ajar:['The ball is cloudy, but a door is still ajar.','A narrow path appears through the fog.','I see a chance, wrapped in other people’s losses.','The stars require help from your rivals.','Something flickers. It may be hope, or a reflection.'],
+ miracle:['Only a small miracle shows through the fog.','The spirits are laughing, but not unkindly.','I see a door. It is very small and mostly locked.','It would take a prophecy bigger than this ball.','Light a candle. Light several.'],
+ winter:['The ball sees a long winter.','The mist has made up its mind.','I see a season ending, and snacks.','The spirits have moved on to other teams.','Winter is coming early to this house.'],
+ spare:['The glass hums, then goes quiet.','The cards shuffle themselves. Rude.','I see a number. It is your points against.','The incense says nothing it can stand behind.','The spirits ask for more data.','Fate has left you on read.','The tea leaves spell something unprintable.','The ball refuses to comment on your lineup.','A raven lands, looks at your roster, and leaves.','The candle flickers in a way I do not like.','The orb fogs up. Possibly from embarrassment.','I see waivers in your future. Many waivers.'],
+ spoon:['Beware the wooden spoon.','A spoon looms in the glass.','Something wooden rattles in the dark.','The last-place shadow lingers near.','Keep one eye on the bottom of the table.']};
 const CB_SAY={draft:'Pick again, and the ball will show you the season that follows.',
  lineups:'Had every lineup been chosen wisely, every single week… behold the table that might have been.',
  schedules:'The fixture list is fate. Trade your fate for another’s and see how you would have fared.',
@@ -2204,16 +2215,18 @@ function cbProphecy(){
  if(S.complete){const ch=S.winB.length?evalBracket(S.winB,(r,x)=>roundActual(r,x),r=>{const st=standings();return st.by[r]?st.by[r].seed:99},true).champ:null;return `<p class="cb-note">The season is over, and the ball shows only the past now${ch!=null?`: ${esc(tname(ch))}, champion`:''}.</p>`}
  if(S.nPO<2)return `<p class="cb-note">This league has no playoffs for the ball to see.</p>`;
  const sim=simulate({n:6000,model:teamModel(UI.sim.rec,UI.sim.ros),seed:31}),ex=exactRace(),st=standings();
- const line=r=>{const T=sim.T[r],E=ex&&ex.teams[r];let s;
-  if(E&&E.clinched)s=T.ch>=.25?'I see a trophy, or something shaped very like one.':'The playoffs are written in the stars. Beyond that, the mist thickens.';
-  else if(E&&E.eliminated)s='The ball shows… next season. It looks lovely.';
-  else if(T.po>=.85)s='The path is bright. Do not trip on the last step.';
-  else if(T.po>=.5)s='Two roads diverge, and one of them leads to the playoffs.';
-  else if(T.po>=.15)s='The ball is cloudy, but a door is still ajar.';
-  else if(T.po>=.0005)s='Only a small miracle shows through the fog.';
-  else s='The ball sees a long winter.';
-  if(T.last>=.3)s+=' Beware the wooden spoon.';return s};
+ const bucket=r=>{const T=sim.T[r],E=ex&&ex.teams[r];
+  if(E&&E.clinched)return T.ch>=.25?'crown':'safe';if(E&&E.eliminated)return 'gone';
+  return T.po>=.85?'bright':T.po>=.5?'coin':T.po>=.15?'ajar':T.po>=.0005?'miracle':'winter'};
  const order=[...S.rids].sort((a,b)=>sim.T[b].ch-sim.T[a].ch||sim.T[b].po-sim.T[a].po);
+ // every team gets a different fortune: each situation has its own lines, then a shared spare set;
+ // the shuffle is seeded by league and week, so everyone sees the same fortunes and they change weekly
+ const seed=hashStr(`${S.league.league_id}|${S.curWeek||S.doneAll.at(-1)||0}`),rnd=mulberry(seed),mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+ const POOLS=Object.fromEntries(Object.entries(FORTUNES).map(([k,v])=>[k,mix(v)])),spare=mix(FORTUNES.spare),spoons=mix(FORTUNES.spoon),used=new Set(),said={};
+ for(const r of order){const T=sim.T[r];let f=POOLS[bucket(r)].find(x=>!used.has(x))||spare.find(x=>!used.has(x))||'The ball is tired. Ask again next week.';used.add(f);
+  if(T.last>=.3){const sp=spoons.find(x=>!used.has(x));if(sp){used.add(sp);f+=' '+sp}}said[r]=f}
+ const line=r=>said[r];
+
  return `<div class="txg">${order.map(r=>{const T=sim.T[r],seed=T.seed.indexOf(Math.max(...T.seed))+1;return `<div class="dcard" ${r===S.my?'style="border-color:var(--cb-gold)"':''}><div class="gl-head"><span class="gl-name">${esc(tname(r))}</span><span class="gl-rec">${st.by[r]?esc(st.by[r].rec):''}</span></div><p class="cb-fortune">“${esc(line(r))}”</p><p class="sm" style="margin:6px 0 0">Most likely finish: ${ordn(seed)} · Playoffs ${oddsLabel(r,T.po,ex)} · Title ${pc1(T.ch)} · ${fx(T.wins,1)} wins</p></div>`}).join('')}</div><p class="sm mt16">Fortunes come from 6,000 simulated finishes, the same model as the playoff odds. The ball is for fun; the numbers are not.</p>`;
 }
 
