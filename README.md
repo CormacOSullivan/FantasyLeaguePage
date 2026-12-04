@@ -56,3 +56,8 @@ Setup, once:
 1. In the repo, go to **Settings > Secrets and variables > Actions > New repository secret**.
    Name it `GIPHY_KEY` and paste your GIPHY API key.
 2. Go to **Actions > Fetch meme GIFs > Run workflow** to fill in the weeks already played.
+
+## Credits
+
+The look and weekly-review format are borrowed from Jack’s
+[Big News Review](https://github.com/JackCronin-JC/big-news-review). Cheers, Jack.

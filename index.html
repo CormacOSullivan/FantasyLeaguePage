@@ -510,6 +510,7 @@ details.how div{color:var(--ink-2);max-width:75ch;font-size:15px}
 .txg{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr))}
 .right{text-align:right}.mt8{margin-top:8px}.mt16{margin-top:16px}
 .foot{border-top:2px solid var(--line);padding:28px 0 40px;text-align:center}
+.foot-credit{margin-top:6px}.foot-credit a{color:var(--turf);text-underline-offset:3px}
 .foot-nav{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 .foot-nav a,.foot-nav button{display:inline-flex;align-items:center;min-height:40px;padding:0 13px;border:2px solid var(--line);border-radius:3px;text-decoration:none;background:none;color:var(--turf);font:15px var(--disp);letter-spacing:.03em;cursor:pointer}
 .foot-nav a:hover,.foot-nav button:hover{border-color:var(--flag);background:var(--flag);color:var(--on-flag)}
@@ -1116,7 +1117,7 @@ function header(){
  $('#nav').hidden=false;openSettings(false);
  const sel=$('#season');if(sel&&[...sel.options].some(o=>o.value===String(L.season)))sel.value=String(L.season);
  $('#foot').hidden=false;
- $('#foot').innerHTML=`<div class="wrap"><nav class="foot-nav" aria-label="All sections">${NAV.map(([k,l])=>`<a href="#${k}">${navLabel(k,l)}</a>`).join('')}<button type="button" data-act="top">Top ↑</button></nav><p class="foot-meta">${esc(L.name)} · ${esc(L.season)} · compiled live from the Sleeper API · league ${esc(L.league_id)}</p></div>`;
+ $('#foot').innerHTML=`<div class="wrap"><nav class="foot-nav" aria-label="All sections">${NAV.map(([k,l])=>`<a href="#${k}">${navLabel(k,l)}</a>`).join('')}<button type="button" data-act="top">Top ↑</button></nav><p class="foot-meta">${esc(L.name)} · ${esc(L.season)} · compiled live from the Sleeper API · league ${esc(L.league_id)}</p><p class="foot-meta foot-credit">Look and weekly-review format borrowed from <a href="https://github.com/JackCronin-JC/big-news-review" target="_blank" rel="noopener">Jack’s Big News Review</a>. Cheers, Jack.</p></div>`;
 }
 function openSettings(on){$('#settings').hidden=!on;$('#setBtn').setAttribute('aria-expanded',String(on))}
 function openMenu(on){$('#menu').hidden=!on;$('#menuBtn').setAttribute('aria-expanded',String(on))}
