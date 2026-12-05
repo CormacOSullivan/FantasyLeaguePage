@@ -42,8 +42,9 @@ async function open(browser, F, url, { width = 411, files = {} } = {}) {
   await pg.goto(url); await pg.waitForSelector('#tabs a', { timeout: 30000 }); await wait(1500);
   return { ctx, pg, errs, hits };
 }
+// every page, including each of the crystal ball's readings
 async function everyTab(pg, label, extra) {
-  for (const t of TABS) {
+  for (const t of [...TABS, 'whatif-schedules', 'whatif-lineups', 'whatif-draft', 'whatif-trades']) {
     await pg.evaluate(t => { location.hash = t }, t); await wait(700);
     const txt = await pg.innerText('#view');
     check(!/hit an error|clouded over/.test(txt) && txt.length > 200, `${label}: ${t} renders`);

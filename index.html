@@ -2816,7 +2816,8 @@ function cbLineups(){
 }
 function cbSchedules(){
  if(!S.doneReg.length)return noData();
- return `<p class="cb-note">Each row is a team’s real weekly scores, played against another team’s fixture list. The outlined square is reality.</p>`+vSchedule();
+ const Q=schedParts();
+ return `<p class="cb-note">Each row is a team’s real weekly scores, played against another team’s fixture list. The outlined square is reality.</p>`+sec('Schedule luck','Blue means more wins than they really have, red means fewer.',Q.grid)+sec('Schedule verdict','Actual wins against the average across every other schedule',Q.verdict);
 }
 function cbFormats(){
  if(!S.doneReg.length)return noData();
