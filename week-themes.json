@@ -1371,5 +1371,737 @@
     }
    }
   }
+ },
+ "regions": {
+  "2026": {
+   "world": {
+    "13": {
+     "name": "Your Season, Wrapped",
+     "made": "2026-12-06",
+     "title": "{top} tops the charts with {topScore}. {low} gets wrapped and binned",
+     "palette": {
+      "a": "#2a1450",
+      "b": "#3a1d6b",
+      "accent": "#ff8fcf"
+     },
+     "motifs": [
+      "note",
+      "star",
+      "present"
+     ],
+     "prop": "note",
+     "bg": [
+      "confetti"
+     ],
+     "news": [
+      {
+       "kind": "general",
+       "line": "Spotify Wrapped landed on Wednesday and Bad Bunny topped it for a record fifth time, while everyone else's top song leaked to the group chat.",
+       "url": "https://abc30.com/story/spotify-wrapped-2026-is-here-bad-bunny-makes-history-most-streamed-artist-fifth-time/20110206/"
+      },
+      {
+       "kind": "nfl",
+       "line": "The Chiefs beat the Rams 17-10 on Thursday night, so the preseason Super Bowl favourites are now 7-5.",
+       "url": "https://bleacherreport.com/articles/25541172-2026-nfl-week-13-biggest-takeaways-every-team"
+      }
+     ],
+     "lines": {
+      "prize": {
+       "top": [
+        "Number one artist of the week",
+        "On repeat all week, ya smug bastard",
+        "Top of the charts"
+       ],
+       "low": [
+        "Bottom of the charts",
+        "Your Wrapped says: guilty pleasure",
+        "Skipped by everyone, ya muppet"
+       ],
+       "nap": [
+        "Best tracks left off the playlist",
+        "The hits were on the bench, ya clown",
+        "Shuffle would have done better"
+       ],
+       "ghost": [
+        "Zero streams",
+        "Muted all week",
+        "Played nothing, like a dead playlist"
+       ],
+       "close": [
+        "Won by a single skip",
+        "Squeaked it before the fade-out",
+        "Scraped it, ya chancer"
+       ],
+       "heart": [
+        "Lost on the last note",
+        "So close it needs a sad playlist",
+        "Beaten by a bonus track"
+       ],
+       "blow": [
+        "Flattened like a cracked record",
+        "Wrapped, ripped and binned",
+        "Turned to mute, ya muppet"
+       ],
+       "robbed": [
+        "Big score, still lost. Rigged charts.",
+        "Robbed like a one-hit wonder"
+       ],
+       "thief": [
+        "Won with a B-side",
+        "Nicked it on a guest feature"
+       ],
+       "carried": [
+        "One banger, the rest is filler",
+        "Carried by a single track, ya chancer"
+       ],
+       "brain": [
+        "Perfect playlist. Not one skip.",
+        "Every pick a banger"
+       ],
+       "wire": [
+        "Found a hit in the bargain bin",
+        "Waiver pickup went platinum"
+       ]
+      },
+      "story": {
+       "top": [
+        "A chart-topper",
+        "Number one with a bullet",
+        "Straight to the top of the charts"
+       ],
+       "low": [
+        "Bottom of the charts",
+        "A guilty pleasure nobody admits to",
+        "Skipped after five seconds"
+       ],
+       "close": [
+        "Won by a single skip",
+        "Decided on the last note",
+        "Too close to call till the fade-out"
+       ],
+       "self": [
+        "The hits were on the bench all along",
+        "Right songs, wrong playlist"
+       ],
+       "bench": [
+        "points left on the B-side",
+        "points skipped on the bench",
+        "points that never made the playlist"
+       ]
+      },
+      "live": {
+       "lead": [
+        "Top of the charts so far.",
+        "On repeat and pulling away.",
+        "A banger in progress."
+       ],
+       "close": [
+        "Too close to skip.",
+        "Down to the last chorus.",
+        "Nobody touch the volume."
+       ],
+       "blow": [
+        "Turn it off, it's over.",
+        "A total flop of a release.",
+        "Already in the bargain bin."
+       ],
+       "boom": [
+        "Going platinum tonight.",
+        "A proper banger.",
+        "Song of the summer, in December."
+       ],
+       "bust": [
+        "Skipped by everyone.",
+        "Muted in your lineup.",
+        "Played it, regretted it."
+       ]
+      }
+     }
+    }
+   },
+   "ie": {
+    "13": {
+     "name": "Back to the Toy Show",
+     "made": "2026-12-04",
+     "title": "{top} unwraps {topScore} and goes full Toy Show",
+     "palette": {
+      "a": "#0d1b33",
+      "b": "#13284a",
+      "accent": "#f2c14e"
+     },
+     "motifs": [
+      "present",
+      "tree",
+      "clock"
+     ],
+     "bg": [
+      "snow"
+     ],
+     "prop": "present",
+     "jersey": {
+      "N": "#b3262e",
+      "n": "#d94a4a",
+      "d": "#7a1a1a",
+      "O": "#2e8b57",
+      "o": "#1f6b3e"
+     },
+     "news": [
+      {
+       "kind": "general",
+       "line": "The Late Late Toy Show went Back to the Future on Friday, and half this league wants a time machine.",
+       "url": "https://about.rte.ie/2026/12/04/the-late-late-toy-show-goes-back-to-the-future/"
+      },
+      {
+       "kind": "nfl",
+       "line": "The Chiefs beat the Rams 17-10 on Thursday night, so the preseason Super Bowl favourites are now 7-5.",
+       "url": "https://bleacherreport.com/articles/25541172-2026-nfl-week-13-biggest-takeaways-every-team"
+      }
+     ],
+     "lines": {
+      "prize": {
+       "top": [
+        "Toy of the year, ya smug bastard",
+        "Top of the Toy Show",
+        "Unwrapped a beast"
+       ],
+       "low": [
+        "Back to the shop with you",
+        "The toy nobody wanted, ya gobshite",
+        "Preseason hype, Rams results"
+       ],
+       "nap": [
+        "Left the good toys in the box",
+        "Go back in time and bench differently, ya clown",
+        "Points still in the wrapping paper"
+       ],
+       "ghost": [
+        "Batteries not included",
+        "Played like a broken toy",
+        "Zero. Needs a time machine."
+       ],
+       "close": [
+        "Squeaked it, ya chancer",
+        "Back from the future with the win",
+        "Unwrapped it at the last second"
+       ],
+       "heart": [
+        "You’d need a DeLorean for that one",
+        "Go back in time, change one player, win",
+        "So close the elves are crying"
+       ],
+       "blow": [
+        "Returned to the shop in bits",
+        "Smashed like a toy on Stephen’s Day",
+        "Preseason favourite? Very Rams of you."
+       ],
+       "robbed": [
+        "Robbed, like the last toy on the shelf",
+        "Scored big, lost anyway. Ask Santa why."
+       ],
+       "thief": [
+        "Nicked it off the shelf",
+        "Won ugly, Chiefs-on-Thursday style"
+       ],
+       "carried": [
+        "One good toy, the rest are socks",
+        "Carried harder than the Toy Show carries RTÉ"
+       ],
+       "brain": [
+        "Perfect lineup. Who sent you back from the future?"
+       ],
+       "wire": [
+        "Found the toy everyone wanted",
+        "Christmas came early, ya chancer"
+       ]
+      },
+      "story": {
+       "top": [
+        "Toy of the year",
+        "Unwrapped a monster",
+        "Top of the Toy Show"
+       ],
+       "low": [
+        "Returned to the shop, receipt and all",
+        "The toy nobody asked for",
+        "Preseason hype, Rams results"
+       ],
+       "close": [
+        "Time machine needed",
+        "Squeaked it",
+        "Unwrapped at the last second"
+       ],
+       "self": [
+        "Go back in time and fix it. Oh wait.",
+        "The win was in the box all along"
+       ],
+       "bench": [
+        "points left in the wrapping paper",
+        "points still in the box",
+        "points the elves benched"
+       ]
+      },
+      "live": {
+       "lead": [
+        "Unwrapping a hammering.",
+        "Toy of the night so far.",
+        "Already gloating like it’s Christmas morning."
+       ],
+       "close": [
+        "Time machine on standby.",
+        "Too close to unwrap yet.",
+        "Nobody breathe on the wrapping paper."
+       ],
+       "blow": [
+        "Back to the shop with this one.",
+        "Batteries flat, box ripped.",
+        "A proper Rams job."
+       ],
+       "boom": [
+        "Toy of the night.",
+        "The present everyone wanted.",
+        "Unwrapped and going off."
+       ],
+       "bust": [
+        "Batteries not included.",
+        "A broken toy, still in your lineup.",
+        "Preseason hype, Rams results."
+       ]
+      }
+     }
+    }
+   },
+   "uk": {
+    "13": {
+     "name": "Get Me Out of Here",
+     "made": "2026-12-06",
+     "title": "{top} rules the jungle with {topScore}. Get {low} out of here",
+     "palette": {
+      "a": "#12361f",
+      "b": "#1a4a2b",
+      "accent": "#f2c14e"
+     },
+     "motifs": [
+      "star",
+      "umbrella",
+      "trophy"
+     ],
+     "prop": "star",
+     "bg": [
+      "rain"
+     ],
+     "news": [
+      {
+       "kind": "general",
+       "line": "I'm A Celebrity crowns its jungle winner on Monday night, three weeks after Wayne Rooney led the 2026 lineup into camp.",
+       "url": "https://www.capitalfm.com/news/tv-film/im-a-celebrity/2026-final-when-finish-date/"
+      },
+      {
+       "kind": "nfl",
+       "line": "The Chiefs beat the Rams 17-10 on Thursday night, so the preseason Super Bowl favourites are now 7-5.",
+       "url": "https://bleacherreport.com/articles/25541172-2026-nfl-week-13-biggest-takeaways-every-team"
+      }
+     ],
+     "lines": {
+      "prize": {
+       "top": [
+        "Ruler of the jungle",
+        "Crowned in camp, ya smug bastard",
+        "Aced every trial"
+       ],
+       "low": [
+        "First out of the jungle",
+        "Voted off, ya muppet",
+        "Ate the bugs and still lost"
+       ],
+       "nap": [
+        "Best players left in the shelter",
+        "Kept the stars in camp, ya clown",
+        "Stars on the bench, rations on the field"
+       ],
+       "ghost": [
+        "Zero stars from the trial",
+        "Nothing. Not even rice and beans.",
+        "Hid in the hammock all week"
+       ],
+       "close": [
+        "Survived the vote by a whisker",
+        "Scraped through the trial, ya chancer",
+        "Saved by the public, just"
+       ],
+       "heart": [
+        "Voted off by a handful of votes",
+        "One bug short of a win",
+        "Fell at the final trial"
+       ],
+       "blow": [
+        "Bushtucker trial: failed",
+        "Said the words in the first minute",
+        "Carried out of camp on a stretcher"
+       ],
+       "robbed": [
+        "Aced the trial, still voted off",
+        "Big score, no crown. Rigged vote."
+       ],
+       "thief": [
+        "Won the vote on charm alone",
+        "Nicked it like a smuggled sweet"
+       ],
+       "carried": [
+        "One star, the rest are campmates",
+        "Carried out of the jungle, ya chancer"
+       ],
+       "brain": [
+        "Perfect trial. Every star collected.",
+        "Read the jungle perfectly"
+       ],
+       "wire": [
+        "Late arrival, straight to the final",
+        "Found a star in the dunny queue"
+       ]
+      },
+      "story": {
+       "top": [
+        "Ruler of the jungle",
+        "Every star from the trial",
+        "A camp legend already"
+       ],
+       "low": [
+        "First out of the jungle",
+        "Voted off at the first chance",
+        "Said the words and left"
+       ],
+       "close": [
+        "Saved by the public, just",
+        "Decided on the last vote",
+        "Survived by a whisker"
+       ],
+       "self": [
+        "The stars were in camp all along",
+        "Picked the wrong campmates for the trial"
+       ],
+       "bench": [
+        "points left in the shelter",
+        "points eaten by the jungle",
+        "points left by the campfire"
+       ]
+      },
+      "live": {
+       "lead": [
+        "Collecting stars at will.",
+        "Wearing the crown already.",
+        "Running the camp."
+       ],
+       "close": [
+        "Down to the public vote.",
+        "Too close for the jungle.",
+        "The envelope is still sealed."
+       ],
+       "blow": [
+        "Get them out of here.",
+        "A failed trial, live on air.",
+        "Packing for the hotel already."
+       ],
+       "boom": [
+        "Every star collected.",
+        "Trial of the series.",
+        "Crown incoming."
+       ],
+       "bust": [
+        "Zero stars.",
+        "Said the words already.",
+        "Eating bugs for nothing."
+       ]
+      }
+     }
+    }
+   },
+   "us": {
+    "13": {
+     "name": "Locked Out",
+     "made": "2026-12-06",
+     "title": "{top} signs for {topScore} while {low} is locked out of the win",
+     "palette": {
+      "a": "#13233f",
+      "b": "#1c3156",
+      "accent": "#ff9f68"
+     },
+     "motifs": [
+      "sign",
+      "coin",
+      "clock"
+     ],
+     "prop": "sign",
+     "news": [
+      {
+       "kind": "general",
+       "line": "Baseball locked its players out at midnight on Tuesday over a salary cap fight, freezing every trade and signing until there's a new deal.",
+       "url": "https://www.opb.org/article/2026/12/02/mlb-locks-out-its-players-in-salary-cap-fight-that-risks-2027-season/"
+      },
+      {
+       "kind": "nfl",
+       "line": "The Chiefs beat the Rams 17-10 on Thursday night, so the preseason Super Bowl favourites are now 7-5.",
+       "url": "https://bleacherreport.com/articles/25541172-2026-nfl-week-13-biggest-takeaways-every-team"
+      }
+     ],
+     "lines": {
+      "prize": {
+       "top": [
+        "Max contract, no cap",
+        "Paid in full, ya smug bastard",
+        "Free agent of the week"
+       ],
+       "low": [
+        "Locked out of the points",
+        "No deal, no points, ya muppet",
+        "Frozen out all week"
+       ],
+       "nap": [
+        "Best players locked on the bench",
+        "Left the stars in the dugout, ya clown",
+        "Points frozen on the bench"
+       ],
+       "ghost": [
+        "Zero. Full work stoppage.",
+        "Nobody showed up to work",
+        "Walked out without telling anyone"
+       ],
+       "close": [
+        "Signed at 11:59",
+        "Beat the deadline, ya chancer",
+        "Deal done at the buzzer"
+       ],
+       "heart": [
+        "Talks broke down at the last minute",
+        "One offer short",
+        "Lost at the bargaining table"
+       ],
+       "blow": [
+        "Season cancelled",
+        "Hit by a salary dump",
+        "Both sides walked out on this one"
+       ],
+       "robbed": [
+        "Big numbers, still lost. Blame the owners.",
+        "Scored big, got capped anyway"
+       ],
+       "thief": [
+        "Won on a technicality",
+        "Signed the deal before anyone noticed"
+       ],
+       "carried": [
+        "One max contract, the rest on the minimum",
+        "Carried by the one player who got paid"
+       ],
+       "brain": [
+        "Perfect roster. Under the cap too.",
+        "Front office of the year"
+       ],
+       "wire": [
+        "Signed before the freeze",
+        "Best signing of the offseason"
+       ]
+      },
+      "story": {
+       "top": [
+        "Max contract",
+        "Paid in full",
+        "Top of the payroll"
+       ],
+       "low": [
+        "Locked out of the points",
+        "A full work stoppage",
+        "Frozen out all week"
+       ],
+       "close": [
+        "Signed at 11:59",
+        "Deal done at the deadline",
+        "Decided at the bargaining table"
+       ],
+       "self": [
+        "The best players were stuck in the freeze",
+        "Right roster, wrong transaction"
+       ],
+       "bench": [
+        "points frozen on the bench",
+        "points locked out",
+        "points stuck in the dugout"
+       ]
+      },
+      "live": {
+       "lead": [
+        "Cashing in already.",
+        "Negotiating from strength.",
+        "Holding all the cards."
+       ],
+       "close": [
+        "Talks going down to the wire.",
+        "Still at the bargaining table.",
+        "Deadline approaching."
+       ],
+       "blow": [
+        "Talks have broken down.",
+        "A full lockout, live.",
+        "No deal coming."
+       ],
+       "boom": [
+        "Max-contract stuff.",
+        "Earning every cent.",
+        "Name your price."
+       ],
+       "bust": [
+        "Locked out of the game.",
+        "Frozen solid.",
+        "Not worth the minimum."
+       ]
+      }
+     }
+    }
+   },
+   "ca": {
+    "13": {
+     "name": "Hockey Night, New Era",
+     "made": "2026-12-06",
+     "title": "{top} gets the towel with {topScore}. {low} gets the penalty box",
+     "palette": {
+      "a": "#5c0f19",
+      "b": "#7a1622",
+      "accent": "#ffd25e"
+     },
+     "motifs": [
+      "mic",
+      "trophy",
+      "snowflake"
+     ],
+     "prop": "mic",
+     "bg": [
+      "snow"
+     ],
+     "news": [
+      {
+       "kind": "general",
+       "line": "Hockey Night in Canada began its PWHL era on Saturday, and the postgame towel came back with it, first to Marie-Philip Poulin.",
+       "url": "https://dailyhive.com/vancouver/hockey-night-in-canada-new-theme-song-shania-twain"
+      },
+      {
+       "kind": "nfl",
+       "line": "The Chiefs beat the Rams 17-10 on Thursday night, so the preseason Super Bowl favourites are now 7-5.",
+       "url": "https://bleacherreport.com/articles/25541172-2026-nfl-week-13-biggest-takeaways-every-team"
+      }
+     ],
+     "lines": {
+      "prize": {
+       "top": [
+        "Gets the postgame towel",
+        "Hat trick and the towel, ya smug bastard",
+        "First star of the night"
+       ],
+       "low": [
+        "Sent to the penalty box",
+        "Five-hole all night, ya muppet",
+        "Pulled from the net"
+       ],
+       "nap": [
+        "Stars left in the press box",
+        "Scored on the bench, ya clown",
+        "Best line never got a shift"
+       ],
+       "ghost": [
+        "Zero shots on goal",
+        "Never left the dressing room",
+        "Iced all night"
+       ],
+       "close": [
+        "Won it in the shootout",
+        "Overtime winner, ya chancer",
+        "Scored with a second left"
+       ],
+       "heart": [
+        "Hit the post in overtime",
+        "Lost in the shootout",
+        "Pulled the goalie, lost anyway"
+       ],
+       "blow": [
+        "Ten goals against",
+        "Mercy rule needed",
+        "Pulled the goalie in the first period"
+       ],
+       "robbed": [
+        "Outshot them, still lost",
+        "Robbed by a hot goalie"
+       ],
+       "thief": [
+        "Won it on an empty-netter",
+        "Stole it off a lucky bounce off the boards"
+       ],
+       "carried": [
+        "One line doing all the work",
+        "Carried harder than the team bus"
+       ],
+       "brain": [
+        "Perfect line changes all night",
+        "Coach of the year stuff"
+       ],
+       "wire": [
+        "Called up from the minors and scored",
+        "Best call-up of the season"
+       ]
+      },
+      "story": {
+       "top": [
+        "First star of the night",
+        "Gets the towel",
+        "Top shelf all night"
+       ],
+       "low": [
+        "Sent to the penalty box",
+        "Pulled from the net",
+        "Five-hole all night"
+       ],
+       "close": [
+        "Won it in overtime",
+        "Decided in the shootout",
+        "Off the post and in"
+       ],
+       "self": [
+        "The best line never got a shift",
+        "Right players, wrong line changes"
+       ],
+       "bench": [
+        "points left in the press box",
+        "points that never got a shift",
+        "points sitting on the bench in skates"
+       ]
+      },
+      "live": {
+       "lead": [
+        "Up a couple of goals.",
+        "Power play is cooking.",
+        "Skating circles round them."
+       ],
+       "close": [
+        "Heading for overtime.",
+        "Tied going into the third.",
+        "One shot in it."
+       ],
+       "blow": [
+        "Pull the goalie.",
+        "Mercy rule territory.",
+        "Ten-goal kind of night."
+       ],
+       "boom": [
+        "Hat trick on the go.",
+        "First star material.",
+        "Top shelf all night."
+       ],
+       "bust": [
+        "Zero shots on goal.",
+        "Riding the pine.",
+        "In the penalty box."
+       ]
+      }
+     }
+    }
+   }
+  }
  }
 }

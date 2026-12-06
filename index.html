@@ -46,7 +46,7 @@
 --bg:light-dark(#FCF8F1,#120D09);--surface:light-dark(#FFFFFF,#1B140F);--panel:light-dark(#F6EEE2,#241A13);
 --line:light-dark(#E4D8C8,#3A2C21);--ink:light-dark(#22160E,#F3EADF);--ink-2:light-dark(#6B5A4C,#B8A796);
 --axis:light-dark(#CDBFAE,#4A3A2D);--dv-mid:light-dark(#F1EBE2,#2A2019)}
-:root[data-lt=weasel][data-wkt]{
+:root[data-wkt]{
 --hero-a:var(--wkt-a);--hero-b:var(--wkt-b);
 --turf:light-dark(var(--wkt-a),color-mix(in oklab,var(--wkt-acc) 80%,white));--turf-2:light-dark(var(--wkt-b),var(--wkt-acc));
 --flag:var(--wkt-acc);--on-flag:#141012;
@@ -58,7 +58,7 @@
 --ink:light-dark(color-mix(in oklab,var(--wkt-a) 40%,#101010),#EEF2F7);--ink-2:light-dark(color-mix(in oklab,var(--wkt-a) 35%,#5f6670),#A9B3C1);
 --axis:light-dark(color-mix(in oklab,var(--wkt-a) 28%,#c8c8c8),color-mix(in oklab,var(--wkt-a) 50%,#555));
 --dv-mid:light-dark(color-mix(in oklab,var(--wkt-a) 8%,#f2f2f2),color-mix(in oklab,var(--wkt-a) 45%,#222))}
-:root[data-lt=weasel][data-wkt] .av.ini{background:var(--wkt-a)}
+:root[data-wkt] .av.ini{background:var(--wkt-a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:64px}
@@ -556,7 +556,7 @@ details.how div{color:var(--ink-2);max-width:75ch;font-size:15px}
 .hero.wkt .hero-body .wkt-tag,.hero.wkt .hero-body .hlink[aria-current]{text-shadow:none}
 .wkt-tag{position:relative;z-index:1;display:inline-block;margin:0 0 8px;padding:3px 10px;border-radius:99px;background:var(--wkt-acc,#f2c14e);color:#141012;font:600 12px/1.4 var(--body,inherit);letter-spacing:.04em;text-transform:uppercase}
 .hero-mascot .wkt-prop{position:absolute;left:-38%;bottom:-8%;width:52%;height:auto;filter:drop-shadow(0 3px 6px rgba(0,0,0,.4))}
-:root[data-lt=weasel][data-wkt] body{background-image:var(--wkt-page,none);background-size:220px 220px}
+:root[data-wkt] body{background-image:var(--wkt-page,none);background-size:220px 220px}
 .hero.wkt .hero-pad{position:relative;z-index:1;height:50px;background-image:var(--wkt-strip,none);background-repeat:repeat-x;background-position:left max(4vw,16px) bottom 6px;background-size:auto 38px}
 .aw-pics{display:flex;flex:none}.aw-pics .aw-pic{flex:none;border:3px solid var(--surface);box-sizing:content-box}.aw-pics .aw-pic+.aw-pic{margin-left:-16px}.aw-pics.n2 .aw-pic{width:52px;height:52px}.aw-pics.n3 .aw-pic{width:44px;height:44px}
 .ax.at{font-weight:600;letter-spacing:.04em}
@@ -1189,7 +1189,7 @@ function header(){
  <div class="seg"><span class="lbl" id="linesLbl">Paragraphs</span><div class="chips" role="group" aria-labelledby="linesLbl"><button class="chip" type="button" data-lines="1" aria-pressed="${UI.lines}">Bullet points</button><button class="chip" type="button" data-lines="0" aria-pressed="${!UI.lines}">Normal</button></div></div>
  <div class="seg"><span class="lbl" id="ltLbl">Theme for this league</span><div class="chips" role="group" aria-labelledby="ltLbl">${[['auto','Auto'],['classic','Classic'],...Object.entries(THEMES).map(([k,v])=>[k,v.label])].map(([k,l])=>`<button class="chip" type="button" data-ltheme="${k}" aria-pressed="${themePick()===k}">${l}</button>`).join('')}</div></div>
  <div class="seg"><span class="lbl" id="rsLbl">Roasts for this league</span><div class="chips" role="group" aria-labelledby="rsLbl">${[['std','Standard'],['harsh','Irish harsh']].map(([k,l])=>`<button class="chip" type="button" data-roast="${k}" aria-pressed="${(roastHarsh()?'harsh':'std')===k}">${l}</button>`).join('')}</div><span class="sm">Irish harsh swears. Standard is the default; this only changes it on this device.</span></div>
- ${THEME==='weasel'?`<div class="seg"><span class="lbl" id="wtLbl">Weekly themes</span><div class="chips" role="group" aria-labelledby="wtLbl">${[['on','On'],['off','Off']].map(([k,l])=>`<button class="chip" type="button" data-wkton="${k}" aria-pressed="${(wktOn()?'on':'off')===k}">${l}</button>`).join('')}</div><span class="sm">Each week’s news theme: colours, header and lines. Off brings back the normal look on this device.</span></div>`:''}
+ <div class="seg"><span class="lbl" id="wtLbl">Weekly theme news</span><div class="chips" role="group" aria-labelledby="wtLbl">${[...WK_REGIONS,['off','Off']].map(([k,l])=>`<button class="chip" type="button" data-wkr="${k}" aria-pressed="${(wktOn()?wkRegion():'off')===k}">${l}</button>`).join('')}</div><span class="sm">Each week gets a look and lines from a news story there, plus one from the NFL. Off brings back the normal look. This only changes it on this device.</span></div>
  ${web?'<button class="btn ghost" id="share" type="button">Copy league link</button>':''}`;
  $('#tabs').innerHTML=NAV.map(([k,l])=>`<a href="#${k}" data-tab="${k}">${navLabel(k,l)}</a>`).join('');
  $('#menuGrid').innerHTML=NAV.map(([k,l,d])=>`<a href="#${k}" data-tab="${k}"><b>${navLabel(k,l)}</b><span>${d}</span></a>`).join('');
@@ -1571,20 +1571,26 @@ const roastSet=P=>roastHarsh()?P.harsh:P.std;
 const roast=(pool,...key)=>pool[hashStr(key.join('|'))%pool.length];
 
 /* ---------------- weekly themes (Weasels leagues) ---------------- */
-/* week-themes.json is written once a week by a scheduled task: each finished week gets a theme from that
-   week's news, with its own colours, background, a prop for the weasel and lines for the prizes and stories.
-   One general news story (Irish first) sets the look; one NFL story joins it. Each gets a line in the summary,
-   and the headline, prize lines and story headlines riff on both.
+/* week-themes.json is written by a scheduled task: each week gets a theme from that week's news, with its own
+   colours, background pictures, a prop for the weasel and lines for the prizes and stories. One general news
+   story sets the look; one NFL story joins it. Each gets a line in the summary, and the headline, prize lines
+   and story headlines riff on both.
+   { "<league id>": { week: theme } }  a league's own themes (the Weasels: Irish news, lines tuned to its games)
+   { "regions": { season: { world|ie|uk|us|ca: { week: theme } } } }  for every other league, by whose news
    Lines can use {top} {low} {topScore} {lowScore} {lowBest} {bench} {benchPts} {closeW} {closeL} {margin}. */
 let WKT=null;
 async function loadWeekThemes(){
  if(window.__WKT__)WKT=window.__WKT__;
  else if(/^https?:$/.test(location.protocol)){try{const r=await fetch('week-themes.json',{cache:'no-cache'});if(r.ok)WKT=await r.json()}catch(e){}}
- if(WKT&&S&&UI.tab==='week')rerenderKeep();
+ if(WKT&&S)rerenderKeep();
 }
-// weekly themes can be switched off per league (on this device) in League & settings
+// weekly themes are on for every league; League & settings picks whose news (or Off), per league on this device
+const WK_REGIONS=[['world','World'],['ie','Ireland'],['uk','UK'],['us','USA'],['ca','Canada']];
 const wktOn=()=>!(S&&LS.get('wkt_'+S.league.league_id)==='off');
-const wkTheme=w=>THEME==='weasel'&&wktOn()&&WKT&&S&&w?((WKT[S.league.league_id]||{})[w]||null):null;
+const wkRegion=()=>{const v=S&&LS.get('wkr_'+S.league.league_id);if(WK_REGIONS.some(r=>r[0]===v))return v;return WKT&&S&&WKT[S.league.league_id]?'ie':'world'};
+// the chosen news first; a league with its own themes falls back to them, everyone else to World
+const wkTheme=w=>{if(!wktOn()||!WKT||!S||!w)return null;const own=WKT[S.league.league_id]||{},R=(WKT.regions||{})[S.league.season]||{},k=wkRegion();
+ return (k==='ie'&&own[w])||(R[k]||{})[w]||own[w]||(R.world||{})[w]||null};
 const heroWeek=()=>!S?null:UI.tab==='week'?(S.doneAll.length?(UI.wk&&S.hasW[UI.wk]?UI.wk:S.doneAll.at(-1)):null):!S.complete?S.curWeek||null:null;
 function wkTok(t,w){if(!t)return '';if(!S.hasW[w]&&!(S.MP[w]&&S.rids.some(r=>S.SC[r][w]!=null)))return t;const d=wkData(w);if(!d||!d.R.length)return t;
  const top=d.order[0],low=d.order.at(-1),real=d.games.filter(g=>!g.tie),cl=[...real].sort((a,b)=>a.m-b.m)[0],bw=[...d.R].sort((a,b)=>d.team[b].bench-d.team[a].bench)[0];
@@ -2932,7 +2938,7 @@ document.addEventListener('input',e=>{const t=e.target;
 $('#settings').addEventListener('click',async e=>{
  const nb=e.target.closest('[data-names]');if(nb&&S){UI.names=nb.dataset.names;LS.set('names',UI.names);header();render();return}
  const tp=e.target.closest('[data-ltheme]');if(tp&&S){LS.set('theme_'+S.league.league_id,tp.dataset.ltheme);header();render();return}
- const wt=e.target.closest('[data-wkton]');if(wt&&S){LS.set('wkt_'+S.league.league_id,wt.dataset.wkton);header();render();openSettings(true);return}
+ const wt=e.target.closest('[data-wkr]');if(wt&&S){const k=wt.dataset.wkr,id=S.league.league_id;if(k==='off')LS.set('wkt_'+id,'off');else{LS.set('wkt_'+id,'on');LS.set('wkr_'+id,k)}header();render();openSettings(true);return}
  const rp=e.target.closest('[data-roast]');if(rp&&S){LS.set('roast_'+S.league.league_id,rp.dataset.roast);S._pz={};header();render();openSettings(true);return}
  const lb=e.target.closest('[data-lines]');if(lb&&S){UI.lines=lb.dataset.lines==='1';LS.set('lines',UI.lines);header();render();return}
  if(!e.target.closest('#share')||!S)return;

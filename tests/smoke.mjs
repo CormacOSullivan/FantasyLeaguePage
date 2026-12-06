@@ -115,7 +115,7 @@ try {
     check(await r.pg.locator('.hero-mascot .live-tag').count() === 1, 'weasels live week: reporter with the LIVE tag');
     check(r.errs.length === 0, `no page errors ${r.errs.slice(0, 2)}`); await r.ctx.close();
     r = await open(browser, clone(Object.assign(clone(F0), { [L]: { ...clone(F0[L]), name: 'Weasels' } })), `http://lab.test/?league=${LID}#next`);
-    check(await r.pg.locator('.hero-mascot svg').count() === 1 && await r.pg.locator('.hero-mascot .live-tag').count() === 0, 'weasels before games: reporter without the tag');
+    check(await r.pg.locator('.hero-mascot svg:not(.wkt-prop)').count() === 1 && await r.pg.locator('.hero-mascot .live-tag').count() === 0, 'weasels before games: reporter without the tag');
     await r.ctx.close(); }
   // 3d. calibration: the site reads calibration.json, widens the spread and shows the report
   { const cal = { league: LID, season: '2026', games: 60, weeks: 10, k: 1.8, picked: 0.62, before: { logloss: 0.71, brier: 0.25, bins: [{ from: .5, to: .6, n: 20, said: .55, won: .5 }] }, after: { logloss: 0.66, brier: 0.23, bins: [{ from: .5, to: .6, n: 30, said: .55, won: .52 }] } };
@@ -138,32 +138,43 @@ try {
     check(errs.length === 0, `no page errors ${errs.slice(0, 2)}`); await ctx.close(); }
   // 3f. weekly themes: a Weasels league wears the week being played's theme on every tab but the review of a finished week
   { const theme = JSON.parse(fs.readFileSync('week-themes.json', 'utf8'));
-    const T = Object.values(theme)[0]['13'], files = { 'week-themes.json': { [LID]: { 13: T } } };
+    const T = theme[Object.keys(theme).find(k => /^\d+$/.test(k))]['13'], RG = theme.regions['2026'];
+    const files = { 'week-themes.json': { [LID]: { 13: T }, regions: { 2026: { world: { 13: RG.world['13'] }, uk: { 13: RG.uk['13'] } } } } };
     const F = clone(F0); F[L].name = 'Weasels';
     let r = await open(browser, F, `http://lab.test/?league=${LID}#next`, { files });
     check(await r.pg.locator('.hero.wkt .wkt-tag').count() === 1 && (await r.pg.innerText('#heroBody')).includes('📰'), 'weekly theme: on the week being played, with its one-liners');
     await r.pg.evaluate(() => { location.hash = 'standings' }); await wait(900);
     check(await r.pg.locator('.wkt-tag').count() === 1 && await r.pg.evaluate(() => document.documentElement.hasAttribute('data-wkt')), 'weekly theme: every other tab wears it too, page colours included');
-    const low = await r.pg.evaluate(() => {   // the page's text colours against their backgrounds, worst case
+    const worst = () => r.pg.evaluate(() => {   // the page's text colours against their backgrounds, worst case
       const cv = document.createElement('canvas').getContext('2d', { willReadFrequently: true }), pr = document.createElement('i'); document.body.appendChild(pr);
       const rgb = c => { cv.clearRect(0, 0, 1, 1); cv.fillStyle = c; cv.fillRect(0, 0, 1, 1); return cv.getImageData(0, 0, 1, 1).data; };
       const L = c => { const d = rgb(c), f = v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }; return .2126 * f(d[0]) + .7152 * f(d[1]) + .0722 * f(d[2]); };
       const cr = (a, b) => { const A = L(a), B = L(b); return (Math.max(A, B) + .05) / (Math.min(A, B) + .05); };
       const v = n => { pr.style.color = `var(${n})`; return getComputedStyle(pr).color; };
-      return Math.min(cr(v('--ink'), v('--bg')), cr(v('--ink-2'), v('--bg')), cr(v('--ink-2'), v('--surface')), cr(v('--turf'), v('--bg')), cr(v('--on-btn'), v('--btn'))); });
+      const m = Math.min(cr(v('--ink'), v('--bg')), cr(v('--ink-2'), v('--bg')), cr(v('--ink-2'), v('--surface')), cr(v('--turf'), v('--bg')), cr(v('--on-btn'), v('--btn'))); pr.remove(); return m; });
+    const low = await worst();
     check(low >= 4.5, `weekly theme: page text stays readable (worst contrast ${low.toFixed(1)}:1)`);
     check(await r.pg.evaluate(() => getComputedStyle(document.querySelector('.hero .hero-pad')).backgroundImage.startsWith('url(')) && await r.pg.locator('.hero-mascot .wkt-prop').count() === 1, 'weekly theme: its pictures line the header and sit by the weasel');
     await r.pg.evaluate(() => { location.hash = 'week' }); await wait(900);
     check(await r.pg.locator('.wkt-tag').count() === 0 && !(await r.pg.evaluate(() => document.documentElement.hasAttribute('data-wkt'))), 'weekly theme: not on a finished week without its own theme');
     await r.pg.evaluate(() => { location.hash = 'standings' }); await wait(700);
-    await r.pg.click('#setBtn'); await r.pg.click('[data-wkton="off"]'); await wait(700);
+    await r.pg.click('#setBtn');
+    check(await r.pg.locator('[data-wkr="ie"][aria-pressed="true"]').count() === 1, 'weekly theme: a league with its own themes starts on Ireland');
+    await r.pg.click('[data-wkr="off"]'); await wait(700);
     check(await r.pg.locator('.wkt-tag').count() === 0 && !(await r.pg.evaluate(() => document.documentElement.hasAttribute('data-wkt'))), 'weekly theme: the setting turns it off');
-    await r.pg.click('[data-wkton="on"]'); await wait(700);
-    check(await r.pg.locator('.wkt-tag').count() === 1, 'weekly theme: and back on');
+    await r.pg.click('[data-wkr="ie"]'); await wait(700);
+    check((await r.pg.locator('.wkt-tag').textContent()).includes(T.name), 'weekly theme: and back on');
     check(r.errs.length === 0, `no page errors ${r.errs.slice(0, 2)}`); await r.ctx.close();
-    r = await open(browser, clone(F0), `http://lab.test/?league=${LID}#next`, { files });
-    check(await r.pg.locator('.wkt-tag').count() === 0, 'weekly theme: other leagues never get it');
-    await r.ctx.close(); }
+    // every other league: on by default with World news, any region from settings, readable in the classic look too
+    r = await open(browser, clone(F0), `http://lab.test/?league=${LID}#next`, { files: { 'week-themes.json': { regions: files['week-themes.json'].regions } } });
+    check((await r.pg.locator('.wkt-tag').textContent()).includes(RG.world['13'].name) && await r.pg.evaluate(() => document.documentElement.hasAttribute('data-wkt')) && await r.pg.locator('.hero-mascot').count() === 0, 'weekly theme: other leagues get the World theme by default, without the weasel');
+    const lowC = await worst();
+    check(lowC >= 4.5, `weekly theme: readable in the classic look (worst contrast ${lowC.toFixed(1)}:1)`);
+    await r.pg.click('#setBtn'); await r.pg.click('[data-wkr="uk"]'); await wait(700);
+    check((await r.pg.locator('.wkt-tag').textContent()).includes(RG.uk['13'].name), 'weekly theme: picking UK news switches the theme');
+    await r.pg.click('[data-wkr="us"]'); await wait(700);
+    check((await r.pg.locator('.wkt-tag').textContent()).includes(RG.world['13'].name), 'weekly theme: a region without a theme that week falls back to World');
+    check(r.errs.length === 0, `no page errors ${r.errs.slice(0, 2)}`); await r.ctx.close(); }
   // 3c. the awards page lists awards and can make a picture
   { const { ctx, pg, errs } = await open(browser, F0, `http://lab.test/?league=${LID}#awards`);
     check(await pg.locator('.award').count() >= 6, 'awards: at least six awards');
