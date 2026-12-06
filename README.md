@@ -43,11 +43,13 @@ The GIF and player-list jobs only change data files, so they commit to `main` di
   webhook URL, `groupme:<bot id>`, or `telegram:<bot token>:<chat id>`. `recap-posted.json` remembers
   which weeks went out. Run "Post weekly recap" by hand with "force" to send the latest week again.
 - `week-themes.json`: each week's theme for Weasels leagues (one general story and one NFL story, the
-  look, and themed lines). Written by a scheduled task in Claude at about 12:40am Vancouver time on the nights after games
-  (Friday, Sunday, Monday and Tuesday mornings);
+  look, and themed lines). Written by scheduled tasks in Claude at 10:30pm Vancouver time on game nights
+  (Thursday, Saturday, Sunday and Monday), 6pm on Sundays after the afternoon games, and on Christmas Day night;
   `scripts/check-themes.mjs` checks it before anything goes live
-- `snapshot.json`: the week's scores for that task, saved on those nights by `scripts/snapshot.mjs` and
-  `.github/workflows/snapshot.yml`, which also rechecks the win chances (`calibration.json`)
+- `snapshot.json`: the week's scores for that task, saved by `scripts/snapshot.mjs` and
+  `.github/workflows/snapshot.yml`, which also rechecks the win chances (`calibration.json`). Each theme
+  run asks for a fresh one first by pushing a `snapshot-now/<time>` branch, which starts the job straight
+  away (GitHub's own timer can run hours late); the job deletes the branch when it's done
 - `tests/`: the site tests and their made-up league data; `.github/workflows/publish.yml` runs them
 - `.nojekyll`: tells GitHub Pages to serve the files as-is
 

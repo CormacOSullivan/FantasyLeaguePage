@@ -1,14 +1,18 @@
 name: Nightly snapshot and calibration
 
-# On the nights after NFL games, shortly before the theme task (a scheduled task in Claude at about
-# 12:40am Vancouver time on Fridays, Sundays, Mondays and Tuesdays), this saves the week's scores to snapshot.json for that task to read, since it
-# can't reach Sleeper or ESPN itself, and rechecks the win chances and projection blend against
+# Saves the week's scores to snapshot.json for the theme task (a scheduled task in Claude, which can't
+# reach Sleeper or ESPN itself), and rechecks the win chances and projection blend against
 # every finished week (calibration.json, which the site reads).
 on:
   workflow_dispatch:
   schedule:
-    # 05:40 UTC on Fri, Sun, Mon and Tue: the evening of each game day in Vancouver, after the last game
+    # a backup: 05:40 UTC on Fri, Sun, Mon and Tue (10:40pm the evening before in Vancouver)
     - cron: '40 5 * * 0,1,2,5'
+  # GitHub often starts scheduled jobs hours late (this one once ran 9 hours late), so the theme task
+  # asks for a fresh snapshot at the start of each run by pushing a branch named snapshot-now/<time>.
+  # Push jobs start straight away; the branch is deleted again at the end.
+  push:
+    branches: ['snapshot-now/**']
 
 permissions:
   contents: write
@@ -23,6 +27,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
+        with:
+          ref: main
       - uses: actions/setup-node@v6
         with:
           node-version: 24
@@ -50,3 +56,6 @@ jobs:
         run: gh api -X POST "repos/${GITHUB_REPOSITORY}/pages/builds" || echo "Pages will pick it up on the next build"
         env:
           GH_TOKEN: ${{ github.token }}
+      - name: Remove the request branch
+        if: always() && github.event_name == 'push'
+        run: git push origin --delete "${GITHUB_REF_NAME}" || echo "Branch already gone"
