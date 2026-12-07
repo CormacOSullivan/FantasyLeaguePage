@@ -1,5 +1,5 @@
 {
- "made": "2026-12-07T01:06:01.788Z",
+ "made": "2026-12-07T05:37:11.066Z",
  "season": 2026,
  "sleeperWeek": 13,
  "doneWeek": 12,
@@ -769,7 +769,7 @@
     {
      "rid": 1,
      "team": "General Booty Dicker",
-     "score": 93.5,
+     "score": 94.6,
      "opp": 9,
      "oppTeam": "white sleeveless vests",
      "starters": [
@@ -795,7 +795,7 @@
       },
       {
        "p": "Trey McBride (TE, ARI)",
-       "pts": 15.3
+       "pts": 13.4
       },
       {
        "p": "Rashee Rice (WR, KC)",
@@ -803,7 +803,7 @@
       },
       {
        "p": "Ka'imi Fairbairn (K, HOU)",
-       "pts": 0
+       "pts": 3
       },
       {
        "p": "Kansas City Chiefs (DEF, KC)",
@@ -828,7 +828,7 @@
     {
      "rid": 2,
      "team": "Burrows Before Hoes",
-     "score": 86.4,
+     "score": 94.3,
      "opp": 4,
      "oppTeam": "Purple Gatorade 5:1",
      "starters": [
@@ -858,7 +858,7 @@
       },
       {
        "p": "Evan McPherson (K, CIN)",
-       "pts": 0
+       "pts": 7.9
       },
       {
        "p": "Green Bay Packers (DEF, GB)",
@@ -883,7 +883,7 @@
     {
      "rid": 3,
      "team": "Cement Nixer",
-     "score": 81.46,
+     "score": 93.16,
      "opp": 5,
      "oppTeam": "Prison FC",
      "starters": [
@@ -913,7 +913,7 @@
       },
       {
        "p": "Jaylen Warren (RB, PIT)",
-       "pts": 0
+       "pts": 11.7
       },
       {
        "p": "Tyler Bass (K, BUF)",
@@ -942,7 +942,7 @@
     {
      "rid": 4,
      "team": "Purple Gatorade 5:1",
-     "score": 76.04,
+     "score": 80.54,
      "opp": 2,
      "oppTeam": "Burrows Before Hoes",
      "starters": [
@@ -964,7 +964,7 @@
       },
       {
        "p": "Nico Collins (WR, HOU)",
-       "pts": 0
+       "pts": 4.5
       },
       {
        "p": "Tucker Kraft (TE, GB)",
@@ -1166,11 +1166,11 @@
        "pts": 12.6
       },
       {
-       "p": "Tre Tucker (WR, LV)",
-       "pts": 0
+       "p": "Woody Marks (RB, HOU)",
+       "pts": 7.9
       },
       {
-       "p": "Adonai Mitchell (WR, NYJ)",
+       "p": "Tre Tucker (WR, LV)",
        "pts": 0
       }
      ]
@@ -1178,7 +1178,7 @@
     {
      "rid": 8,
      "team": "Caolans CTE fun House",
-     "score": 80.26,
+     "score": 86.26,
      "opp": 7,
      "oppTeam": "bmurt",
      "starters": [
@@ -1216,7 +1216,7 @@
       },
       {
        "p": "Houston Texans (DEF, HOU)",
-       "pts": 0
+       "pts": 6
       }
      ],
      "bench": [
@@ -1225,25 +1225,25 @@
        "pts": 22.68
       },
       {
-       "p": "Ollie Gordon II (RB, MIA)",
-       "pts": 5.6
+       "p": "Pat Freiermuth (TE, PIT)",
+       "pts": 12.8
       },
       {
-       "p": "Romeo Doubs (WR, NE)",
-       "pts": 3.9
+       "p": "Ollie Gordon II (RB, MIA)",
+       "pts": 5.6
       }
      ]
     },
     {
      "rid": 9,
      "team": "white sleeveless vests",
-     "score": 88.1,
+     "score": 107.92,
      "opp": 1,
      "oppTeam": "General Booty Dicker",
      "starters": [
       {
        "p": "C.J. Stroud (QB, HOU)",
-       "pts": 0
+       "pts": 12.82
       },
       {
        "p": "Jahmyr Gibbs (RB, DET)",
@@ -1275,7 +1275,7 @@
       },
       {
        "p": "Pittsburgh Steelers (DEF, PIT)",
-       "pts": 0
+       "pts": 7
       }
      ],
      "bench": [
@@ -1339,21 +1339,33 @@
      ],
      "bench": [
       {
-       "p": "Travis Kelce (TE, KC)",
-       "pts": 6.4
+       "p": "DK Metcalf (WR, PIT)",
+       "pts": 9.9
       },
       {
        "p": "Chris Boswell (K, PIT)",
-       "pts": 0
+       "pts": 7
       },
       {
-       "p": "Dak Prescott (QB, DAL)",
-       "pts": 0
+       "p": "Travis Kelce (TE, KC)",
+       "pts": 6.4
       }
      ]
     }
    ],
    "nfl": [
+    {
+     "game": "DAL 0 at SEA 0",
+     "start": "2026-12-08T01:15Z",
+     "final": false,
+     "status": "Scheduled"
+    },
+    {
+     "game": "KC 17 at LAR 10",
+     "start": "2026-12-04T01:15Z",
+     "final": true,
+     "status": "Final"
+    },
     {
      "game": "DET 20 at ATL 12",
      "start": "2026-12-06T18:00Z",
@@ -1421,22 +1433,10 @@
      "status": "Final"
     },
     {
-     "game": "HOU 0 at PIT 0",
+     "game": "HOU 10 at PIT 13",
      "start": "2026-12-07T01:20Z",
-     "final": false,
-     "status": "Scheduled"
-    },
-    {
-     "game": "KC 17 at LAR 10",
-     "start": "2026-12-04T01:15Z",
      "final": true,
      "status": "Final"
-    },
-    {
-     "game": "DAL 0 at SEA 0",
-     "start": "2026-12-08T01:15Z",
-     "final": false,
-     "status": "Scheduled"
     }
    ]
   }
@@ -1452,6 +1452,7 @@
   "MIA 10 at DEN 41",
   "PHI 38 at ARI 39",
   "CAR 17 at MIN 30",
-  "BUF 24 at NE 26"
+  "BUF 24 at NE 26",
+  "HOU 10 at PIT 13"
  ]
 }
