@@ -1225,7 +1225,7 @@
   "13": {
    "name": "Back to the Toy Show",
    "made": "2026-12-04",
-   "title": "{top} unwraps {topScore} so far; {low} needs a DeLorean after {lowScore}",
+   "title": "{top} unwraps {topScore}; {low} gets {lowScore} and a receipt. Monday opens the last box",
    "palette": {
     "a": "#0d1b33",
     "b": "#13284a",
@@ -1264,7 +1264,7 @@
      "top": [
       "Top of the Toy Show",
       "Unwrapped a Jefferson-sized haul, ya smug bastard",
-      "Toy of the year"
+      "Toy of the year. The elves want a cut."
      ],
      "low": [
       "Back to the shop with you",
@@ -1272,7 +1272,7 @@
       "Top of the table, bottom of the Toy Show"
      ],
      "nap": [
-      "Unwrapped the wrong quarterback, ya clown",
+      "Benched the quarterback who’d have won it, ya clown",
       "Points still in the wrapping paper",
       "The good toys stayed in the box"
      ],
@@ -1282,7 +1282,7 @@
       "Zero. Needs a time machine."
      ],
      "close": [
-      "Won it with a Patriots goal-line stand",
+      "Won it at the buzzer, Boswell style",
       "Squeaked it, ya chancer",
       "Unwrapped it at the last second"
      ],
@@ -1330,7 +1330,7 @@
       "Batteries not included"
      ],
      "close": [
-      "Saved by a goal-line stand",
+      "Kicked at the buzzer",
       "Time machine needed",
       "Unwrapped at the last second"
      ],
@@ -1352,7 +1352,7 @@
       "Already gloating like it’s Christmas morning."
      ],
      "close": [
-      "Needs a goal-line stand.",
+      "Needs a Boswell at the buzzer.",
       "Too close to unwrap yet.",
       "Nobody breathe on the wrapping paper."
      ],
@@ -1368,7 +1368,7 @@
      ],
      "bust": [
       "Batteries not included.",
-      "A broken toy, still in your lineup.",
+      "Wide right from 56. Into the bin.",
       "Bollocksed before the wrapping came off."
      ]
     }
