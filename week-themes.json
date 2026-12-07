@@ -1225,7 +1225,7 @@
   "13": {
    "name": "Back to the Toy Show",
    "made": "2026-12-04",
-   "title": "{top} unwraps {topScore} and goes full Toy Show",
+   "title": "{top} unwraps {topScore} so far; {low} needs a DeLorean after {lowScore}",
    "palette": {
     "a": "#0d1b33",
     "b": "#13284a",
@@ -1262,54 +1262,56 @@
    "lines": {
     "prize": {
      "top": [
-      "Toy of the year, ya smug bastard",
       "Top of the Toy Show",
-      "Unwrapped a beast"
+      "Unwrapped a Jefferson-sized haul, ya smug bastard",
+      "Toy of the year"
      ],
      "low": [
       "Back to the shop with you",
-      "The toy nobody wanted, ya gobshite",
-      "Preseason hype, Rams results"
+      "{lowScore}? Batteries not included, ya gobshite",
+      "Top of the table, bottom of the Toy Show"
      ],
      "nap": [
-      "Left the good toys in the box",
-      "Go back in time and bench differently, ya clown",
-      "Points still in the wrapping paper"
+      "Unwrapped the wrong quarterback, ya clown",
+      "Points still in the wrapping paper",
+      "The good toys stayed in the box"
      ],
      "ghost": [
       "Batteries not included",
-      "Played like a broken toy",
+      "Played like a broken toy, ya muppet",
       "Zero. Needs a time machine."
      ],
      "close": [
+      "Won it with a Patriots goal-line stand",
       "Squeaked it, ya chancer",
-      "Back from the future with the win",
       "Unwrapped it at the last second"
      ],
      "heart": [
+      "Lost by a point, Eagles-in-the-desert style",
       "You’d need a DeLorean for that one",
-      "Go back in time, change one player, win",
-      "So close the elves are crying"
+      "Go back in time, change one player, win"
      ],
      "blow": [
       "Returned to the shop in bits",
       "Smashed like a toy on Stephen’s Day",
-      "Preseason favourite? Very Rams of you."
+      "Unwrapped, broken and binned by teatime, ya gobshite"
      ],
      "robbed": [
       "Robbed, like the last toy on the shelf",
       "Scored big, lost anyway. Ask Santa why."
      ],
      "thief": [
-      "Nicked it off the shelf",
-      "Won ugly, Chiefs-on-Thursday style"
+      "Nicked it off the shelf, ya chancer",
+      "Won with a stocking full of socks"
      ],
      "carried": [
       "One good toy, the rest are socks",
+      "One player did the lot, the rest did bollocks all",
       "Carried harder than the Toy Show carries RTÉ"
      ],
      "brain": [
-      "Perfect lineup. Who sent you back from the future?"
+      "Perfect lineup. Who sent you back from the future?",
+      "Knew exactly which presents to open"
      ],
      "wire": [
       "Found the toy everyone wanted",
@@ -1320,21 +1322,22 @@
      "top": [
       "Toy of the year",
       "Unwrapped a monster",
-      "Top of the Toy Show"
+      "A Jefferson-sized haul"
      ],
      "low": [
       "Returned to the shop, receipt and all",
       "The toy nobody asked for",
-      "Preseason hype, Rams results"
+      "Batteries not included"
      ],
      "close": [
+      "Saved by a goal-line stand",
       "Time machine needed",
-      "Squeaked it",
       "Unwrapped at the last second"
      ],
      "self": [
       "Go back in time and fix it. Oh wait.",
-      "The win was in the box all along"
+      "The win was still in the box",
+      "Unwrapped the wrong toys and lost"
      ],
      "bench": [
       "points left in the wrapping paper",
@@ -1345,28 +1348,28 @@
     "live": {
      "lead": [
       "Unwrapping a hammering.",
-      "Toy of the night so far.",
+      "Up big. The Eagles were up 15 too.",
       "Already gloating like it’s Christmas morning."
      ],
      "close": [
-      "Time machine on standby.",
+      "Needs a goal-line stand.",
       "Too close to unwrap yet.",
       "Nobody breathe on the wrapping paper."
      ],
      "blow": [
       "Back to the shop with this one.",
       "Batteries flat, box ripped.",
-      "A proper Rams job."
+      "Arseways from start to finish."
      ],
      "boom": [
       "Toy of the night.",
-      "The present everyone wanted.",
+      "Going full Jefferson.",
       "Unwrapped and going off."
      ],
      "bust": [
       "Batteries not included.",
       "A broken toy, still in your lineup.",
-      "Preseason hype, Rams results."
+      "Bollocksed before the wrapping came off."
      ]
     }
    }
