@@ -21,8 +21,9 @@ function slim(raw) { // same shape scripts/fetch-players.mjs writes
     p[id] = [x.full_name || [x.first_name, x.last_name].filter(Boolean).join(' ') || id, pos, x.team || '', x.injury_status || '', (x.fantasy_positions || [pos]).join('/'), x.age || '', x.years_exp ?? '', x.injury_body_part || ''] }
   return p;
 }
-async function open(browser, F, url, { width = 411, files = {} } = {}) {
-  const ctx = await browser.newContext({ viewport: { width, height: 900 } });
+async function open(browser, F, url, { width = 411, height = 900, files = {}, mobile = false, init = '' } = {}) {
+  const ctx = await browser.newContext({ viewport: { width, height }, isMobile: mobile, hasTouch: mobile, acceptDownloads: true });
+  if (init) await ctx.addInitScript(init);
   const hits = [];
   await ctx.route('**/*', route => {
     const u = new URL(route.request().url());
@@ -39,7 +40,7 @@ async function open(browser, F, url, { width = 411, files = {} } = {}) {
   });
   const pg = await ctx.newPage(); const errs = [];
   pg.on('pageerror', e => errs.push(String(e)));
-  await pg.goto(url); await pg.waitForSelector('#tabs a', { timeout: 30000 }); await wait(1500);
+  await pg.goto(url); await pg.waitForSelector('#tabs a', { state: 'attached', timeout: 30000 }); await wait(1500);
   return { ctx, pg, errs, hits };
 }
 // every page, including each of the crystal ball's readings
@@ -163,7 +164,7 @@ try {
     const files = { 'week-themes.json': { [LID]: { 13: T }, regions: { 2026: { world: { 13: RG.world['13'] }, uk: { 13: RG.uk['13'] } } } } };
     const F = clone(F0); F[L].name = 'Weasels';
     let r = await open(browser, F, `http://lab.test/?league=${LID}#next`, { files });
-    check(await r.pg.locator('.hero.wkt .wkt-tag').count() === 1 && (await r.pg.innerText('#heroBody')).includes('📰'), 'weekly theme: on the week being played, with its one-liners');
+    check(await r.pg.locator('.hero.wkt .wkt-tag').count() === 1 && (await r.pg.locator('#heroBody').textContent()).includes('📰'), 'weekly theme: on the week being played, with its one-liners');
     await r.pg.evaluate(() => { location.hash = 'standings' }); await wait(900);
     check(await r.pg.locator('.wkt-tag').count() === 1 && await r.pg.evaluate(() => document.documentElement.hasAttribute('data-wkt')), 'weekly theme: every other tab wears it too, page colours included');
     const worst = () => r.pg.evaluate(() => {   // the page's text colours against their backgrounds, worst case
@@ -207,9 +208,66 @@ try {
   // 4. the bare link: opens the league named in home-league.json, and nobody is "you" until they pick
   { const F = clone(F0); F[L].name = 'Weasels';
     const { ctx, pg, errs } = await open(browser, F, 'http://lab.test/#week', { files: { 'home-league.json': { id: LID, name: 'Weasels', season: '2026' } } });
-    check((await pg.innerText('#heroBody')).includes('Weasels'), 'bare link opens the home league');
+    check((await pg.innerText('#pgSub')).includes('Weasels'), 'bare link opens the home league');
     check(await pg.locator('.myask').count() === 1 && await pg.evaluate(() => !localStorage.getItem('sll_user')), 'bare link does not pick a team for the visitor');
     check(errs.length === 0, `no page errors ${errs.slice(0, 2)}`); await ctx.close(); }
+  // 6. phones: the page scrolls inside the app so the bottom tabs never leave; your week, the team sheet, chips, swipes, places
+  { const touch = async (pg, pts) => { const c = await pg.context().newCDPSession(pg);
+      await c.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: pts[0][0], y: pts[0][1] }] });
+      for (const p of pts.slice(1)) { await c.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: p[0], y: p[1] }] }); await wait(20); }
+      await c.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); };
+    let r = await open(browser, F0, `http://lab.test/?league=${LID}#next`, { width: 390, height: 844, mobile: true });
+    check(await r.pg.locator('#askSheet:not([hidden]) .myask').count() === 1, 'phone: the team question comes up from the bottom');
+    await r.pg.click('#askSheet [data-act="ask-later"]'); await wait(300);
+    check(await r.pg.locator('#askSheet').isHidden(), 'phone: the team question can wait');
+    await r.pg.evaluate(() => { document.body.scrollTop = 1e6 }); await wait(400);
+    const bar = await r.pg.evaluate(() => ({ y: scrollY, body: document.body.scrollTop, b: Math.round(document.querySelector('#tabbar').getBoundingClientRect().bottom), h: innerHeight }));
+    check(bar.y === 0 && bar.body > 500 && bar.b === bar.h, `phone: the page scrolls inside the app and the bottom tabs stay put (${JSON.stringify(bar)})`);
+    check(await r.pg.locator('.hero-more:not([open])').count() === 1 && (await r.pg.locator('.hero-more').textContent()).includes('📰'), 'phone: the header news is behind a tap');
+    await r.ctx.close();
+    r = await open(browser, F0, `http://lab.test/?league=${LID}#next`, { width: 390, height: 844, mobile: true, init: `localStorage.setItem('sll_my_${LID}','3')` });
+    check(await r.pg.locator('#view .yw').count() === 1 && (await r.pg.innerText('#view .yw')).includes('to win'), 'phone: your week comes first on the preview');
+    check(await r.pg.locator('#view .game.me').count() === 1, 'phone: your game is picked out');
+    const ids = await r.pg.evaluate(() => [...document.querySelectorAll('#view>.jump [data-jump]')].map(b => b.dataset.jump));
+    await r.pg.evaluate(id => document.getElementById(id).scrollIntoView(), ids.at(-1)); await wait(700);
+    const chip = await r.pg.evaluate(() => { const j = document.querySelector('#view>.jump'); return { top: Math.round(j.getBoundingClientRect().top), cur: (j.querySelector('[aria-current]') || {}).dataset?.jump } });
+    check(chip.top === 56 && chip.cur === ids.at(-1), `phone: section chips stay under the top bar and follow the section (${JSON.stringify(chip)})`);
+    await r.pg.evaluate(() => { location.hash = 'week' }); await wait(800);
+    check(await r.pg.locator('#view .yw').count() === 1, 'phone: your week on the review too');
+    const h0 = await r.pg.evaluate(() => location.hash);
+    await touch(r.pg, [[300, 600], [240, 602], [170, 604], [110, 606]]); await wait(700);
+    check(await r.pg.evaluate(() => location.hash) === '#next' && h0 === '#week', 'phone: swipe left goes to the next week');
+    await touch(r.pg, [[100, 600], [160, 602], [230, 604], [300, 606]]); await wait(700);
+    check(await r.pg.evaluate(() => location.hash) === '#week', 'phone: swipe right goes back');
+    await r.pg.evaluate(() => { location.hash = 'standings' }); await wait(800); await r.pg.evaluate(() => { document.body.scrollTop = 1200 }); await wait(400);
+    await r.pg.evaluate(() => { location.hash = 'teams' }); await wait(800); await r.pg.evaluate(() => { location.hash = 'standings' }); await wait(800);
+    check(Math.abs(await r.pg.evaluate(() => document.body.scrollTop) - 1200) < 60, 'phone: a page opens where you left it');
+    check(await r.pg.locator('#view .tbl .stp').count() >= 1, 'standings: settled places are labelled');
+    check(r.errs.length === 0, `no page errors ${r.errs.slice(0, 2)}`); await r.ctx.close();
+    // since you last looked
+    const old = JSON.stringify({ t: Date.now() - 2 * 864e5, tx: 0, done: 1, my: 3, seed: null, inj: {} });
+    r = await open(browser, F0, `http://lab.test/?league=${LID}#next`, { width: 390, height: 844, mobile: true, init: `localStorage.setItem('sll_my_${LID}','3');if(!sessionStorage.getItem('t')){sessionStorage.setItem('t','1');localStorage.setItem('sll_seen_${LID}',${JSON.stringify(old)})}` });
+    check(/Since you last looked, 2 days ago/.test(await r.pg.innerText('#view .since')), 'since you last looked: what changed shows at the top');
+    await r.pg.click('.since .x'); await wait(200);
+    check(await r.pg.locator('.since').count() === 0, 'since you last looked: it can be hidden');
+    await r.ctx.close(); }
+  // 7. computers: the side menu stays open, a right-hand column, keys, share any card, light or dark
+  { const r = await open(browser, F0, `http://lab.test/?league=${LID}#week`, { width: 1500, height: 950, init: `localStorage.setItem('sll_my_${LID}','3')` });
+    check(await r.pg.locator('#drawerList').isVisible() && await r.pg.locator('#tabbar').isHidden(), 'computer: the side menu stays open and the bottom tabs go');
+    check(await r.pg.locator('#aside .as-c').count() === 3, 'computer: the right-hand column has your matchup, the race and last week’s prizes');
+    await r.pg.keyboard.press('ArrowRight'); await wait(700);
+    check(await r.pg.evaluate(() => location.hash) === '#next', 'computer: the right arrow goes to the next week');
+    await r.pg.keyboard.press('/'); await wait(100);
+    check(await r.pg.evaluate(() => document.activeElement.id) === 'jump', 'computer: / jumps to the search');
+    await r.pg.keyboard.press('Escape');
+    const dl = r.pg.waitForEvent('download', { timeout: 20000 }).catch(() => null);
+    await r.pg.click('#view .yw .shr'); const d = await dl;
+    check(!!d && /\.png$/.test(d.suggestedFilename()), 'computer: a card can be shared as a picture');
+    await r.pg.click('[data-act="settings"]'); await wait(200); await r.pg.click('[data-look="dark"]'); await wait(200);
+    check(await r.pg.evaluate(() => document.documentElement.dataset.theme) === 'dark', 'settings: dark look');
+    await r.pg.click('[data-look="auto"]'); await wait(200);
+    check(await r.pg.evaluate(() => !document.documentElement.dataset.theme), 'settings: back to following the device');
+    check(r.errs.length === 0, `no page errors ${r.errs.slice(0, 2)}`); await r.ctx.close(); }
   // 5. no personal username anywhere in the site
   check(!/doncitrique/i.test(fs.readFileSync('index.html', 'utf8')), 'no personal username in index.html');
 } finally { await browser.close(); }

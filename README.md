@@ -16,6 +16,11 @@ https://<your-site>/?league=123456789012345678
 
 Any page can be linked directly with a hash, such as `#standings`, `#playoffs` or `#whatif-prophecy`.
 
+On a phone: swipe left and right on the week pages to change week, pull down at the top to refresh, and
+add it to the home screen (Settings → Add to home screen) to open it full screen. On a computer: the menu
+stays open on the left, `/` or Ctrl+K searches, and ← → change week. Every section and card has a share
+button that makes a picture of it. Settings has a light/dark switch.
+
 ## How changes go live
 
 Site changes are pushed to the `staging` branch, never straight to `main`. The **Test and publish**
@@ -30,6 +35,8 @@ The GIF and player-list jobs only change data files, so they commit to `main` di
 
 - `index.html`: the whole app (HTML, CSS and JavaScript in one file)
 - `manifest.webmanifest` and the `icon-*.png` / `favicon-48.png` files: let phones install it as an app
+- `sw.js`: lets the installed app open without a connection, showing the last scores it loaded
+- `vendor/html-to-image.js`: the MIT-licensed library behind the share buttons' pictures (loaded only when someone shares)
 - `gifs.json`: the Prize review's GIFs, written by the GitHub Action below (don't edit by hand)
 - `gif-terms.json`: the GIPHY search terms for each prize; edit these to change the GIFs
 - `scripts/fetch-gifs.mjs` and `.github/workflows/gifs.yml`: the job that builds `gifs.json`
