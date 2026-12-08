@@ -177,6 +177,52 @@ p.bl>.sl::before{content:'•';position:absolute;left:.15em;top:0;opacity:.75}
 .hrow select{min-width:200px}
 .ll{flex-basis:100%}.ll:empty{display:none}.ll h3{font-size:19px;margin:4px 0 0}.ll .lgs{margin-top:10px}.lgb[aria-current=true]{border-color:var(--flag)}
 /* ---------- nav ---------- */
+/* top bar (with the side-menu button), bottom tabs, the side menu and the settings sheet */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.appbar{position:sticky;top:0;z-index:35;background:color-mix(in oklab,var(--surface) 90%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.appbar-in{display:flex;align-items:center;gap:6px;min-height:56px}
+.sidebtn{flex:none;width:44px;height:44px;margin-left:-10px;border:0;border-radius:999px;background:transparent;color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.sidebtn:hover{background:var(--panel)}
+.appbar-t{min-width:0;display:flex;flex-direction:column;line-height:1.15}
+.appbar-t b{font:20px var(--disp);letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.appbar-t span{font-size:12px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:40;background:color-mix(in oklab,var(--surface) 94%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.tabbar-in{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));max-width:640px;margin:0 auto;padding:6px 4px 6px}
+.tabbar a,.tabbar button{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:54px;padding:2px 2px 0;border:0;background:none;color:var(--ink-2);text-decoration:none;font:600 11.5px var(--text);cursor:pointer}
+.tabbar .ic{display:grid;place-items:center;width:58px;height:32px;border-radius:999px}
+.tabbar [aria-current=page],.tabbar [aria-expanded=true]{color:var(--ink)}
+.tabbar [aria-current=page] .ic,.tabbar [aria-expanded=true] .ic{background:var(--flag);color:var(--on-flag)}
+body.has-league{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+body.has-league .hbar{display:none}
+body.has-league .topbtn{bottom:calc(84px + env(safe-area-inset-bottom))}
+.sheet-h{display:none}
+body.has-league .settings{position:fixed;left:0;right:0;bottom:calc(66px + env(safe-area-inset-bottom));z-index:45;max-height:min(76vh,720px);overflow-y:auto;border:1px solid var(--line);border-bottom:0;border-radius:18px 18px 0 0;box-shadow:0 -12px 40px rgba(0,0,0,.28)}
+body.has-league .sheet-h{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-block:14px 0}
+.sheet-h b{font:22px var(--disp)}
+.drawer{position:fixed;inset:0;z-index:60}
+.drawer-bg{position:absolute;inset:0;width:100%;border:0;background:rgba(0,0,0,.5);cursor:default}
+.drawer-p{position:absolute;left:0;top:0;bottom:0;width:min(86vw,340px);background:var(--surface);border-right:1px solid var(--line);box-shadow:12px 0 40px rgba(0,0,0,.3);display:flex;flex-direction:column;animation:drIn .18s ease-out}
+@keyframes drIn{from{transform:translateX(-100%)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){.drawer-p{animation:none}}
+.drawer-h{display:flex;align-items:center;justify-content:space-between;padding:10px 12px 6px 18px}
+.drawer-h b{font:22px var(--disp);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.drawer-h .sidebtn{margin:0}
+.drawer-s{display:flex;align-items:center;gap:8px;margin:4px 14px 4px;min-height:46px;padding:0 12px;border-radius:12px;background:var(--panel);border:1px solid var(--line);color:var(--ink-2)}
+.drawer-s input{flex:1;min-width:0;border:0;background:none;color:var(--ink);font-size:16px;outline:none}
+.drawer-l{flex:1;overflow-y:auto;padding:2px 8px 10px}
+.drawer-l h3{margin:14px 10px 4px;font:600 11px var(--text);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2)}
+.drawer-l a,.dl{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:44px;padding:6px 10px;box-sizing:border-box;border:0;border-radius:10px;background:none;color:var(--ink);text-decoration:none;font-size:15px;text-align:left;cursor:pointer}
+.drawer-l a:hover,.dl:hover{background:var(--panel)}
+.drawer-l a[aria-current=page]{background:color-mix(in oklab,var(--flag) 22%,transparent);font-weight:600}
+.drawer-l small{display:block;color:var(--ink-2);font-size:12px;font-weight:400}
+.drawer-l .tg{flex:none;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--panel);color:var(--ink-2)}
+.drawer-l .tg.live{background:var(--flag);color:var(--on-flag)}
+.drawer-f{border-top:1px solid var(--line);padding:6px 8px calc(8px + env(safe-area-inset-bottom))}
+.dl{justify-content:flex-start;color:var(--ink-2)}
+.wkpill{flex:none;margin-left:auto;display:flex;gap:2px;padding:3px;border-radius:999px;background:var(--panel);border:1px solid var(--line)}
+.wkpill[hidden]{display:none}
+.wkpill a{display:flex;align-items:center;min-height:38px;padding:0 13px;border-radius:999px;color:var(--ink);text-decoration:none;font-weight:600;font-size:13px;white-space:nowrap}
+.wkpill a[aria-current=page]{background:var(--flag);color:var(--on-flag)}
 .nav{position:sticky;top:0;z-index:30;background:var(--surface);border-bottom:2px solid var(--turf)}
 .nav-in{display:flex;align-items:center;gap:6px}
 .nav-list{display:flex;overflow-x:auto;scrollbar-width:none;flex:1}
@@ -565,11 +611,12 @@ details.how div{color:var(--ink-2);max-width:75ch;font-size:15px}
 </style>
 </head>
 <body>
+<nav class="appbar" id="nav" aria-label="Page" hidden><div class="wrap appbar-in"><button class="sidebtn" id="sideBtn" type="button" aria-label="Open the menu" aria-expanded="false" aria-controls="drawer"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8.5h16M4 15.5h10"/></svg></button><div class="appbar-t"><b id="pgTitle"></b><span id="pgSub"></span></div><nav class="wkpill" id="wkPill" aria-label="Week" hidden></nav></div></nav>
 <header class="hero" id="top">
  <div class="wrap">
   <div class="hbar">
    <a class="brand" href="#week"><svg viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="16" cy="16" rx="13" ry="8.5" transform="rotate(-35 16 16)" fill="#8C4A24" stroke="#fff" stroke-width="1.5"/><path d="M11.5 20.5l9-9M13 15.5l3 3M15 13.5l3 3M17 11.5l3 3" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>League Lab</a>
-   <button class="hbtn" id="setBtn" type="button" aria-expanded="false" aria-controls="settings">League &amp; settings</button>
+   <button class="hbtn" id="setBtnHero" type="button" aria-expanded="false" aria-controls="settings">League &amp; settings</button>
   </div>
   <div class="hero-body" id="heroBody"><p class="kicker">Sleeper league analyzer</p><h1>Your league, run through the numbers</h1><p class="intro">Every week reviewed, the next one previewed, and the whole season broken down. Computed from the Sleeper API, live.</p></div>
  </div>
@@ -578,6 +625,7 @@ details.how div{color:var(--ink-2);max-width:75ch;font-size:15px}
  <div class="hero-pad"></div>
 </header>
 <section class="settings" id="settings" aria-label="League and settings">
+ <div class="sheet-h wrap"><b>League &amp; settings</b><button class="btn ghost" id="setDone" type="button">Done</button></div>
  <div class="wrap">
   <form id="finder" class="finder" autocomplete="on">
    <label>Sleeper username<input id="uname" name="username" autocomplete="username" spellcheck="false"></label>
@@ -592,8 +640,8 @@ details.how div{color:var(--ink-2);max-width:75ch;font-size:15px}
   <div class="ll" id="leagueList"></div>
  </div>
 </section>
-<nav class="nav" id="nav" aria-label="Sections" hidden><div class="wrap nav-in"><div class="nav-list" id="tabs"></div><button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="menu">Menu</button></div></nav>
-<div class="menu" id="menu" hidden><div class="wrap menu-grid" id="menuGrid"></div></div>
+<div class="drawer" id="drawer" hidden><button class="drawer-bg" type="button" tabindex="-1" aria-label="Close the menu" data-act="drawer-close"></button><nav class="drawer-p" aria-label="All pages"><div class="drawer-h"><b id="drawerTitle">League Lab</b><button class="sidebtn" type="button" aria-label="Close the menu" data-act="drawer-close"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><label class="drawer-s"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg><span class="sr">Jump to a team, player or week</span><input id="jump" type="search" placeholder="Jump to a team, player or week" autocomplete="off" spellcheck="false"></label><div class="drawer-l" id="drawerList"></div><div class="drawer-f"><button class="dl" type="button" data-act="settings"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>League, your team and settings</button></div></nav></div>
+<nav class="tabbar" id="tabbar" aria-label="Main" hidden><div class="tabbar-in" id="tabs"></div></nav>
 <div class="statusbar wrap" id="status" role="status"></div>
 <main id="view" class="wrap"><div class="load"><h2>Connecting to Sleeper…</h2></div></main>
 <footer class="foot" id="foot" hidden></footer>
@@ -1193,15 +1241,53 @@ function header(){
  <div class="seg"><span class="lbl" id="rsLbl">Roasts for this league</span><div class="chips" role="group" aria-labelledby="rsLbl">${[['std','Standard'],['harsh','Irish harsh']].map(([k,l])=>`<button class="chip" type="button" data-roast="${k}" aria-pressed="${(roastHarsh()?'harsh':'std')===k}">${l}</button>`).join('')}</div><span class="sm">Irish harsh swears. Standard is the default; this only changes it on this device.</span></div>
  <div class="seg"><span class="lbl" id="wtLbl">Weekly theme news</span><div class="chips" role="group" aria-labelledby="wtLbl">${[...WK_REGIONS,['off','Off']].map(([k,l])=>`<button class="chip" type="button" data-wkr="${k}" aria-pressed="${(wktOn()?wkRegion():'off')===k}">${l}</button>`).join('')}</div><span class="sm">Each week gets a look and lines from a news story there, plus one from the NFL. Off brings back the normal look. This only changes it on this device.</span></div>
  ${web?'<button class="btn ghost" id="share" type="button">Copy league link</button>':''}`;
- $('#tabs').innerHTML=NAV.map(([k,l])=>`<a href="#${k}" data-tab="${k}">${navLabel(k,l)}</a>`).join('');
- $('#menuGrid').innerHTML=NAV.map(([k,l,d])=>`<a href="#${k}" data-tab="${k}"><b>${navLabel(k,l)}</b><span>${d}</span></a>`).join('');
- $('#nav').hidden=false;openSettings(false);
+ navBuild();
+ $('#nav').hidden=false;$('#tabbar').hidden=false;document.body.classList.add('has-league');openSettings(false);
  const sel=$('#season');if(sel&&[...sel.options].some(o=>o.value===String(L.season)))sel.value=String(L.season);
  $('#foot').hidden=false;
  $('#foot').innerHTML=`<div class="wrap"><nav class="foot-nav" aria-label="All sections">${NAV.map(([k,l])=>`<a href="#${k}">${navLabel(k,l)}</a>`).join('')}<button type="button" data-act="top">Top ↑</button></nav><p class="foot-meta">${esc(L.name)} · ${esc(L.season)} · compiled live from the Sleeper API · league ${esc(L.league_id)}</p><p class="foot-meta foot-credit">Look and weekly-review format borrowed from <a href="https://github.com/JackCronin-JC/big-news-review" target="_blank" rel="noopener">Jack’s Big News Review</a>.</p></div>`;
 }
-function openSettings(on){$('#settings').hidden=!on;$('#setBtn').setAttribute('aria-expanded',String(on))}
-function openMenu(on){$('#menu').hidden=!on;$('#menuBtn').setAttribute('aria-expanded',String(on))}
+function openSettings(on){$('#settings').hidden=!on;document.querySelectorAll('#setBtn,#setBtnHero').forEach(b=>b.setAttribute('aria-expanded',String(on)));if(on)openMenu(false)}
+// the side menu (opened by the button at the top left, like a chat app's sidebar)
+function openMenu(on){const d=$('#drawer');if(!d||d.hidden===!on)return;d.hidden=!on;$('#sideBtn').setAttribute('aria-expanded',String(on));document.body.style.overflow=on?'hidden':'';
+ if(on){openSettings(false);$('#jump').value='';drawerList('');const c=d.querySelector('.drawer-h .sidebtn');if(c)c.focus()}else $('#sideBtn').focus({preventScroll:true})}
+const ICONS={week:'<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16"/>',season:'<path d="M5 20V11M12 20V4M19 20v-7"/>',playoffs:'<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M9 20h6"/>',teams:'<circle cx="9" cy="9" r="3.5"/><path d="M3 20a6 6 0 0 1 12 0M16 5.5a3 3 0 0 1 0 6M18 20a5 5 0 0 0-2.5-4.3"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>'};
+const icon=k=>`<span class="ic"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[k]}</svg></span>`;
+const weekHome=()=>!S.complete&&S.curWeek?'next':'week';
+function navBuild(){
+ $('#tabs').innerHTML=`<a href="#${weekHome()}" data-tab="week next">${icon('week')}Week</a><a href="#standings" data-tab="standings">${icon('season')}Season</a><a href="#playoffs" data-tab="playoffs">${icon('playoffs')}Playoffs</a><a href="#teams" data-tab="teams">${icon('teams')}Teams</a><button type="button" id="setBtn" aria-expanded="false" aria-controls="settings">${icon('settings')}Settings</button>`;
+ $('#drawerTitle').textContent=THEME==='weasel'?'Weasel Lab':'League Lab';
+ drawerList('');
+}
+// the side menu's pages, in groups; with a search, teams, players, weeks and pages that match
+function drawerList(q){
+ const box=$('#drawerList');if(!box||!S)return;q=(q||'').trim().toLowerCase();
+ const L=k=>NAV.find(t=>t[0]===k),cur=k=>UI.tab===k?' aria-current="page"':'';
+ const lw=S.doneAll.at(-1),nx=!S.complete&&S.curWeek;
+ const item=(k,label,tag,live)=>`<a href="#${k}" data-tab="${k}"${cur(k)}><span>${esc(label)}</span>${tag?`<span class="tg${live?' live':''}">${tag}</span>`:''}</a>`;
+ if(!q){
+  const wk=[nx?item('next',`Week ${nx}`,wkLive(nx)?'Live':'Next',true):'',lw?item('week',`Week ${lw}`,'Final'):''].join('');
+  const grp=(h,ks)=>`<h3>${h}</h3>`+ks.map(k=>item(k,L(k)[1])).join('');
+  box.innerHTML=`<h3>This week</h3>${wk}`+grp('Season',['standings','playoffs','teams','awards'])+grp('Tools',['whatif'])+grp('League',['moves','medbay','players','draft','history']);return;
+ }
+ const out=[],has=t=>String(t||'').toLowerCase().includes(q);
+ const wm=/^(?:wk|week)?\s*(\d{1,2})$/.exec(q);
+ if(wm){const w=+wm[1];if(S.doneAll.includes(w))out.push(`<a href="#week-${w}"><span>Week ${w}<small>Review</small></span><span class="tg">Final</span></a>`);else if(w===nx)out.push(`<a href="#next"><span>Week ${w}<small>Preview</small></span><span class="tg live">${wkLive(w)?'Live':'Next'}</span></a>`)}
+ for(const r of S.rids){const t=S.T[r];if(has(t.name)||has(t.sub)||has(t.team)||has(t.mgr))out.push(`<a href="#teams" data-jteam="${r}"><span>${esc(t.name)}<small>Team · ${esc(t.sub||'')}</small></span></a>`)}
+ if(q.length>=3){let n=0;for(const r of S.rids)for(const pid of (S.T[r].r&&S.T[r].r.players)||[]){if(n>=8)break;const nm=pname(pid);if(nm&&has(nm)){n++;out.push(`<a href="#teams" data-jteam="${r}"><span>${esc(nm)}<small>On ${esc(S.T[r].name)}</small></span></a>`)}}}
+ for(const [k,l,d] of NAV)if(has(l)||has(d))out.push(`<a href="#${k}" data-tab="${k}"><span>${esc(navLabel(k,l))}<small>${esc(d)}</small></span></a>`);
+ box.innerHTML=out.length?out.join(''):`<p class="sm" style="padding:10px">Nothing matches “${esc(q)}”.</p>`;
+}
+function navMark(){
+ document.querySelectorAll('#tabs a').forEach(a=>a.dataset.tab.split(' ').includes(UI.tab)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+ const k=UI.tab,l=(NAV.find(t=>t[0]===k)||[,''])[1],lw=S.doneAll.at(-1),cw=!S.complete&&S.curWeek;
+ $('#pgTitle').textContent=k==='week'?((UI.wk||lw)?`Week ${UI.wk||lw} review`:l):k==='next'&&cw?`Week ${cw} ${wkLive(cw)?'live':'preview'}`:navLabel(k,l);
+ // on the two week pages, a switch between the last finished week and the one coming up
+ const pill=$('#wkPill'),on=['week','next'].includes(k)&&lw&&cw;pill.hidden=!on;
+ pill.innerHTML=on?`<a href="#week"${k==='week'&&!UI.wk?' aria-current="page"':''} aria-label="Week ${lw} review">Wk ${lw}</a><a href="#next"${k==='next'?' aria-current="page"':''} aria-label="Week ${cw} ${wkLive(cw)?'live':'preview'}">Wk ${cw}</a>`:'';
+ $('#pgSub').textContent=S.league.name;
+ if(!$('#drawer').hidden)drawerList($('#jump').value);
+}
 function route(){
  let h=location.hash.slice(1);h=ALIAS[h]||h;
  const m=/^week-(\d+)$/.exec(h);
@@ -1213,7 +1299,7 @@ function route(){
 }
 function render(){
  if(!S)return;
- document.querySelectorAll('#tabs a,#menuGrid a').forEach(a=>a.dataset.tab===UI.tab?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+ navMark();
  for(const k in TB)delete TB[k];for(const k in CH)delete CH[k];
  HERO=null;
  const f={week:vWeek,next:vNext,standings:vStandings,teams:vTeams,players:vPlayers,draft:vDraft,whatif:vWhatIf,moves:vTx,medbay:vMedbay,awards:vAwards,playoffs:vPlayoffs,history:vHistory}[UI.tab];
@@ -2945,7 +3031,12 @@ window.addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&t.
 window.addEventListener('hashchange',()=>{if(!S)return;openSettings(false);const before=UI.tab;route();if(UI.tab!==before||UI.tab==='week')window.scrollTo({top:0});else{const v=$('#view');if(scrollY>v.offsetTop)window.scrollTo({top:Math.max(0,v.offsetTop-60)})}});
 window.addEventListener('scroll',()=>{const b=$('#topBtn');if(b)b.hidden=scrollY<900},{passive:true});
 document.addEventListener('click',e=>{
- if(S&&e.target.closest('#tabs a,#nav a'))openSettings(false);
+ if(S&&e.target.closest('#tabs a,#drawer a,#wkPill a'))openSettings(false);
+ if(e.target.closest('[data-act="drawer-close"]')){openMenu(false);return}
+ const jt=e.target.closest('#drawer a[data-jteam]');if(jt&&S){UI.team=+jt.dataset.jteam;openMenu(false);if(location.hash==='#teams'){e.preventDefault();render();scrollTo({top:0})}return}
+ if(e.target.closest('#drawer a')){openMenu(false)}
+ if(e.target.closest('#setBtn,#setBtnHero,[data-act="settings"]')){openSettings($('#settings').hidden);return}
+ if(e.target.closest('#setDone')){openSettings(false);return}
  const th=e.target.closest('th[data-tb]');if(th){const t=TB[th.dataset.tb],k=th.dataset.k;const c=t.cols.find(c=>c.k===k);t.sort={k,d:t.sort&&t.sort.k===k?-t.sort.d:(c&&c.num?-1:1)};UI.sort[th.dataset.tb]=t.sort;const tb=$('#tb_'+th.dataset.tb);tb.innerHTML=tblHTML(th.dataset.tb);const zb=tb.closest('.zbox');if(zb)zfit(zb);return}
  const b=e.target.closest('[data-league],[data-week],[data-pos],[data-tx],[data-dcol],[data-lock],[data-mode],[data-rm],[data-act],[data-replay],[data-rgwho],[data-rgwin],[data-rgpick],[data-jump],[data-gowk],[data-myset]');if(!b||b.disabled)return;
  const d=b.dataset;
@@ -3006,11 +3097,10 @@ $('#settings').addEventListener('click',async e=>{
  if(!e.target.closest('#share')||!S)return;
  const url=location.origin+location.pathname+'?league='+S.league.league_id;
  try{await navigator.clipboard.writeText(url);status('Link copied. Paste it into your league chat.')}catch(err){status('Copy this link: '+url)}});
-$('#setBtn').addEventListener('click',()=>openSettings($('#settings').hidden));
-$('#menuBtn').addEventListener('click',()=>openMenu($('#menu').hidden));
+$('#sideBtn').addEventListener('click',()=>openMenu($('#drawer').hidden));
+$('#jump').addEventListener('input',e=>drawerList(e.target.value));
 $('#topBtn').addEventListener('click',()=>window.scrollTo({top:0}));
-$('#menu').addEventListener('click',e=>{if(e.target.closest('a'))openMenu(false)});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){openMenu(false)}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#drawer').hidden)openMenu(false);else if(S&&!$('#settings').hidden)openSettings(false)}});
 $('#hatch').innerHTML='<i></i>'.repeat(64);
 $('#finder').addEventListener('submit',e=>{e.preventDefault();findLeagues(false)});
 $('#idform').addEventListener('submit',e=>{e.preventDefault();const v=$('#lid').value.trim().replace(/\D/g,'');if(v)loadLeague(v,true)});

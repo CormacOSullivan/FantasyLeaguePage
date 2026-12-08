@@ -61,6 +61,16 @@ try {
     await pg.click('#setBtn'); check(await pg.isVisible('#settings'), 'League & settings opens');
     await pg.evaluate(() => { location.hash = 'standings' }); await wait(700);
     check(!(await pg.isVisible('#settings')), 'League & settings closes when another page is picked');
+    // the side menu: groups of pages, and a search that jumps to a team
+    await pg.click('#sideBtn'); await wait(300);
+    check(await pg.isVisible('#drawer') && await pg.locator('#drawerList h3').count() >= 4, 'the side menu opens with its groups of pages');
+    await pg.fill('#jump', 'ff'); await wait(300);
+    const hit = pg.locator('#drawerList a[data-jteam]').first();
+    check(await hit.count() === 1, 'searching the side menu finds teams');
+    await hit.click(); await wait(900);
+    check(await pg.evaluate(() => location.hash) === '#teams' && !(await pg.isVisible('#drawer')), 'picking a team in the search opens its page and closes the menu');
+    await pg.evaluate(() => { location.hash = 'next' }); await wait(900);
+    check(await pg.locator('#wkPill a').count() === 2 && await pg.locator('#tabs a[aria-current="page"]').innerText() === 'Week', 'week pages: the bottom Week tab is current, with the week switch up top');
     await pg.evaluate(() => { location.hash = 'week' }); await wait(700);
     check(await pg.locator('#foot a[href="https://github.com/JackCronin-JC/big-news-review"]').count() === 1, 'footer credits Jack’s Big News Review');
     check(!hits.includes('/v1/players/nfl'), 'player list comes from players.json, not Sleeper');
