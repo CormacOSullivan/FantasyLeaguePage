@@ -1225,7 +1225,8 @@
   "13": {
    "name": "Back to the Toy Show",
    "made": "2026-12-04",
-   "title": "{top} unwraps {topScore}; {low} gets {lowScore} and a receipt. Monday opens the last box",
+   "final": true,
+   "title": "{top} unwraps {topScore} from a 3-10 box. {low} gets {lowScore} and leaves Saquon in it",
    "palette": {
     "a": "#0d1b33",
     "b": "#13284a",
@@ -1262,55 +1263,56 @@
    "lines": {
     "prize": {
      "top": [
-      "Top of the Toy Show",
-      "Unwrapped a Jefferson-sized haul, ya smug bastard",
-      "Toy of the year. The elves want a cut."
+      "Toy of the year, from a 3-10 box",
+      "{topScore} at 3-10. Where was this in October, ya chancer?",
+      "Purdy unwrapped 29.32 and you’re still 3-10, ya smug bastard"
      ],
      "low": [
-      "Back to the shop with you",
-      "{lowScore}? Batteries not included, ya gobshite",
-      "Top of the table, bottom of the Toy Show"
+      "Joint top of the table, bottom of the Toy Show",
+      "{lowScore}, with Saquon still in the wrapping paper",
+      "Fifty points from a 9-4 team. Back to the shop, ya gobshite"
      ],
      "nap": [
-      "Benched the quarterback who’d have won it, ya clown",
-      "Points still in the wrapping paper",
-      "The good toys stayed in the box"
+      "Saquon, McConkey and Goff all left in the box",
+      "{benchPts} left in the box. Enough to win, ya muppet",
+      "Benched every toy that worked. Shite management."
      ],
      "ghost": [
-      "Batteries not included",
-      "Played like a broken toy, ya muppet",
-      "Zero. Needs a time machine."
+      "A zero in the lineup. Batteries not included.",
+      "Started a broken toy, ya muppet",
+      "Unwrapped a zero. Straight in the bin, ya gobshite"
      ],
      "close": [
-      "Won it at the buzzer, Boswell style",
-      "Squeaked it, ya chancer",
+      "Won by 0.76 with Keenan Allen and Shakir still in the box",
+      "Squeaked it by 0.76, ya chancer",
       "Unwrapped it at the last second"
      ],
      "heart": [
-      "Lost by a point, Eagles-in-the-desert style",
-      "You’d need a DeLorean for that one",
-      "Go back in time, change one player, win"
+      "Started Burrow, benched Love, lost by 0.76. Ah here.",
+      "Jordan Love scored 24.76 on your bench, ya bellend",
+      "One swap at QB and it’s a win. Needs a DeLorean."
      ],
      "blow": [
-      "Returned to the shop in bits",
-      "Smashed like a toy on Stephen’s Day",
-      "Unwrapped, broken and binned by teatime, ya gobshite"
+      "Lost by 48.26. Back in the box in bits",
+      "Smashed like a toy on Stephen’s Day, ya gobshite",
+      "Flattened like the Cowboys in Seattle, and then some"
      ],
      "robbed": [
-      "Robbed, like the last toy on the shelf",
-      "Scored big, lost anyway. Ask Santa why."
+      "Robbed by the Flops and Robbers. It’s in the name.",
+      "118.98 and lost by 2. DK Metcalf sat in the box",
+      "Highest score to lose. Santa’s a bastard"
      ],
      "thief": [
-      "Nicked it off the shelf, ya chancer",
-      "Won with a stocking full of socks"
+      "Won with 94.30. Nicked it off the shelf, ya chancer",
+      "Lowest winning score of the week. Daylight robbery."
      ],
      "carried": [
-      "One good toy, the rest are socks",
-      "One player did the lot, the rest did bollocks all",
-      "Carried harder than the Toy Show carries RTÉ"
+      "Justin Jefferson unwrapped 40.9. The rest were socks.",
+      "Jefferson did the lot, the rest did bollocks all",
+      "One toy worked. It was a Jefferson."
      ],
      "brain": [
-      "Perfect lineup. Who sent you back from the future?",
+      "Perfect lineup? Not one this week. Not one.",
       "Knew exactly which presents to open"
      ],
      "wire": [
@@ -1320,24 +1322,24 @@
     },
     "story": {
      "top": [
-      "Toy of the year",
-      "Unwrapped a monster",
-      "A Jefferson-sized haul"
+      "Toy of the year, from a 3-10 box",
+      "Purdy unwrapped a monster",
+      "Back to the Future form, three months late"
      ],
      "low": [
-      "Returned to the shop, receipt and all",
-      "The toy nobody asked for",
-      "Batteries not included"
+      "Saquon was still in the wrapping paper",
+      "Joint top of the table, bottom of the Toy Show",
+      "Back to the shop, receipt and all"
      ],
      "close": [
-      "Kicked at the buzzer",
-      "Time machine needed",
+      "Burrow started, Love sat, and that was that",
+      "Jordan Love watched from the box",
       "Unwrapped at the last second"
      ],
      "self": [
+      "Lost with the win still in the box. Popular choice this week.",
       "Go back in time and fix it. Oh wait.",
-      "The win was still in the box",
-      "Unwrapped the wrong toys and lost"
+      "The win was in the box. Shite unwrapping."
      ],
      "bench": [
       "points left in the wrapping paper",
@@ -1370,6 +1372,158 @@
       "Batteries not included.",
       "Wide right from 56. Into the bin.",
       "Bollocksed before the wrapping came off."
+     ]
+    }
+   }
+  },
+  "14": {
+   "name": "Next Stop, Brazil",
+   "made": "2026-12-07",
+   "title": "{top} is Brazil-bound on {topScore}. {low} is stuck on the 1-yard line",
+   "palette": {
+    "a": "#0b4a2a",
+    "b": "#116139",
+    "accent": "#ff9f40"
+   },
+   "motifs": [
+    "soccer",
+    "shamrock",
+    "firework"
+   ],
+   "bg": [
+    "confetti"
+   ],
+   "prop": "soccer",
+   "jersey": {
+    "N": "#169b62",
+    "n": "#3cc47f",
+    "d": "#0d6b42",
+    "O": "#ff8c32",
+    "o": "#d96a1f"
+   },
+   "news": [
+    {
+     "kind": "general",
+     "line": "The Girls in Green beat Poland 2-0 at a sold-out Aviva on Saturday to reach the 2027 World Cup in Brazil, which is further than most of this league will go.",
+     "url": "https://extra.ie/2026/12/05/sport/ireland-world-cup-qualification-poland"
+    },
+    {
+     "kind": "nfl",
+     "line": "The Patriots stuffed two Josh Allen sneaks at the 1-yard line to beat the Bills 26-24, and Buffalo now head to Lambeau on Sunday night.",
+     "url": "https://sports.yahoo.com/nfl/articles/england-patriots-shock-buffalo-bills-003907808.html"
+    }
+   ],
+   "lines": {
+    "prize": {
+     "top": [
+      "Brazil-bound. Pack the sun cream.",
+      "Sold out the Aviva on your own, ya smug bastard",
+      "Top of the group, straight to Brazil"
+     ],
+     "low": [
+      "Not qualified. Not even close.",
+      "Stuffed at the 1-yard line, twice, ya gobshite",
+      "Watched the whole thing from the car park"
+     ],
+     "nap": [
+      "The match-winners sat on the bench in their tracksuits",
+      "Left the best players warming up, ya muppet",
+      "Phone torches on, bench still off. Shite."
+     ],
+     "ghost": [
+      "Nil, like Poland. Twice.",
+      "The only empty seat in a sold-out Aviva",
+      "A zero. Not even on the plane, ya bellend"
+     ],
+     "close": [
+      "Through by a whisker, ya chancer",
+      "Scraped it like a 1-0 away leg",
+      "Won it with a goal-line stand, Patriots style"
+     ],
+     "heart": [
+      "So close, Brazil could see you",
+      "Stuffed at the 1, twice. Josh Allen knows the feeling.",
+      "Out on the goal line, ya bellend"
+     ],
+     "blow": [
+      "Sent home before the plane even boarded",
+      "Three-nil on aggregate, and it felt like more",
+      "Hammered. Not even a phone torch for you, ya gobshite"
+     ],
+     "robbed": [
+      "Big score, no flight to Brazil",
+      "Scored plenty, still out. Life’s a bastard."
+     ],
+     "thief": [
+      "Nicked a ticket to Brazil, ya chancer",
+      "Won ugly, like a 1-0 away leg"
+     ],
+     "carried": [
+      "Carried like a captain to Brazil",
+      "One star, ten passengers on the plane",
+      "One player did the lot, the rest did bollocks all"
+     ],
+     "brain": [
+      "Perfect lineup. Book the flights.",
+      "Not a foot wrong all week"
+     ],
+     "wire": [
+      "A late call-up who made the squad",
+      "Found a bolter on the wire, ya chancer"
+     ]
+    },
+    "story": {
+     "top": [
+      "Next stop, Brazil",
+      "Sold out and singing",
+      "Brazil-bound"
+     ],
+     "low": [
+      "Stuffed at the 1-yard line",
+      "Not on the plane",
+      "Watching Brazil on the telly"
+     ],
+     "close": [
+      "Decided on the goal line",
+      "Through by a whisker",
+      "One sneak from glory"
+     ],
+     "self": [
+      "The squad was good enough. The manager wasn’t.",
+      "Left the match-winners in the dressing room",
+      "The players were there. The picks were shite."
+     ],
+     "bench": [
+      "points left in the dressing room",
+      "points warming up in tracksuits",
+      "points that never got off the bus"
+     ]
+    },
+    "live": {
+     "lead": [
+      "Two up at the Aviva and cruising.",
+      "Booking the flights already.",
+      "Phone torches out, this one’s done."
+     ],
+     "close": [
+      "Goal-line stand incoming.",
+      "Too close. Nobody sneak.",
+      "Level on aggregate, near enough."
+     ],
+     "blow": [
+      "Stuffed at the 1, again and again.",
+      "Not on the plane.",
+      "Arseways from kickoff."
+     ],
+     "boom": [
+      "Playing like a sold-out Aviva.",
+      "Brazil-bound form.",
+      "Scoring like it’s a World Cup decider."
+     ],
+     "bust": [
+      "Stuffed at the 1-yard line.",
+      "Left out of the squad.",
+      "Bollocksed it on the goal line."
      ]
     }
    }
@@ -1517,6 +1671,147 @@
         "Skipped by everyone.",
         "Muted in your lineup.",
         "Played it, regretted it."
+       ]
+      }
+     }
+    },
+    "14": {
+     "name": "Wider Than Hubble",
+     "made": "2026-12-07",
+     "title": "{top} is visible from space at {topScore}. {low} needs a bigger telescope",
+     "palette": {
+      "a": "#17185a",
+      "b": "#23277a",
+      "accent": "#ffc65c"
+     },
+     "motifs": [
+      "star",
+      "moon"
+     ],
+     "prop": "star",
+     "bg": [
+      "stars"
+     ],
+     "news": [
+      {
+       "kind": "general",
+       "line": "NASA showed off the Roman Space Telescope’s first pictures on Monday, from the Cosmic Cliffs to the Milky Way’s core, with a view at least 100 times wider than Hubble’s.",
+       "url": "https://www.space.com/astronomy/nasa-unveils-first-photos-nancy-grace-roman-space-telescope-stunning-images"
+      },
+      {
+       "kind": "nfl",
+       "line": "The Patriots stuffed two Josh Allen sneaks at the 1-yard line to beat the Bills 26-24, and Buffalo now head to Lambeau on Sunday night.",
+       "url": "https://sports.yahoo.com/nfl/articles/england-patriots-shock-buffalo-bills-003907808.html"
+      }
+     ],
+     "lines": {
+      "prize": {
+       "top": [
+        "Visible from space",
+        "Brighter than the Cosmic Cliffs",
+        "A whole new galaxy, ya smug bastard"
+       ],
+       "low": [
+        "Light years behind",
+        "Needs a telescope to find the points",
+        "A black hole of a lineup, ya gobshite"
+       ],
+       "nap": [
+        "The best stars sat just outside the frame",
+        "Left a whole galaxy on the bench, ya clown"
+       ],
+       "ghost": [
+        "Deep field: nothing detected",
+        "Zero. Even the telescope found nothing.",
+        "Dark matter. Invisible, ya muppet."
+       ],
+       "close": [
+        "Won by a light-second",
+        "Squeaked into orbit, ya chancer"
+       ],
+       "heart": [
+        "Lost by a pixel",
+        "So close Hubble could see it",
+        "Out of focus at the worst moment, ya bellend"
+       ],
+       "blow": [
+        "Sucked into a black hole",
+        "Vaporised. NASA has the pictures.",
+        "Lost in deep space, ya gobshite"
+       ],
+       "robbed": [
+        "Big score, wrong galaxy",
+        "Bright as a nebula and still lost. Bollocks."
+       ],
+       "thief": [
+        "Won in the dark, ya chancer",
+        "A dim little win. Counts, though."
+       ],
+       "carried": [
+        "One star lit up the whole sky",
+        "One player shone, the rest are space junk"
+       ],
+       "brain": [
+        "Perfect alignment, planets and all",
+        "Saw the whole field, 100 times wider"
+       ],
+       "wire": [
+        "Discovered a new star on waivers",
+        "Found an exoplanet on the wire, ya chancer"
+       ]
+      },
+      "story": {
+       "top": [
+        "Visible from space",
+        "A whole new galaxy",
+        "Brighter than the Cosmic Cliffs"
+       ],
+       "low": [
+        "Light years behind",
+        "A black hole",
+        "Lost in deep space"
+       ],
+       "close": [
+        "Decided by a light-second",
+        "Too close for Hubble",
+        "Needed a wider lens"
+       ],
+       "self": [
+        "The stars were on the bench all along",
+        "Pointed the telescope the wrong way",
+        "A galaxy on the bench and space junk in the lineup"
+       ],
+       "bench": [
+        "points floating in deep space",
+        "points the telescope found on the bench",
+        "points lost in orbit"
+       ]
+      },
+      "live": {
+       "lead": [
+        "Visible from space already.",
+        "Cruising at escape velocity.",
+        "Out of this world, so far."
+       ],
+       "close": [
+        "Too close for any telescope.",
+        "Two stars orbiting each other.",
+        "Hold your breath, astronauts."
+       ],
+       "blow": [
+        "Sucked into a black hole.",
+        "Drifting into deep space.",
+        "Getting bollocksed across the galaxy."
+       ],
+       "boom": [
+        "Going supernova.",
+        "Shining like a new star.",
+        "Brightest thing in the sky."
+       ],
+       "bust": [
+        "Dark matter. Invisible.",
+        "A dim, dead star.",
+        "Space junk, ya muppet."
        ]
       }
      }
@@ -1671,6 +1966,151 @@
        ]
       }
      }
+    },
+    "14": {
+     "name": "Next Stop, Brazil",
+     "made": "2026-12-07",
+     "title": "{top} is Brazil-bound on {topScore}. {low} is stuck on the 1-yard line",
+     "palette": {
+      "a": "#0b4a2a",
+      "b": "#116139",
+      "accent": "#ff9f40"
+     },
+     "motifs": [
+      "soccer",
+      "shamrock",
+      "firework"
+     ],
+     "bg": [
+      "confetti"
+     ],
+     "prop": "soccer",
+     "news": [
+      {
+       "kind": "general",
+       "line": "The Girls in Green beat Poland 2-0 at a sold-out Aviva on Saturday to reach the 2027 World Cup in Brazil, which is further than most of this league will go.",
+       "url": "https://extra.ie/2026/12/05/sport/ireland-world-cup-qualification-poland"
+      },
+      {
+       "kind": "nfl",
+       "line": "The Patriots stuffed two Josh Allen sneaks at the 1-yard line to beat the Bills 26-24, and Buffalo now head to Lambeau on Sunday night.",
+       "url": "https://sports.yahoo.com/nfl/articles/england-patriots-shock-buffalo-bills-003907808.html"
+      }
+     ],
+     "lines": {
+      "prize": {
+       "top": [
+        "Brazil-bound. Pack the sun cream.",
+        "Sold out the Aviva on your own, ya smug bastard",
+        "Top of the group, straight to Brazil"
+       ],
+       "low": [
+        "Not qualified. Not even close.",
+        "Stuffed at the 1-yard line, twice, ya gobshite",
+        "Watched the whole thing from the car park"
+       ],
+       "nap": [
+        "The match-winners sat on the bench in their tracksuits",
+        "Left the best players warming up, ya muppet",
+        "Phone torches on, bench still off. Shite."
+       ],
+       "ghost": [
+        "Nil, like Poland. Twice.",
+        "The only empty seat in a sold-out Aviva",
+        "A zero. Not even on the plane, ya bellend"
+       ],
+       "close": [
+        "Through by a whisker, ya chancer",
+        "Scraped it like a 1-0 away leg",
+        "Won it with a goal-line stand, Patriots style"
+       ],
+       "heart": [
+        "So close, Brazil could see you",
+        "Stuffed at the 1, twice. Josh Allen knows the feeling.",
+        "Out on the goal line, ya bellend"
+       ],
+       "blow": [
+        "Sent home before the plane even boarded",
+        "Three-nil on aggregate, and it felt like more",
+        "Hammered. Not even a phone torch for you, ya gobshite"
+       ],
+       "robbed": [
+        "Big score, no flight to Brazil",
+        "Scored plenty, still out. Life’s a bastard."
+       ],
+       "thief": [
+        "Nicked a ticket to Brazil, ya chancer",
+        "Won ugly, like a 1-0 away leg"
+       ],
+       "carried": [
+        "Carried like a captain to Brazil",
+        "One star, ten passengers on the plane",
+        "One player did the lot, the rest did bollocks all"
+       ],
+       "brain": [
+        "Perfect lineup. Book the flights.",
+        "Not a foot wrong all week"
+       ],
+       "wire": [
+        "A late call-up who made the squad",
+        "Found a bolter on the wire, ya chancer"
+       ]
+      },
+      "story": {
+       "top": [
+        "Next stop, Brazil",
+        "Sold out and singing",
+        "Brazil-bound"
+       ],
+       "low": [
+        "Stuffed at the 1-yard line",
+        "Not on the plane",
+        "Watching Brazil on the telly"
+       ],
+       "close": [
+        "Decided on the goal line",
+        "Through by a whisker",
+        "One sneak from glory"
+       ],
+       "self": [
+        "The squad was good enough. The manager wasn’t.",
+        "Left the match-winners in the dressing room",
+        "The players were there. The picks were shite."
+       ],
+       "bench": [
+        "points left in the dressing room",
+        "points warming up in tracksuits",
+        "points that never got off the bus"
+       ]
+      },
+      "live": {
+       "lead": [
+        "Two up at the Aviva and cruising.",
+        "Booking the flights already.",
+        "Phone torches out, this one’s done."
+       ],
+       "close": [
+        "Goal-line stand incoming.",
+        "Too close. Nobody sneak.",
+        "Level on aggregate, near enough."
+       ],
+       "blow": [
+        "Stuffed at the 1, again and again.",
+        "Not on the plane.",
+        "Arseways from kickoff."
+       ],
+       "boom": [
+        "Playing like a sold-out Aviva.",
+        "Brazil-bound form.",
+        "Scoring like it’s a World Cup decider."
+       ],
+       "bust": [
+        "Stuffed at the 1-yard line.",
+        "Left out of the squad.",
+        "Bollocksed it on the goal line."
+       ]
+      }
+     }
     }
    },
    "uk": {
@@ -1816,6 +2256,142 @@
        ]
       }
      }
+    },
+    "14": {
+     "name": "Sports Personality Week",
+     "made": "2026-12-07",
+     "title": "{top} gets the Sports Personality vote with {topScore}. {low} gets the remote",
+     "palette": {
+      "a": "#4a1038",
+      "b": "#63174d",
+      "accent": "#8ff0c8"
+     },
+     "motifs": [
+      "trophy",
+      "mic",
+      "ballot"
+     ],
+     "prop": "trophy",
+     "news": [
+      {
+       "kind": "general",
+       "line": "The BBC named its six for Sports Personality of the Year on Monday, from Luke Littler to Rory McIlroy, and the public votes during Sunday’s show.",
+       "url": "https://ca.sports.yahoo.com/news/sports-personality-shortlist-announced-083835605.html"
+      },
+      {
+       "kind": "nfl",
+       "line": "The Patriots stuffed two Josh Allen sneaks at the 1-yard line to beat the Bills 26-24, and Buffalo now head to Lambeau on Sunday night.",
+       "url": "https://sports.yahoo.com/nfl/articles/england-patriots-shock-buffalo-bills-003907808.html"
+      }
+     ],
+     "lines": {
+      "prize": {
+       "top": [
+        "Sports Personality of the Week",
+        "Lift the trophy, ya smug bastard",
+        "Shortlisted and won it"
+       ],
+       "low": [
+        "Not even in the montage",
+        "Nil votes. Not even a pity vote.",
+        "No points, no votes, ya gobshite"
+       ],
+       "nap": [
+        "Left the whole shortlist on the bench",
+        "Had six contenders, started the wrong ones, ya clown"
+       ],
+       "ghost": [
+        "Zero votes, zero points",
+        "Not even on the longlist, ya muppet"
+       ],
+       "close": [
+        "Won the phone vote by a whisker",
+        "Edged it like a darts decider, ya chancer"
+       ],
+       "heart": [
+        "Runner-up. Nobody remembers runner-up.",
+        "One vote short, ya bellend"
+       ],
+       "blow": [
+        "Voted off before the first ad break",
+        "Flattened live on BBC One, ya gobshite"
+       ],
+       "robbed": [
+        "Big score, still lost the vote",
+        "The public got it wrong. Bastards."
+       ],
+       "thief": [
+        "Won it on the sympathy vote, ya chancer",
+        "Won with that? Recount."
+       ],
+       "carried": [
+        "One star in the montage, the rest are extras",
+        "One Sports Personality and eight passengers"
+       ],
+       "brain": [
+        "Lineup of the Year",
+        "Every pick a contender"
+       ],
+       "wire": [
+        "Found a contender nobody shortlisted",
+        "Waiver pick of the year, ya chancer"
+       ]
+      },
+      "story": {
+       "top": [
+        "Sports Personality of the Week",
+        "Lifting the trophy",
+        "Straight onto the shortlist"
+       ],
+       "low": [
+        "Not even in the montage",
+        "Nil votes",
+        "Voted off live"
+       ],
+       "close": [
+        "Decided on the phone vote",
+        "Recount, please",
+        "Closer than a darts decider"
+       ],
+       "self": [
+        "Picked the wrong six off the shortlist",
+        "The contenders were on the bench",
+        "Voted for the wrong players. Shite judging."
+       ],
+       "bench": [
+        "points left off the shortlist",
+        "points that never got a vote",
+        "points sat in the audience"
+       ]
+      },
+      "live": {
+       "lead": [
+        "Clearing space in the trophy cabinet.",
+        "Shortlisted and cruising.",
+        "Practising the speech already."
+       ],
+       "close": [
+        "Too close to call the vote.",
+        "Lines are still open.",
+        "Recount territory."
+       ],
+       "blow": [
+        "Voted off live on telly.",
+        "Not even in the highlights reel.",
+        "Getting bollocksed in front of the nation."
+       ],
+       "boom": [
+        "Sports Personality form.",
+        "Lighting up the montage.",
+        "Trophy-lifting stuff."
+       ],
+       "bust": [
+        "Nil votes.",
+        "Cut from the montage.",
+        "Shite. Not even a nomination."
+       ]
+      }
+     }
     }
    },
    "us": {
@@ -1955,6 +2531,143 @@
         "Locked out of the game.",
         "Frozen solid.",
         "Not worth the minimum."
+       ]
+      }
+     }
+    },
+    "14": {
+     "name": "Snubbed by the Committee",
+     "made": "2026-12-07",
+     "title": "{top} makes the bracket with {topScore}. {low} gets snubbed by the committee",
+     "palette": {
+      "a": "#5c0d1c",
+      "b": "#781327",
+      "accent": "#ffd98a"
+     },
+     "motifs": [
+      "football",
+      "tick",
+      "clipboard"
+     ],
+     "prop": "football",
+     "news": [
+      {
+       "kind": "general",
+       "line": "The College Football Playoff picked its 12 on Sunday with Georgia and unbeaten Utah on top, while 9-3 Alabama and USC were left to sulk at home.",
+       "url": "https://sports.yahoo.com/college-football/live/college-football-playoff-bracket-live-updates-rankings-reveal-2026-27-who-will-make-the-12-team-field-194210834.html"
+      },
+      {
+       "kind": "nfl",
+       "line": "The Patriots stuffed two Josh Allen sneaks at the 1-yard line to beat the Bills 26-24, and Buffalo now head to Lambeau on Sunday night.",
+       "url": "https://sports.yahoo.com/nfl/articles/england-patriots-shock-buffalo-bills-003907808.html"
+      }
+     ],
+     "lines": {
+      "prize": {
+       "top": [
+        "Number one seed, no debate",
+        "First-round bye earned",
+        "Top seed and insufferable, ya smug bastard"
+       ],
+       "low": [
+        "Snubbed by the committee",
+        "A 9-3 Alabama has a better case than you",
+        "Not in the 12. Not in the top 120, ya gobshite"
+       ],
+       "nap": [
+        "Left the playoff team on the bench",
+        "The committee would’ve picked better, ya clown"
+       ],
+       "ghost": [
+        "Zero. The committee didn’t even rank you.",
+        "Unranked and unbothered, ya muppet"
+       ],
+       "close": [
+        "Snuck in as the 12 seed, ya chancer",
+        "In by a hair. The committee had doubts."
+       ],
+       "heart": [
+        "First team out",
+        "Ranked 13th in a 12-team field",
+        "Snubbed by a point, ya bellend"
+       ],
+       "blow": [
+        "Blown out in the first round",
+        "Sent home before the bowls, ya gobshite"
+       ],
+       "robbed": [
+        "Great résumé, still left out",
+        "Scored big, snubbed anyway. Bastards."
+       ],
+       "thief": [
+        "Got in on an auto bid, ya chancer",
+        "Won with that? The committee’s taking the piss."
+       ],
+       "carried": [
+        "One five-star and a bus full of walk-ons",
+        "Carried like a top recruit"
+       ],
+       "brain": [
+        "Perfect lineup. Committee-approved.",
+        "Seeded it perfectly"
+       ],
+       "wire": [
+        "A walk-on turned starter",
+        "Found a transfer portal gem, ya chancer"
+       ]
+      },
+      "story": {
+       "top": [
+        "Number one seed",
+        "First-round bye",
+        "No debate"
+       ],
+       "low": [
+        "Snubbed by the committee",
+        "First team out",
+        "Sulking at home"
+       ],
+       "close": [
+        "Decided by the committee",
+        "In by a whisker",
+        "Ranked 12th of 12"
+       ],
+       "self": [
+        "Had a playoff team, started the scout team",
+        "Left the five-stars on the bench",
+        "Seeded their own lineup wrong. Shite."
+       ],
+       "bench": [
+        "points left on the scout team",
+        "points the committee never saw",
+        "points snubbed by their own manager"
+       ]
+      },
+      "live": {
+       "lead": [
+        "Locking up the top seed.",
+        "First-round bye loading.",
+        "No committee can snub this."
+       ],
+       "close": [
+        "Bubble team energy.",
+        "Too close for the committee.",
+        "Sweating like it’s selection day."
+       ],
+       "blow": [
+        "Snubbed and sent home.",
+        "Not making the 12.",
+        "Bollocksed the whole résumé."
+       ],
+       "boom": [
+        "Playing like a top seed.",
+        "Heisman moment.",
+        "Bracket-busting stuff."
+       ],
+       "bust": [
+        "Left out of the bracket.",
+        "Ranked 13th of 12.",
+        "Shite résumé, ya muppet."
        ]
       }
      }
@@ -2100,6 +2813,145 @@
         "Zero shots on goal.",
         "Riding the pine.",
         "In the penalty box."
+       ]
+      }
+     }
+    },
+    "14": {
+     "name": "Müller Time in Vancouver",
+     "made": "2026-12-07",
+     "title": "{top} scores {topScore} at BC Place. {low} gets washed out",
+     "palette": {
+      "a": "#073847",
+      "b": "#0b4d61",
+      "accent": "#9fe3ff"
+     },
+     "motifs": [
+      "umbrella",
+      "soccer",
+      "trophy"
+     ],
+     "prop": "umbrella",
+     "bg": [
+      "rain"
+     ],
+     "news": [
+      {
+       "kind": "general",
+       "line": "Thomas Müller scored twice as the Whitecaps beat San Jose 4-2 on Sunday, so Vancouver host St. Louis at BC Place on Saturday with a spot in MLS Cup on the line.",
+       "url": "https://www.tsn.ca/soccer/mls/article/whitecaps-top-stars-shine-in-playoff-win-over-earthquakes/"
+      },
+      {
+       "kind": "nfl",
+       "line": "The Patriots stuffed two Josh Allen sneaks at the 1-yard line to beat the Bills 26-24, and Buffalo now head to Lambeau on Sunday night.",
+       "url": "https://sports.yahoo.com/nfl/articles/england-patriots-shock-buffalo-bills-003907808.html"
+      }
+     ],
+     "lines": {
+      "prize": {
+       "top": [
+        "Müller Time. Take a bow.",
+        "Top of the West, ya smug bastard",
+        "Through to the final, rain or shine"
+       ],
+       "low": [
+        "Washed out",
+        "Stuck at the bus stop in the rain",
+        "A soggy, shite performance"
+       ],
+       "nap": [
+        "Left the goal-scorers on the bench in the rain",
+        "The bench had a brace, ya clown"
+       ],
+       "ghost": [
+        "Zero. Washed out.",
+        "Didn’t even show up for the rain, ya muppet"
+       ],
+       "close": [
+        "Through by a whisker, ya chancer",
+        "Won it in stoppage time"
+       ],
+       "heart": [
+        "Out by a whisker in the rain",
+        "So close, still soaked, ya bellend"
+       ],
+       "blow": [
+        "Washed out of the playoffs",
+        "Soaked and sent home, ya gobshite"
+       ],
+       "robbed": [
+        "Played well, still washed out",
+        "Big score, bigger rain cloud. Bollocks."
+       ],
+       "thief": [
+        "Nicked it in the rain, ya chancer",
+        "Ugly win. Soggy, but it counts."
+       ],
+       "carried": [
+        "One player scored, the rest held umbrellas",
+        "One player carried the lot through the rain"
+       ],
+       "brain": [
+        "Perfect lineup. No umbrella needed.",
+        "Every pick a starter"
+       ],
+       "wire": [
+        "Found a striker on the wire, ya chancer",
+        "Signed a free agent who delivered"
+       ]
+      },
+      "story": {
+       "top": [
+        "Müller Time",
+        "Top of the West",
+        "Rain can’t stop it"
+       ],
+       "low": [
+        "Washed out",
+        "Soaked and sent home",
+        "Stuck at the bus stop"
+       ],
+       "close": [
+        "Decided in stoppage time",
+        "A soggy photo finish",
+        "Too close for the rain"
+       ],
+       "self": [
+        "Had the scorers, started the subs",
+        "Left the brace on the bench",
+        "Washed out by their own shite lineup"
+       ],
+       "bench": [
+        "points left out in the rain",
+        "points sitting under an umbrella",
+        "points washed down the drain"
+       ]
+      },
+      "live": {
+       "lead": [
+        "Müller Time, already.",
+        "Cruising like a home playoff game.",
+        "Two up and the rain’s stopped."
+       ],
+       "close": [
+        "Stoppage time vibes.",
+        "Too close, nobody move.",
+        "Level and soaking."
+       ],
+       "blow": [
+        "Washed out.",
+        "Out of the West already.",
+        "Getting bollocksed in the rain."
+       ],
+       "boom": [
+        "Scoring a brace.",
+        "Müller Time.",
+        "Playoff form."
+       ],
+       "bust": [
+        "Rained out before kickoff.",
+        "A soggy no-show.",
+        "A soggy, shite showing."
        ]
       }
      }
