@@ -87,6 +87,9 @@ try {
     await pg.evaluate(() => { location.hash = 'playoffs' }); await wait(900);
     const po = await pg.textContent('#view');
     check(/Toilet Cup/.test(po) && /Championship/.test(po) && !/Eliminated/.test(po) && await pg.locator('.brk').count() === 2, 'weasels: the Championship and the Toilet Cup, with both brackets');
+    if (await pg.locator('.lk').count()) { await pg.locator('.lk').first().click(); await wait(900);
+      check(await pg.locator('table th', { hasText: 'With picks' }).count() === 1 && await pg.locator('b.pk-rec').count() === 2, 'playoff machine: a pick updates both teams’ records in the table');
+      await pg.locator('.lk.on').first().click(); await wait(700) }
     for (const t of ['playoffs', 'next', 'whatif']) { await pg.evaluate(h => { location.hash = h }, t); await wait(900);
       check(!/<0\.1%|>99\.9%/.test(await pg.innerText('#view')), `weasels: ${t} says Almost or the result, never <0.1% or >99.9%`) }
     await pg.evaluate(() => { location.hash = 'moves' }); await wait(900);

@@ -509,6 +509,7 @@ main.wrap{padding-top:26px;padding-bottom:56px}
 .seedd{display:flex;gap:2px}
 .seedd i{width:16px;height:22px;border-radius:2px;display:block}
 .lk{min-height:44px;padding:6px 10px;border-radius:3px;border:2px solid var(--line);background:var(--surface);cursor:pointer;text-align:left;font-size:14px;width:100%}
+b.pk-rec{color:var(--turf);font-weight:800}
 .lk.on{background:var(--turf);color:var(--bg);border-color:var(--turf)}
 .lk.on small{color:inherit;opacity:.85}
 .lkrow{display:grid;grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr);gap:6px;align-items:center}
@@ -2010,8 +2011,13 @@ function vPlayoffs(){
  const ms=Math.round(performance.now()-t0);
  const byes=2**Math.ceil(Math.log2(S.nPO))-S.nPO;
  const exPO=exactRace(sm.locks);
- const rows=S.rids.map(r=>({r,rec:st.by[r]?st.by[r].rec:'0-0',...sim.T[r],proj:sim.T[r].wins}));
- const cols=[{k:'r',l:'Team',f:v=>tcell(v,false),s:x=>tname(x.r)},{k:'rec',l:'Now',s:x=>st.by[x.r]?st.by[x.r].wv:0},{k:'proj',l:'Proj. wins',num:true,f:v=>fx(v)},
+ // the record column counts the results picked in the playoff machine below, so it moves as you pick
+ const pk={};for(const [key,wn] of Object.entries(sm.locks||{})){const [,a,b]=key.split(':').map(Number);if(!S.rids.includes(a)||!S.rids.includes(b))continue;
+  const lo=wn===a?b:a;(pk[wn]||(pk[wn]={w:0,l:0})).w++;(pk[lo]||(pk[lo]={w:0,l:0})).l++}
+ const picked=Object.keys(pk).length>0;
+ const recOf=r=>{const b=st.by[r]||{W:0,L:0,Tt:0},p=pk[r]||{w:0,l:0};return {s:recStr({W:b.W+p.w,L:b.L+p.l,Tt:b.Tt}),v:(b.wv||0)+p.w,p:p.w+p.l}};
+ const rows=S.rids.map(r=>({r,rec:recOf(r).s,...sim.T[r],proj:sim.T[r].wins}));
+ const cols=[{k:'r',l:'Team',f:v=>tcell(v,false),s:x=>tname(x.r)},{k:'rec',l:picked?'With picks':'Now',f:(v,x)=>recOf(x.r).p?`<b class="pk-rec" title="Includes ${recOf(x.r).p} picked result${recOf(x.r).p>1?'s':''}">${v}</b>`:v,s:x=>recOf(x.r).v},{k:'proj',l:'Proj. wins',num:true,f:v=>fx(v)},
   {k:'po',l:PO_WORD().col,num:true,f:(v,x)=>{const E=exPO&&exPO.teams[x.r];return E&&E.clinched?`<span class="badge ok">${PO_WORD().in}</span>`:E&&E.eliminated?`<span class="badge out">${PO_WORD().out}</span>`:oddsLabel(x.r,v,exPO)},
    s:x=>{const E=exPO&&exPO.teams[x.r];return (E&&E.clinched?2:E&&E.eliminated?-1:x.po)+x.ch*1e-3+(x.proj||0)*1e-6}}];
  if(byes)cols.push({k:'bye',l:'Bye',num:true,f:(v,x)=>oddsOther('bye',x.r,v,exPO,pc)});
@@ -2026,7 +2032,7 @@ function vPlayoffs(){
  // playoff machine
  if(S.remReg.length){
   const wk=S.remReg.filter(w=>(S.SCHED[w]||[]).length);
-  h+=sec('Playoff machine','Pick winners to lock results in. Odds above update instantly.',wk.length?`<div class="wkgrp">${wk.map(w=>`<div class="card"><h3>Week ${w}</h3><div class="mu">${S.SCHED[w].map(g=>{const key=`${w}:${g.a}:${g.b}`,L=sm.locks[key],p=winProb(model,g.a,g.b,w);
+  h+=sec('Playoff machine','Pick winners to lock results in. The records and odds above update instantly.',wk.length?`<div class="wkgrp">${wk.map(w=>`<div class="card"><h3>Week ${w}</h3><div class="mu">${S.SCHED[w].map(g=>{const key=`${w}:${g.a}:${g.b}`,L=sm.locks[key],p=winProb(model,g.a,g.b,w);
    return `<div class="lkrow"><button class="lk ${L===g.a?'on':''}" data-lock="${key}" data-w="${g.a}">${esc(tname(g.a))}<br><small>${pc(p)}</small></button><span class="vs">vs</span><button class="lk ${L===g.b?'on':''}" data-lock="${key}" data-w="${g.b}">${esc(tname(g.b))}<br><small>${pc(1-p)}</small></button></div>`}).join('')}</div></div>`).join('')}</div>`:'<p class="note">Sleeper hasn’t published the remaining schedule, so remaining weeks are simulated with random pairings.</p>');
  }
  // bracket
