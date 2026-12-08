@@ -1,8 +1,11 @@
 name: Fetch meme GIFs
 
 # Searches GIPHY with the GIPHY_KEY secret and saves the results in gifs.json, which the
-# site reads. Checks every hour; a week's GIFs are picked once every NFL game that week is
-# final. Also runs when gif-terms.json changes, and on demand from the Actions tab.
+# site reads. A week's GIFs are picked once every NFL game that week is final, and the weekly
+# recap posts to the chat straight after. Runs right after every scores snapshot (the theme runs
+# start one at 10:30pm Vancouver time on game nights, so Monday night's covers the last game),
+# and every hour as a backup, though GitHub often runs that hours late. Also runs when
+# gif-terms.json changes, and on demand from the Actions tab.
 on:
   workflow_dispatch:
     inputs:
@@ -12,6 +15,9 @@ on:
         default: false
   schedule:
     - cron: '23 * * * *'
+  workflow_run:
+    workflows: ["Nightly snapshot and calibration"]
+    types: [completed]
   push:
     branches: [main]
     paths: ['gif-terms.json']
@@ -29,6 +35,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
+        with:
+          ref: main
       - uses: actions/setup-node@v6
         with:
           node-version: 24
@@ -45,6 +53,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "Update meme GIFs"
+          git pull --rebase -q origin main
           git push
           echo "changed=true" >> "$GITHUB_OUTPUT"
       - name: Republish the site

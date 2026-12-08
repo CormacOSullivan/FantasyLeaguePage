@@ -59,8 +59,10 @@ The GIF and player-list jobs only change data files, so they commit to `main` di
 Phones never search GIPHY. A GitHub Action does it with a secret key and saves the results in
 `gifs.json`, which the site reads:
 
-- It checks every hour. Once every NFL game in a week is final on ESPN's scoreboard, it picks that
-  week's GIFs (one per prize plus three rerolls) and republishes the site. Earlier weeks keep their GIFs.
+- It runs straight after every scores snapshot, and every hour as a backup. Once every NFL game in a
+  week is final on ESPN's scoreboard, it picks that week's GIFs (one per prize plus three rerolls) and
+  republishes the site. Earlier weeks keep their GIFs. Until then, a finished week shows GIFs from the
+  pool, so the Prize review is never empty.
 - It searches GIPHY only when a prize's terms in `gif-terms.json` change, or when you run it by hand
   with **rebuild** ticked.
 
@@ -83,6 +85,19 @@ Everything posts through the `RECAP_WEBHOOK` secret, as "Weasel Lab" with `wease
 
 Each post is recorded in the repo before it's sent (`recap-posted.json`, `updates-posted.json`), so a
 hiccup can never post the same thing twice. Delete the webhook in Discord to stop everything at once.
+
+### When GitHub runs jobs late
+
+GitHub's own timers (the `schedule:` lines) are best effort and have run this repo's jobs up to 12 hours
+late. So nothing important waits on them any more; they're only backups:
+
+- **Scores** (`snapshot.yml`): each theme run starts it by pushing a `snapshot-now/<time>` branch. Push jobs
+  start within seconds.
+- **GIFs and the weekly recap** (`gifs.yml`, then `recap.yml`): start straight after every snapshot, so the
+  10:30pm Monday theme run leads to the recap that night.
+- **Sunday update** (`update.yml`): starts straight after the 10:30pm Sunday snapshot. If only the backup
+  timer gets to it, and only after 3pm Monday, it's skipped rather than posting a stale picture.
+- **Duplicates**: a late backup timer that fires after the job already ran finds it recorded and does nothing.
 
 ### Setting up /update (once, about 20 minutes)
 

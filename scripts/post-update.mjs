@@ -35,6 +35,10 @@ if (!home || !home.id) stop('No home league yet.');
 if (MODE === 'sunday') {
   if (!week) stop('No week being played (season over?).');
   if ((log.sunday[season] || []).includes(week)) stop(`The Sunday update for week ${week} already went out.`);
+  // if GitHub only gets round to it once Monday night's game is close, the "after Sunday" picture is stale: skip it
+  const van = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Vancouver', weekday: 'short', hour: 'numeric', hourCycle: 'h23' }).formatToParts(new Date());
+  const day = van.find(x => x.type === 'weekday').value, hr = +van.find(x => x.type === 'hour').value;
+  if (!(day === 'Sun' && hr >= 17) && !(day === 'Mon' && hr < 15) && !process.argv.includes('--send')) stop(`Too late for the Sunday update (it's ${day} ${hr}:00 in Vancouver), so it's skipped this week.`);
 } else if (log.last && Date.now() - Date.parse(log.last) < COOLDOWN && !process.argv.includes('--send')) {
   stop(`An update went out at ${log.last}; one every 15 minutes at most.`);
 }
