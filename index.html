@@ -2204,6 +2204,53 @@ function boundRace(DR,RR){
   teams[r]={clinched:catchUp<nPO,eliminated:ahead>=nPO,byeClinched:nBye>0&&catchUp<nBye,byeGone:nBye>0&&ahead>=nBye,winIn:false,loseOut:false}}
  return {teams,games:null,outcomes:null,bound:true};
 }
+// With one regular-season week left (no median games, no divisions), say what each team needs: every way the
+// other games can go, decided on wins, with ties settled on points scored, the way Sleeper seeds.
+function finalWeekNeeds(r,chance){
+ if(S.remReg.length!==1||S.median||S.divs>1||S.nPO<1)return null;
+ const w=S.remReg[0],G=(S.SCHED[w]||[]).filter(g=>S.rids.includes(g.a)&&S.rids.includes(g.b));
+ const mine=G.find(g=>g.a===r||g.b===r);if(!mine||G.length>12)return null;
+ const st=standings(),wv=x=>st.by[x]?st.by[x].wv:0,pf=x=>st.by[x]?st.by[x].pf:0,W8=THEME==='weasel';
+ // a points gap bigger than the season's best week minus its worst can't be made up in a week (as the exact check rules)
+ const scs=[];for(const x of S.doneReg)for(const t of S.rids){const v=S.SC[t][x];if(v>0)scs.push(v)}
+ const reach=scs.length>1?Math.max(...scs)-Math.min(...scs):Infinity,gap=x=>pf(r)-pf(x);
+ const others=G.filter(g=>g!==mine),opp=mine.a===r?mine.b:mine.a,n=others.length;
+ const inP=W8?'you’re in the Championship':'you’re in',outP=W8?'it’s the Toilet Cup':'you’re out';
+ const loser=(i,x)=>x===others[i].a?others[i].b:others[i].a,beats=(x,i)=>`${tname(x)} beats ${tname(loser(i,x))}`;
+ const say=iWin=>{
+  const outs=[];
+  for(let m=0;m<1<<n;m++){const W={};S.rids.forEach(x=>W[x]=wv(x));W[iWin?r:opp]++;const win=others.map((g,i)=>m>>i&1?g.a:g.b);win.forEach(x=>W[x]++);
+   const rw=W[r],above=S.rids.filter(x=>x!==r&&W[x]>rw).length,lvl=S.rids.filter(x=>x!==r&&W[x]===rw);
+   // level on wins: points decide, unless the gap is out of reach either way
+   const ahead=lvl.filter(x=>gap(x)<-reach).length,tied=lvl.filter(x=>Math.abs(gap(x))<=reach),k=S.nPO-above-ahead;
+   outs.push({win,st:k<=0?'out':tied.length+1<=k?'in':'tie',k,tied})}
+  const ch=chance?(iWin?chance.win:chance.lose):null,lead=iWin?`Beat ${tname(opp)}`:`Lose to ${tname(opp)}`;
+  const pct=ch!=null&&ch>.0005&&ch<.9995?` (${pc1(ch)} in the simulations)`:'';
+  if(outs.every(o=>o.st==='in'))return `${lead} and ${inP}.`;
+  if(outs.every(o=>o.st==='out'))return `${lead} and ${outP}.`;
+  const live=outs.filter(o=>o.st!=='out');
+  const need=others.map((g,i)=>{const ws=new Set(live.map(o=>o.win[i]));return ws.size===1?[...ws][0]:null});
+  const needs=need.map((x,i)=>x==null?null:beats(x,i).replace(' beats ',' to beat ')).filter(Boolean);
+  const cons=outs.filter(o=>need.every((x,i)=>x==null||o.win[i]===x)),ties=cons.filter(o=>o.st==='tie');
+  const head=lead+(needs.length?` and you need ${andList(needs)}.`:'');
+  if(cons.some(o=>o.st==='out'))return head+` ${needs.length?'Even then it':'It'} depends on other results too${pct}.`;
+  if(!ties.length)return head+` Then ${inP}.`;
+  // who you could finish level with, and what has to happen for that (their own result, when only one does it)
+  const riv=[...new Set(ties.flatMap(o=>o.tied))];
+  const cond=x=>{const i=others.findIndex(g=>g.a===x||g.b===x);if(i<0||need[i]!=null)return '';const ws=new Set(ties.filter(o=>o.tied.includes(x)).map(o=>o.win[i]));return ws.size===1?beats([...ws][0],i):''};
+  const N=x=>fx(Math.abs(gap(x)),1);
+  if(!ties.every(o=>o.k===1))return head+` Then points decide the last places: you’re ${andList(riv.map(x=>`${N(x)} ${gap(x)>=0?'ahead of':'behind'} ${tname(x)}`))} so far${pct}.`;
+  const anyIn=cons.some(o=>o.st==='in'),up=riv.filter(x=>gap(x)>=0),down=riv.filter(x=>gap(x)<0);
+  if(anyIn){
+   let t=`${lead} and ${inP}`;
+   if(up.length)t+=`, unless ${up.map(x=>`${cond(x)?cond(x)+' and outscores':tname(x)+' outscores'} you by more than ${N(x)}`).join(', or ')}`;
+   t+='.';
+   down.forEach(x=>{t+=` ${cond(x)?`If ${cond(x)}, you’d`:'You’d'} need to outscore ${tname(x)} by more than ${N(x)}.`});
+   return t.replace(/\.$/,pct+'.');
+  }
+  return head+` Then it’s down to points this week: ${riv.map(x=>{const c=cond(x);return gap(x)>=0?`${c?`if ${c}, `:''}${tname(x)} would need to outscore you by more than ${N(x)}`:`${c?`if ${c}, `:''}you’d need to outscore ${tname(x)} by more than ${N(x)}`}).join('; ')}${pct}.`};
+ return [say(true),say(false)];
+}
 function exactRace(locks,asOf){
  // locks: results picked in the playoff machine ("week:a:b" -> winner); picked games are settled, the rest are enumerated
  // asOf: check the race as it stood after that week (for the "After week N" line), with every later week still to play
@@ -2668,10 +2715,12 @@ function vNext(){
  // games
  const topStarter=r=>{if(!P)return null;const m=S.MP[w]&&S.MP[w][r];const list=(m&&m.starters.length?m.starters:(S.T[r].r.starters||[])).filter(p=>p&&p!=='0');return list.map(p=>({p,s:P[p]||0})).sort((a,b)=>b.s-a.s)[0]};
  const exR=!isPO?exactRace():null;
- const alive=r=>sim&&!(exR&&exR.teams[r]&&(exR.teams[r].clinched||exR.teams[r].eliminated))&&sim.T[r].po>.0005&&sim.T[r].po<.9995;
- const done=r=>sim&&(exR&&exR.teams[r]&&exR.teams[r].clinched||sim.T[r].po>=.9995);
+ const EX=r=>exR&&exR.teams[r];
+ const alive=r=>sim&&(EX(r)?!(EX(r).clinched||EX(r).eliminated):sim.T[r].po>.0005&&sim.T[r].po<.9995);
+ const done=r=>sim&&(EX(r)?EX(r).clinched:sim.T[r].po>=.9995);
+ const byeOpen=r=>sim&&(EX(r)?!(EX(r).byeClinched||EX(r).byeGone||EX(r).eliminated):sim.T[r].bye>.0005&&sim.T[r].bye<.9995);
  const gLabel=g=>{if(isPO)return 'Playoffs';if(!sim)return 'The fixture';const a=alive(g.a),b=alive(g.b);if(a&&b)return 'The knockout';if(a||b){const other=a?g.b:g.a;return done(other)?'The gatekeeper':'The spoiler'}
-  if(done(g.a)&&done(g.b))return 2**Math.ceil(Math.log2(S.nPO))-S.nPO?'The bye battle':'The dress rehearsal';return 'For pride'};
+  if(done(g.a)&&done(g.b))return 2**Math.ceil(Math.log2(S.nPO))-S.nPO&&(byeOpen(g.a)||byeOpen(g.b))?'The bye battle':'The dress rehearsal';return 'For pride'};
  const live=wkLive(w),LT=live?Object.fromEntries(S.rids.map(r=>[r,liveTeam(r,w)])):{};
  if(live)stakes.forEach(x=>{const A=LT[x.g.a],B=LT[x.g.b];if(!A||!B)return;const ma=A.proj!=null?A.proj:A.pts+proj(x.g.a)*A.share,mb=B.proj!=null?B.proj:B.pts+proj(x.g.b)*B.share,sd=Math.sqrt(model.sd[x.g.a]**2*A.share+model.sd[x.g.b]**2*B.share);x.p=sd<1e-6?(ma>mb?1:ma<mb?0:.5):Phi((ma-mb)/sd)});
  h=h.replace('<!--LIVESUM-->',live?liveSummary(w,stakes,LT,P):'');
@@ -2697,19 +2746,22 @@ function vNext(){
   h+=sec('Road to glory',lede.join(' '),`<div class="gl-list">${rows.map(r=>{const T=sim.T[r],x=gameFor(r),c=x?(x.g.a===r?x.ca:x.cb):null,opp=x?(x.g.a===r?x.g.b:x.g.a):null,E=ex&&ex.teams[r];
    const tag=E&&E.clinched?`<span class="tag in">${E.byeClinched?'Bye clinched':PO_WORD().in}</span>`:E&&E.eliminated?`<span class="tag out">${PO_WORD().out}</span>`:'';
    const val=oddsLabel(r,T.po,ex),w2=E&&E.clinched?100:E&&E.eliminated?0:T.po*100;
-   const bits=[];if(opp!=null&&c&&c.win!=null&&c.lose!=null&&!(E&&(E.clinched||E.eliminated)))bits.push(`Week ${w} v ${esc(tname(opp))}: win ${E&&E.winIn?(THEME==='weasel'?'Championship':'clinched'):condTxt(c.win)}, lose ${E&&E.loseOut?(THEME==='weasel'?'Toilet Cup':'eliminated'):condTxt(c.lose)}`);
+   const bits=[],fw=!(E&&(E.clinched||E.eliminated))?finalWeekNeeds(r,c):null;if(fw)bits.push(...fw);else if(opp!=null&&c&&c.win!=null&&c.lose!=null&&!(E&&(E.clinched||E.eliminated)))bits.push(`Week ${w} v ${esc(tname(opp))}: win ${E&&E.winIn?(THEME==='weasel'?'Championship':'clinched'):condTxt(c.win)}, lose ${E&&E.loseOut?(THEME==='weasel'?'Toilet Cup':'eliminated'):condTxt(c.lose)}`);
    if(nBye&&!(E&&E.eliminated))bits.push(`${E&&E.byeClinched?'Bye clinched':E&&E.byeGone?'Bye out of reach':'Bye '+pc1(T.bye)}`);
    if(prev){const P=exPrev&&exPrev.teams[r],W=THEME==='weasel';bits.push(`After week ${prevW}: ${P&&P.clinched?(W?'already in the Championship':'already clinched'):P&&P.eliminated?(W?'already Toilet Cup bound':'already out'):prev.T[r].po>=.9995?'almost in':prev.T[r].po<.0005?'almost out':pc1(prev.T[r].po)}`)}
    return `<div class="gl"><div class="gl-head"><span class="gl-name">${esc(tname(r))}<small>${esc(S.T[r].sub)}</small>${tag}</span><span class="gl-rec">${st.by[r]?esc(st.by[r].rec):''}</span></div><div class="gl-track"><span class="gl-rail"><i style="width:${w2.toFixed(1)}%"></i></span><span class="gl-val">${val}</span></div>${bits.length?`<ul class="gl-sub gl-list">${bits.map(b=>`<li>${b}</li>`).join('')}</ul>`:''}</div>`}).join('')}</div>`);
   const need=r=>{const T=sim.T[r],E=ex&&ex.teams[r],x=gameFor(r),c=x?(x.g.a===r?x.ca:x.cb):null,opp=x?(x.g.a===r?x.g.b:x.g.a):null;
    if(E&&E.clinched)return `Clinched${E.byeClinched?', with a bye':nBye?(E.byeGone?'. No bye':`. Bye chance ${pc1(T.bye)}`):''}. Title odds ${pc1(T.ch)}.`;
    if(E&&E.eliminated)return `Out.${T.last>.05?` Last-place chance: ${pc1(T.last)}.`:''}`;
-   let s='';
+   let s='';const fw=!(E&&(E.clinched||E.eliminated))?finalWeekNeeds(r,c):null;
+   if(fw)s=fw.join(' ');
+   else{
    if(E&&E.winIn)s+=`Beat ${tname(opp)} and you clinch ${PO_WORD().spot}. `;
    if(E&&E.loseOut)s+=`Lose to ${tname(opp)} and ${PO_WORD().loseS}. `;
    if(c&&c.win!=null&&c.lose!=null){const bits=[];if(!(E&&E.winIn))bits.push(`${condTxt(c.win)} with a win`);if(!(E&&E.loseOut))bits.push(`${condTxt(c.lose)} with a defeat`);if(bits.length)s+=bits.join(', ').replace(/^./,x=>x.toUpperCase())+'.'}else s+=E&&E.clinched?(THEME==='weasel'?'Championship spot clinched.':'Playoff spot clinched.'):E&&E.eliminated?PO_WORD().doneOut:T.po>=.9995?'Almost certainly in. ':T.po<.0005?'Almost certainly out. ':`${oddsLabel(r,T.po,ex)} to make it.`;
+   }
    let best=null;stakes.forEach(o=>{if(o===x||o.i<0)return;const ti=sim.idx[r],n=sim.n;let a=0,ap=0,b=0,bp=0;for(let k=0;k<n;k++){const won=sim.out[o.i*n+k],po=sim.poF[ti*n+k];if(won){a++;ap+=po}else{b++;bp+=po}}const pa=a?ap/a:0,pb=b?bp/b:0,dd=Math.abs(pa-pb);if(dd>.02&&(!best||dd>best.d))best={d:dd,want:pa>=pb?o.g.a:o.g.b,other:pa>=pb?o.g.b:o.g.a,hi:Math.max(pa,pb),lo:Math.min(pa,pb)}});
-   if(best)s+=` Also root for ${tname(best.want)} over ${tname(best.other)} (${pc1(best.hi)} against ${pc1(best.lo)}).`;return s};
+   if(best)s+=` Also root for ${tname(best.want)} over ${tname(best.other)} (${condTxt(best.hi)} against ${condTxt(best.lo)}).`;return s};
   h+=sec('What each of you needs','',`<div class="txg">${rows.map(r=>`<div class="dcard" ${r===S.my?'style="border-color:var(--me-edge)"':''}><div class="gl-head"><span class="gl-name">${esc(tname(r))}</span><span class="gl-rec">${st.by[r]?esc(st.by[r].rec):''}</span></div><p style="margin:6px 0 0">${esc(need(r))}</p></div>`).join('')}</div>`);
  }
  if(S.calib&&S.calib.before)h+=secF('How good are these predictions?','Win chances checked against how this season actually went.',calibHTML());

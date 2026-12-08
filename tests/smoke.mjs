@@ -78,6 +78,12 @@ try {
     check(await pg.locator('.myask').count() === 0, 'the choice is remembered');
     check(errs.length === 0, `no page errors ${errs.slice(0, 2)}`); await ctx.close(); }
   // 2. a Weasels league: every page has its header weasel, the Crystal ball has the head in the ball
+  // the last regular-season week: what each team in the race needs, in words
+  { const F = clone(F0); F[L].name = 'Weasels'; F[L].settings.playoff_week_start = 14;
+    const r = await open(browser, F, `http://lab.test/?league=${LID}#next`); await wait(1500);
+    const g = await r.pg.locator('#s-road-to-glory').innerText();
+    check(/Beat \S+ and/.test(g) && /Lose to \S+ and/.test(g) && !/<0\.1%|>99\.9%/.test(g), 'last week: the road to glory says what each team needs, win or lose');
+    check(r.errs.length === 0, `no page errors ${r.errs.slice(0, 2)}`); await r.ctx.close(); }
   { const F = clone(F0); F[L].name = 'Weasels';
     const { ctx, pg, errs } = await open(browser, F, `http://lab.test/?league=${LID}#week`);
     await everyTab(pg, 'weasels', async t => check(await pg.locator('#heroBody .hero-mascot').count() === 1, `weasels: ${t} has a header weasel`));
@@ -90,6 +96,8 @@ try {
     if (await pg.locator('.lk').count()) { await pg.locator('.lk').first().click(); await wait(900);
       check(await pg.locator('table th', { hasText: 'With picks' }).count() === 1 && await pg.locator('b.pk-rec').count() === 2, 'playoff machine: a pick updates both teams’ records in the table');
       await pg.locator('.lk.on').first().click(); await wait(700) }
+    { await pg.evaluate(() => { location.hash = 'next' }); await wait(900); const tags = await pg.locator('.story-tag').allTextContents();
+      check(!tags.some(t => /bye battle/i.test(t)) || (await pg.locator('#s-road-to-glory').innerText()).match(/Bye \d/), 'next week: a bye battle only when a bye is still open'); }
     for (const t of ['playoffs', 'next', 'whatif']) { await pg.evaluate(h => { location.hash = h }, t); await wait(900);
       check(!/<0\.1%|>99\.9%/.test(await pg.innerText('#view')), `weasels: ${t} says Almost or the result, never <0.1% or >99.9%`) }
     await pg.evaluate(() => { location.hash = 'moves' }); await wait(900);
