@@ -24,7 +24,7 @@ jobs:
   post:
     if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 40
     env:
       RECAP_WEBHOOK: ${{ secrets.RECAP_WEBHOOK }}
       FORCE: ${{ inputs.force }}
@@ -40,7 +40,7 @@ jobs:
         run: node scripts/post-recap.mjs --check
       # first, so a stuck or failed install leaves nothing recorded and the next run simply tries again
       - name: Install the browser
-        timeout-minutes: 8
+        timeout-minutes: 25
         if: steps.check.outputs.post == 'true'
         run: |
           npm i --no-save playwright@1.63.0

@@ -33,7 +33,7 @@ concurrency:
 jobs:
   post:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 40
     env:
       RECAP_WEBHOOK: ${{ secrets.RECAP_WEBHOOK }}
       MODE: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_run') && 'sunday' || inputs.mode }}
@@ -57,7 +57,7 @@ jobs:
         run: node scripts/post-update.mjs --check
       # first, so a stuck or failed install leaves nothing recorded and the next run simply tries again
       - name: Install the browser
-        timeout-minutes: 8
+        timeout-minutes: 25
         if: steps.check.outputs.post == 'true'
         run: |
           npm i --no-save playwright@1.63.0
