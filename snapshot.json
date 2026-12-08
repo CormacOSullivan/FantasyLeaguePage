@@ -1,5 +1,5 @@
 {
- "made": "2026-12-08T05:31:28.438Z",
+ "made": "2026-12-08T15:34:23.192Z",
  "season": 2026,
  "sleeperWeek": 14,
  "doneWeek": 13,
@@ -1047,33 +1047,10 @@
      "score": 0,
      "opp": 8,
      "oppTeam": "Caolans CTE fun House",
-     "starters": [
+     "starters": [],
+     "bench": [
       {
-       "p": "Sam Darnold (QB, SEA)",
-       "pts": 0
-      },
-      {
-       "p": "Kenneth Walker III (RB, KC)",
-       "pts": 0
-      },
-      {
-       "p": "Bijan Robinson (RB, ATL)",
-       "pts": 0
-      },
-      {
-       "p": "Justin Jefferson (WR, MIN)",
-       "pts": 0
-      },
-      {
-       "p": "Luther Burden III (WR, CHI)",
-       "pts": 0
-      },
-      {
-       "p": "Kyle Pitts Sr. (TE, ATL)",
-       "pts": 0
-      },
-      {
-       "p": "Josh Jacobs (RB, GB)",
+       "p": "Braelon Allen (RB, NYJ)",
        "pts": 0
       },
       {
@@ -1081,21 +1058,7 @@
        "pts": 0
       },
       {
-       "p": "San Francisco 49ers (DEF, SF)",
-       "pts": 0
-      }
-     ],
-     "bench": [
-      {
-       "p": "Braelon Allen (RB, NYJ)",
-       "pts": 0
-      },
-      {
        "p": "Colston Loveland (TE, CHI)",
-       "pts": 0
-      },
-      {
-       "p": "Fernando Mendoza (QB, LV)",
        "pts": 0
       }
      ]
@@ -1112,7 +1075,7 @@
        "pts": 0
       },
       {
-       "p": "Javonte Williams (RB, DAL)",
+       "p": "Woody Marks (RB, HOU)",
        "pts": 0
       },
       {
@@ -1154,7 +1117,7 @@
        "pts": 0
       },
       {
-       "p": "Woody Marks (RB, HOU)",
+       "p": "Jeremiyah Love (RB, ARI)",
        "pts": 0
       }
      ]
@@ -1238,7 +1201,7 @@
        "pts": 0
       },
       {
-       "p": "DJ Moore (WR, BUF)",
+       "p": "DeVonta Smith (WR, PHI)",
        "pts": 0
       },
       {
@@ -1246,11 +1209,11 @@
        "pts": 0
       },
       {
-       "p": "Chig Okonkwo (TE, WAS)",
+       "p": "Brock Bowers (TE, LV)",
        "pts": 0
       },
       {
-       "p": "DeVonta Smith (WR, PHI)",
+       "p": "DJ Moore (WR, BUF)",
        "pts": 0
       },
       {
@@ -1264,15 +1227,15 @@
      ],
      "bench": [
       {
-       "p": "Brock Bowers (TE, LV)",
-       "pts": 0
-      },
-      {
        "p": "Jalen Coker (WR, CAR)",
        "pts": 0
       },
       {
        "p": "Bhayshul Tuten (RB, JAX)",
+       "pts": 0
+      },
+      {
+       "p": "Quinshon Judkins (RB, CLE)",
        "pts": 0
       }
      ]
@@ -1432,18 +1395,6 @@
   }
  },
  "recentFinals": [
-  "DET 20 at ATL 12",
-  "JAX 9 at CHI 27",
-  "CIN 10 at CLE 27",
-  "WSH 20 at TEN 27",
-  "GB 33 at NO 20",
-  "SF 33 at NYG 23",
-  "LAC 12 at TB 20",
-  "MIA 10 at DEN 41",
-  "PHI 38 at ARI 39",
-  "CAR 17 at MIN 30",
-  "BUF 24 at NE 26",
-  "HOU 10 at PIT 13",
   "DAL 10 at SEA 36"
  ]
 }
