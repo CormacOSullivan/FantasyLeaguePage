@@ -88,6 +88,8 @@ for (const [who, weeks, general] of sets) {
         if (!KINDS[kind].includes(id)) { bad(`${at} lines.${kind}.${id}`, `ids are ${KINDS[kind].join(', ')}`); continue; }
         if (!Array.isArray(arr) || !arr.length || arr.length > 8) { bad(`${at} lines.${kind}.${id}`, 'should be 1 to 8 lines'); continue; }
         arr.forEach((v, i) => text(`${at} lines.${kind}.${id}[${i}]`, v, 90, kind === 'live', general));
+        // a prize card already shows the team and its number (score, margin, points), so its lines never repeat them
+        if (kind === 'prize') arr.forEach((v, i) => { if (typeof v === 'string' && /\{\w+\}|\d+\.\d+/.test(v)) bad(`${at} lines.prize.${id}[${i}]`, 'no tokens or scores in prize lines: the card already shows the team and its number'); });
       }
     }
   }

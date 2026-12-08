@@ -1264,17 +1264,17 @@
     "prize": {
      "top": [
       "Toy of the year, from a 3-10 box",
-      "{topScore} at 3-10. Where was this in October, ya chancer?",
-      "Purdy unwrapped 29.32 and you’re still 3-10, ya smug bastard"
+      "3-10 and suddenly a genius. Where was this in October, ya chancer?",
+      "Purdy finally unwrapped and you’re still 3-10, ya smug bastard"
      ],
      "low": [
       "Joint top of the table, bottom of the Toy Show",
-      "{lowScore}, with Saquon still in the wrapping paper",
-      "Fifty points from a 9-4 team. Back to the shop, ya gobshite"
+      "Left Saquon in the wrapping paper",
+      "9-4 and this is what you bring? Back to the shop, ya gobshite"
      ],
      "nap": [
       "Saquon, McConkey and Goff all left in the box",
-      "{benchPts} left in the box. Enough to win, ya muppet",
+      "Enough left in the box to win, ya muppet",
       "Benched every toy that worked. Shite management."
      ],
      "ghost": [
@@ -1283,33 +1283,33 @@
       "Unwrapped a zero. Straight in the bin, ya gobshite"
      ],
      "close": [
-      "Won by 0.76 with Keenan Allen and Shakir still in the box",
-      "Squeaked it by 0.76, ya chancer",
+      "Won with Keenan Allen and Shakir still in the box",
+      "Squeaked it, ya chancer",
       "Unwrapped it at the last second"
      ],
      "heart": [
-      "Started Burrow, benched Love, lost by 0.76. Ah here.",
-      "Jordan Love scored 24.76 on your bench, ya bellend",
+      "Started Burrow, benched Love. Ah here.",
+      "Jordan Love went off on your bench, ya bellend",
       "One swap at QB and it’s a win. Needs a DeLorean."
      ],
      "blow": [
-      "Lost by 48.26. Back in the box in bits",
+      "Back in the box in bits",
       "Smashed like a toy on Stephen’s Day, ya gobshite",
       "Flattened like the Cowboys in Seattle, and then some"
      ],
      "robbed": [
       "Robbed by the Flops and Robbers. It’s in the name.",
-      "118.98 and lost by 2. DK Metcalf sat in the box",
-      "Highest score to lose. Santa’s a bastard"
+      "Lost by 2 with DK Metcalf sat in the box",
+      "Santa skipped your house. What a bastard."
      ],
      "thief": [
-      "Won with 94.30. Nicked it off the shelf, ya chancer",
-      "Lowest winning score of the week. Daylight robbery."
+      "Nicked it off the shelf, ya chancer",
+      "Daylight robbery, in the Toy Show aisle"
      ],
      "carried": [
-      "Justin Jefferson unwrapped 40.9. The rest were socks.",
-      "Jefferson did the lot, the rest did bollocks all",
-      "One toy worked. It was a Jefferson."
+      "One present worth opening. The rest were socks.",
+      "One player did the lot, the rest did bollocks all",
+      "One toy worked. The rest went back to the shop."
      ],
      "brain": [
       "Perfect lineup? Not one this week. Not one.",

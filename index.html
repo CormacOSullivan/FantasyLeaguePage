@@ -305,6 +305,7 @@ main.wrap{padding-top:26px;padding-bottom:56px}
 .cols i{display:block;width:min(26px,100%);background:var(--axis);border-radius:3px 3px 0 0}
 .cols div.on i{background:var(--turf)}
 .cols b{font:11px var(--disp);color:var(--ink-2);margin-bottom:3px;white-space:nowrap}
+.cols-base{margin:6px 0 0;font-size:12px;color:var(--ink-2)}
 .cols-x{display:flex;gap:6px}.cols-x span{flex:1;text-align:center;font:11px var(--disp);color:var(--ink-2);padding-top:4px}
 /* ---------- controls ---------- */
 .chips{display:flex;flex-wrap:wrap;gap:6px}
@@ -1636,8 +1637,9 @@ function themeHero(){
 function gifOptions(w,id){
  const P=GIFS&&GIFS.pool&&GIFS.pool[id];if(!P)return [];
  const s=String(S.league.season),SP=GIFS.picks&&GIFS.picks[s];
- if(SP)return ((SP[w]&&SP[w][id])||[]).filter(x=>P[x]);            // this season: nothing until the week is over
- const ids=Object.keys(P).sort();if(!ids.length)return [];          // a season the job never covered: a fixed pick from the pool
+ const own=SP&&SP[w]&&SP[w][id]?SP[w][id].filter(x=>P[x]):[];if(own.length)return own;   // the job's picks, once it's made them
+ if(SP&&!(S.doneAll||[]).includes(+w))return [];                    // this season: nothing until the week is over
+ const ids=Object.keys(P).sort();if(!ids.length)return [];          // otherwise (the job hasn't got to it yet, or an old season): a fixed pick from the pool
  const hh=hashStr(`${s}|${w}|${id}`);return [0,1,2,3].map(i=>ids[(hh+i*7919)%ids.length]);
 }
 function memeSlot(w,slot,D,z){
@@ -2305,7 +2307,9 @@ function wkData(w){
   tx:S.tx.filter(t=>twk(t)===w),isPO:w>S.regEnd,after:standAfter(Math.min(w,S.regEnd)),before:standAfter(Math.min(w,S.regEnd)-1)};
  return S._wd[w]=d;
 }
-function colsChart(data,on,fmt){const mx=Math.max(...data.map(x=>x.v),1);return `<div class="cols" role="img" aria-label="${esc(data.map(x=>x.x+' '+fmt(x.v)).join(', '))}">${data.map(x=>`<div class="${x.k===on?'on':''}" data-tip="${esc(x.x+': '+fmt(x.v))}"><b>${fmt(x.v)}</b><i style="height:${Math.max(2,x.v/mx*100)}%"></i></div>`).join('')}</div><div class="cols-x">${data.map(x=>`<span>${esc(x.x)}</span>`).join('')}</div>`}
+// columns that start a little below the lowest value (a round number, said under the chart), so close weeks still look different
+function colsChart(data,on,fmt){const vs=data.map(x=>x.v),mx=Math.max(...vs,1),mn=Math.min(...vs),lo=mn>0&&mx>mn?Math.max(0,Math.floor((mn-(mx-mn)*.4)/10)*10):0;
+ return `<div class="cols" role="img" aria-label="${esc(data.map(x=>x.x+' '+fmt(x.v)).join(', '))}">${data.map(x=>`<div class="${x.k===on?'on':''}" data-tip="${esc(x.x+': '+fmt(x.v))}"><b>${fmt(x.v)}</b><i style="height:${Math.max(2,(x.v-lo)/(mx-lo)*100)}%"></i></div>`).join('')}</div><div class="cols-x">${data.map(x=>`<span>${esc(x.x)}</span>`).join('')}</div>${lo?`<p class="cols-base">Bars start at ${lo}, so the gaps between weeks show.</p>`:''}`}
 // Sleeper-style box score: each slot on one row, one team either side
 function matchupHTML(w,a,b){
  const A=S.MP[w]&&S.MP[w][a],B=S.MP[w]&&S.MP[w][b];if(!A||!B)return '';
