@@ -33,6 +33,7 @@ concurrency:
 jobs:
   post:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     env:
       RECAP_WEBHOOK: ${{ secrets.RECAP_WEBHOOK }}
       MODE: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_run') && 'sunday' || inputs.mode }}
@@ -54,6 +55,13 @@ jobs:
         id: check
         if: steps.when.outputs.go == 'true'
         run: node scripts/post-update.mjs --check
+      # first, so a stuck or failed install leaves nothing recorded and the next run simply tries again
+      - name: Install the browser
+        timeout-minutes: 8
+        if: steps.check.outputs.post == 'true'
+        run: |
+          npm i --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
       # Record it and push that BEFORE posting: if the push fails nothing is posted, so nothing can repeat.
       - name: Record it first
         if: steps.check.outputs.post == 'true'
@@ -65,11 +73,7 @@ jobs:
           git commit -m "Live update posted" || exit 0
           for i in 1 2 3 4 5; do git pull --rebase origin main && git push && exit 0; sleep 10; done
           echo "Couldn't save updates-posted.json, so not posting"; exit 1
-      - name: Install the browser
-        if: steps.check.outputs.post == 'true'
-        run: |
-          npm i --no-save playwright@1.63.0
-          npx playwright install --with-deps chromium
       - name: Post the update
         if: steps.check.outputs.post == 'true'
+        timeout-minutes: 5
         run: node scripts/post-update.mjs --send
