@@ -289,6 +289,24 @@ try {
     await r.pg.click('[data-look="auto"]'); await wait(200);
     check(await r.pg.evaluate(() => !document.documentElement.dataset.theme), 'settings: back to following the device');
     check(r.errs.length === 0, `no page errors ${r.errs.slice(0, 2)}`); await r.ctx.close(); }
+  // 8. mascots: pick one in settings (this device at once), the league's shared picks, name tags, and one theme list everywhere
+  { const r = await open(browser, F0, `http://lab.test/?league=${LID}#week`, { width: 390, height: 844, init: `localStorage.setItem('sll_my_${LID}','3');window.__MASC__=null` });
+    const site = await r.pg.evaluate(() => Object.keys(msThemeList()));
+    const worker = fs.readFileSync('discord/worker.js', 'utf8').match(/const THEMES = \[([^\]]*)\]/)[1].match(/'(\w+)'/g).map(s => s.slice(1, -1));
+    const job = [...fs.readFileSync('scripts/mascot-request.mjs', 'utf8').match(/export const THEMES = \{([^}]*)\}/)[1].matchAll(/(\w+): '/g)].map(m => m[1]);
+    const reg = [...fs.readFileSync('scripts/discord-register.mjs', 'utf8').matchAll(/\['(\w+)', '[^']+'\]/g)].map(m => m[1]).filter(k => k !== 'auto');
+    check(JSON.stringify(site) === JSON.stringify(worker) && JSON.stringify(site) === JSON.stringify(reg) && JSON.stringify(site) === JSON.stringify(job), `mascots: the site, the bot, Discord and the save job share one theme list (${site.length})`);
+    await r.pg.click('#setBtn'); await wait(300);
+    check(await r.pg.locator('#mascTheme').count() === 1 && await r.pg.locator('#mascPrev').count() === 1, 'mascots: settings has your mascot, with a preview');
+    await r.pg.selectOption('#mascTheme', 'skier'); await wait(400);
+    const loc = await r.pg.evaluate(() => { const c = document.querySelector('canvas.scene'), sp = c && sceneSpec(+c.dataset.scene); return { mine: msLookFor(3), names: sp ? [sp.uname, sp.ouname] : null } });
+    check(loc.mine.theme === 'skier' && loc.mine.hand === 'skis', `mascots: picking a theme shows on this device at once (${JSON.stringify(loc.mine)})`);
+    check(loc.names && loc.names[0], `mascots: the cartoon knows whose names to show (${JSON.stringify(loc.names)})`);
+    await r.ctx.close();
+    const F = clone(F0), rost = F[`/v1/league/${LID}/rosters`].find(x => x.roster_id === 5), owner = rost && rost.owner_id;
+    const r2 = await open(browser, F, `http://lab.test/?league=${LID}#week`, { width: 390, height: 844, init: `window.__MASC__=${JSON.stringify({ [LID]: { [owner]: { theme: 'chef', name: 'x' } } })}` });
+    check(await r2.pg.evaluate(() => msLookFor(5).hat) === 'chef', 'mascots: the league’s shared picks dress everyone');
+    check(r2.errs.length === 0, `no page errors ${r2.errs.slice(0, 2)}`); await r2.ctx.close(); }
   // 5. no personal username anywhere in the site
   check(!/doncitrique/i.test(fs.readFileSync('index.html', 'utf8')), 'no personal username in index.html');
 } finally { await browser.close(); }

@@ -705,6 +705,9 @@ body.has-league .hlinks{margin-top:.9rem}
 .asksheet .ask-h b{font:22px var(--disp)}
 @keyframes shUp{from{transform:translateY(40px);opacity:0}}
 @media (prefers-reduced-motion:reduce){.asksheet{animation:none}}
+/* your mascot in settings */
+.masc{display:flex;gap:14px;align-items:flex-start}.masc canvas{flex:none;width:72px;height:auto;image-rendering:pixelated;background:var(--panel);border-radius:12px;border:1px solid var(--line)}
+.masc-c{display:grid;gap:8px;flex:1;min-width:0}.masc-c select,.masc-c input{width:100%}
 /* the scene of the week */
 .scene-f{margin:0}.scene-f canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:var(--r);border:1px solid var(--line);background:#ffd84d}
 .scene-act{display:flex;justify-content:flex-end;margin-top:8px}
@@ -1418,13 +1421,36 @@ function header(){
  <div class="seg"><span class="lbl" id="rsLbl">Roasts for this league</span><div class="chips" role="group" aria-labelledby="rsLbl">${[['std','Standard'],['harsh','Irish harsh']].map(([k,l])=>`<button class="chip" type="button" data-roast="${k}" aria-pressed="${(roastHarsh()?'harsh':'std')===k}">${l}</button>`).join('')}</div><span class="sm">Irish harsh swears. Standard is the default; this only changes it on this device.</span></div>
  <div class="seg"><span class="lbl" id="wtLbl">Weekly theme news</span><div class="chips" role="group" aria-labelledby="wtLbl">${[...WK_REGIONS,['off','Off']].map(([k,l])=>`<button class="chip" type="button" data-wkr="${k}" aria-pressed="${(wktOn()?wkRegion():'off')===k}">${l}</button>`).join('')}</div><span class="sm">Each week gets a look and lines from a news story there, plus one from the NFL. Off brings back the normal look. This only changes it on this device.</span></div>
  <div class="seg"><span class="lbl" id="lookLbl">Light or dark</span><div class="chips" role="group" aria-labelledby="lookLbl">${LOOKS.map(([k,l])=>`<button class="chip" type="button" data-look="${k}" aria-pressed="${(LS.get('look')||'auto')===k}">${l}</button>`).join('')}</div><span class="sm">Auto follows your phone or computer.</span></div>
+ ${S.my?mascotPrefs():''}
  <div class="hrow">${web?'<button class="btn ghost" id="share" type="button">Copy league link</button>':''}<button class="btn ghost" type="button" data-act="install">Add to home screen</button></div>`;
  navBuild();
  $('#nav').hidden=false;$('#tabbar').hidden=false;document.body.classList.add('has-league');openSettings(false);
  const sel=$('#season');if(sel&&[...sel.options].some(o=>o.value===String(L.season)))sel.value=String(L.season);
  $('#foot').hidden=false;
+ mascPreview();
  $('#foot').innerHTML=`<div class="wrap"><nav class="foot-nav" aria-label="All sections">${NAV.map(([k,l])=>`<a href="#${k}">${navLabel(k,l)}</a>`).join('')}<button type="button" data-act="top">Top ↑</button></nav><p class="foot-meta">${esc(L.name)} · ${esc(L.season)} · compiled live from the Sleeper API · league ${esc(L.league_id)}</p><p class="foot-meta foot-credit">Look and weekly-review format borrowed from <a href="https://github.com/JackCronin-JC/big-news-review" target="_blank" rel="noopener">Jack’s Big News Review</a>.</p></div>`;
 }
+// settings: your mascot for the cartoons
+function mascotPrefs(){const cur=msThemeOf(S.my)||'auto';
+ return `<div class="seg masc-seg"><span class="lbl" id="mascLbl">Your mascot in the cartoons</span><div class="masc"><canvas id="mascPrev" width="96" height="162" role="img" aria-label="Your mascot"></canvas><div class="masc-c">
+  <select id="mascTheme" aria-labelledby="mascLbl"><option value="auto">From my team name</option>${Object.entries(MS_THEMES).map(([k,[l]])=>`<option value="${k}"${cur===k?' selected':''}>${esc(l)}</option>`).join('')}</select>
+  <input id="mascNote" type="text" maxlength="80" placeholder="Or ask for something else (a goalkeeper, a snowboarder…)" aria-label="Ask for a different mascot">
+  <button class="btn" type="button" data-act="masc-send">Send to the league</button>
+  <span class="sm" id="mascMsg">Your pick shows on this device straight away. Send it and it’s in everyone’s cartoons and the Discord GIF.</span></div></div></div>`}
+function mascPreview(){const cv=$('#mascPrev');if(!cv||!S||!S.my)return;const c=cv.getContext('2d'),mk=THEME==='weasel'?'weasel':'player';c.clearRect(0,0,cv.width,cv.height);c.imageSmoothingEnabled=false;
+ const m=mascotCanvas(mk,S.T[S.my].team,'down','open',false,false,msLookFor(S.my));c.drawImage(m,0,0,MS_W*3,MS_H*3)}
+// send a mascot request to the league: through the bot (which saves it and says so in Discord), or copy it for the group chat
+async function mascSend(btn){
+ const th=$('#mascTheme').value,note=($('#mascNote').value||'').trim().slice(0,80),t=S.T[S.my],name=msName(S.my),label=th!=='auto'&&MS_THEMES[th]?MS_THEMES[th][0]:'';
+ const msg=$('#mascMsg'),say=x=>{if(msg)msg.textContent=x};
+ if(th==='auto'&&!note){say('Pick a theme or type what you’d like first.');return}
+ const body={league:S.league.league_id,user:t.owner||'',name,theme:th,note};
+ if(BOT&&BOT.url){btn.disabled=true;say('Sending…');
+  try{const r=await fetch(BOT.url.replace(/\/$/,'')+'/mascot',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));
+   if(r.ok&&j.ok){say(note&&th==='auto'?'Sent. Custom ones need drawing first, so it’s on the list; you’ll see it in Discord.':`Sent. Everyone’s cartoons will have your ${label.toLowerCase()} in a minute or two.`);toast('Mascot request sent');return}
+   say(j.error||'The bot didn’t answer. Try again in a minute.')}catch(e){say('Couldn’t reach the bot just now. Try again in a minute.')}finally{btn.disabled=false}return}
+ const text=`🎨 Mascot request from ${name}: ${[label,note].filter(Boolean).join(', ')}`;
+ try{await navigator.clipboard.writeText(text);say('Copied. Paste it in the group chat and it’ll get added.');toast('Copied')}catch(e){say(text)}}
 function openSettings(on){$('#settings').hidden=!on;document.querySelectorAll('#setBtn,#setBtnHero').forEach(b=>b.setAttribute('aria-expanded',String(on)));if(on)openMenu(false);const k=$('#askSheet');if(k){if(on)k.hidden=true;else if(S)askSheet()}}
 // the side menu (opened by the button at the top left, like a chat app's sidebar)
 function openMenu(on){const d=$('#drawer');if(!d||d.hidden===!on)return;d.hidden=!on;$('#sideBtn').setAttribute('aria-expanded',String(on));document.body.style.overflow=on?'hidden':'';
@@ -3291,6 +3317,8 @@ const MS_HATS={
  devil:['k            k','Rk          kR','RRk        kRR',' RRk      kRR '],
  cap:['   kkkkkkkk    ','  kJJJJJJJJk   ',' kJJJJZJJJJJk  ',' kJJJJJJJJJJk  ','kkkkkkkkkkkkkkk','kjjjjjjk       ','kkkkkkk        ']};
 function msHat(g,base,name){
+ if(name==='none')return;
+ if(name==='space'){const cx=15.5,cy=MS_HR+6,r=13.2;for(let y=0;y<MS_H;y++)for(let x=0;x<MS_W;x++){const d=Math.hypot(x-cx,y-cy);if(g[y][x]==='.'&&d>r-1.4&&d<=r+.4)g[y][x]=d>r-.5?'k':((x<cx&&y<cy)?'W':'w')}return}
  if(name==='band'){const y=MS_HR+(base==='weasel'?2:4),[x0,x1]=base==='weasel'?[7,25]:[8,23],col=base==='weasel'?'R':'U';for(let x=x0;x<x1;x++)if(g[y][x]!=='.')g[y][x]=col;msRows(g,x1,y-1,[' '+col,col+col+col,'  '+col]);return}
  const rows=MS_HATS[name];if(!rows)return;const w=Math.max(...rows.map(r=>r.length));msRows(g,MS_TOPX[base]-Math.floor(w/2),MS_HR+(name==='halo'?1:2)-rows.length,rows)}
 function msFaceItem(g,base,name){const o=MS_HR,[[lx,ly],[rx,ry]]=MS_EYES[base];
@@ -3298,58 +3326,127 @@ function msFaceItem(g,base,name){const o=MS_HR,[[lx,ly],[rx,ry]]=MS_EYES[base];
  else if(name==='patch'){msRows(g,rx-1,o+ry-1,['UUU','UUU','UUU']);for(let x=lx-3,i=0;x<rx-1;x++,i++){const y=o+ly-3+(i<3?0:i<8?1:2);if(g[y][x]!=='.')g[y][x]='U'}}
  else if(name==='shades'){if(base==='weasel'){msPut(g,lx-2,o+ly,'kUUUUkkkUUUUk');msPut(g,lx-1,o+ly+1,'UUUU');msPut(g,rx-1,o+ly+1,'UUUU')}else{msPut(g,lx-1,o+ly,'UUUkkUUU');msPut(g,lx-1,o+ly+1,'UUU');msPut(g,rx-1,o+ly+1,'UUU')}msPut(g,lx-1,o+ly,'W')}
  else if(name==='monocle'){msRows(g,rx-1,o+ry-1,['YYYY','Y  Y','Y  Y','YYYY']);for(let i=0;i<5;i++)msPut(g,rx+2,o+ry+3+i,'y')}
- else if(name==='clown')msRows(g,base==='weasel'?14:13,o+(base==='weasel'?8:9),['RRRR','RRRR'])}
-function msBodyItem(g,base,name){const o=MS_HR;for(let y=16;y<29;y++)for(let x=0;x<MS_W;x++){const ch=g[o+y][x];if('Jj'.includes(ch)||(base==='player'&&ch==='Z'&&y<18)){if(name==='stripes')g[o+y][x]=(y>>1)%2?'U':'W';else if(name==='vest')g[o+y][x]=ch==='j'?'w':'W'}}}
+ else if(name==='clown')msRows(g,base==='weasel'?14:13,o+(base==='weasel'?8:9),['RRRR','RRRR']);
+ else if(name==='goggles'){const [x0,x1]=base==='weasel'?[7,25]:[9,23];for(let x=x0;x<x1;x++)if(g[o+ly][x]!=='.')g[o+ly][x]='U';
+  for(const ex of [lx,rx])msRows(g,ex-1,o+ly-1,['kkkk','kOOk','kOWk','kkkk'])}}
+function msBodyItem(g,base,name){const o=MS_HR;for(let y=16;y<29;y++)for(let x=0;x<MS_W;x++){const ch=g[o+y][x];if('Jj'.includes(ch)||(base==='player'&&ch==='Z'&&y<18)){if(name==='suit')g[o+y][x]=ch==='j'?'w':'W';else if(name==='stripes')g[o+y][x]=(y>>1)%2?'U':'W';else if(name==='vest')g[o+y][x]=ch==='j'?'w':'W'}}}
 function msHandItem(g,name,pose){const o=MS_HR;if(pose!=='down')return;
  if(name==='drink')msRows(g,25,o+18,[' kk ','kWWk','kAAk','kAAk','kAAk','kAAk','kkkk']);
  else if(name==='hoe'){for(let y=4;y<41;y++)msPut(g,27,o+y,'kl');msRows(g,24,o+2,['kkkk','kmmmk','kkkkk'])}
+ else if(name==='skis'){msRows(g,25,o+1,[' k k ','kRkRk']);for(let y=3;y<42;y++)msPut(g,25,o+y,'kRkRk')}
+ else if(name==='club'){msRows(g,26,o+6,['kUk','kUk','kUk']);for(let y=9;y<40;y++)msPut(g,27,o+y,'m');msRows(g,26,o+40,['kmmmk','kkkkk'])}
+ else if(name==='surf'){msRows(g,25,o+6,['  kk  ',' kBBk ','kBBBBk']);for(let y=9;y<39;y++)msPut(g,25,o+y,y>12&&y<35?'kBRBBk':'kBBBBk');msRows(g,25,o+39,['kBBBBk',' kBBk ','  kk  '])}
+ else if(name==='guitar'){for(let y=12;y<29;y++)msPut(g,26,o+y,'klk');msRows(g,25,o+10,['kkkkk','kUUUk']);msRows(g,24,o+29,[' kkkkk ','kRRRRRk','kRRkRRk','kRRRRRk',' kRRRk ','  kkk  '])}
  else if(name==='cash')msRows(g,24,o+22,['  kk  ',' kYYk ','kgYgYk','kgYYgk','kgYgYk',' kkkk '])}
 function msFeetItem(g,name){const o=MS_HR;if(name!=='chain')return;[[9,40],[8,41],[7,41],[6,42]].forEach(([x,y])=>msPut(g,x,o+y,'m'));msRows(g,1,o+39,[' kkk ','kUUUk','kUWUk','kUUUk',' kkk '])}
-// what the team name says: at most one hat, one face item, one outfit, one thing in hand and one on the feet
-const MS_LOOK=[['hat','crown',/king|queen|royal|crown|throne|prince|majest|emperor|dynasty|kingdom/],
- ['hat','army',/general|captain|major|colonel|sergeant|admiral|commander|army|navy|soldier|troop|militia|marine|corporal|brigade|battalion/],
- ['hat','hardhat',/cement|mixer|builder|construct|concrete|digger|crane|brick|plumber|truck|demolition|bulldoz/],
- ['hat','chef',/chef|cook|kitchen|bake|bbq|grill|burger|pizza|taco|sauce|spice|nacho|wing/],
- ['hat','cowboy',/cowboy|ranch|rodeo|sheriff|outlaw|saloon|bronco|wrangler|cattle|yeehaw|howdy/],
- ['hat','pirate',/pirate|buccan|ahoy|plunder|jolly|treasure|booty|sail|ship|anchor/],
- ['hat','wizard',/wizard|magic|sorcer|spell|mystic|potion|warlock/],
- ['hat','viking',/viking|norse|valhalla|horn/],
- ['hat','straw',/farm|hoe|tractor|barn|harvest|crop|plough|plow|garden|hay\b|cow\b|sheep|potato|spud|burrow/],
- ['hat','tophat',/gentle|\bsir\b|lord|duke|baron|monocle|classy|posh|fancy|tycoon|money|cash|bank|rich|dollar|stonk|million/],
- ['hat','beanie',/cold|snow|winter|frost|polar|arctic|freez|blizzard/],
- ['hat','grad',/nerd|brain|genius|smart|professor|scholar|college|school|universit|phd|science|data|math|stat|algorithm/],
- ['hat','halo',/angel|saint|holy|heaven|bless|miracle|prayer|hail mary/],
- ['hat','devil',/devil|demon|hell|satan|evil|\bsin\b|wicked|chaos|menace/],
- ['hat','party',/party|fun\b|club|disco|rave|house|fiesta|celebr|craic|banter|vibes/],
- ['hat','band',/gym|jacked|muscle|gains|beast|ninja|karate|kung|sweat|grind/],
- ['face','mask',/robber|thief|thieves|bandit|heist|steal|stolen|crook|burglar|swindl|raid|loot|flops/],
- ['face','patch',/pirate|buccan|booty|\barr\b|patch/],
- ['face','shades',/cool|chill|swag|vibe|\bsun|beach|surf|shades|miami|vegas|\bice\b/],
- ['face','monocle',/monocle|posh|\bsir\b|lord|duke|baron|classy|fancy/],
- ['face','clown',/clown|circus|joke|silly|goof|bozo/],
- ['body','stripes',/prison|jail|convict|inmate|lockup|felon|cell block|penitent|slammer|warden/],
- ['body','vest',/vest|singlet|sleeveless|tank top/],
- ['hand','drink',/gatorade|drink|juice|beer|pint|brew|\bale\b|lager|stout|whiske?y|vodka|wine|cocktail|soda|cola|\btea\b|coffee/],
- ['hand','hoe',/\bhoes?\b|garden|rake|spade|shovel/],
- ['hand','cash',/money|cash|bank|rich|dollar|stonk|million|tycoon/],
- ['feet','chain',/prison|jail|convict|inmate|lockup|felon|slammer|chain/]];
-function msLook(team){const t=String(team||'').toLowerCase(),L={};for(const [slot,item,rx] of MS_LOOK)if(!L[slot]&&rx.test(t))L[slot]=item;
+// outfits: each recolours the shirt (and sometimes the shorts and sleeves) with its own pattern and colours
+const MS_OUT={
+ jersey:null,
+ puffer:{pal:{a:'#e63946',b:'#a8202c',e:'#ececec'},sl:'a',f:(x,y,ch)=>x===15?'e':(y%3===0||ch==='j')?'b':'a'},
+ argyle:{pal:{a:'#2f5f9e',b:'#f2c14e',d:'#9cc3ef'},sl:'a',f:(x,y)=>((x+y)%6===0||(x-y+60)%6===0)?'b':((x+y)%6===3&&(x-y+60)%6===3)?'d':'a'},
+ hawaii:{pal:{a:'#16a99d',b:'#ff5d73',d:'#ffd166'},sl:'a',f:(x,y)=>{const h=(x*7+y*13)%11;return h===0?'b':h===5?'d':'a'}},
+ suit:{pal:{a:'#f4f4f4',b:'#c9ccd2',e:'#c0392b',d:'#2e7fd6'},sl:'a',f:(x,y,ch)=>(x>=10&&x<=12&&y>=18&&y<=19)?(y===18?'e':'d'):ch==='j'?'b':'a'},
+ leather:{pal:{a:'#202027',b:'#45454f',e:'#c9ccd2'},sl:'a',f:(x,y)=>x===16?'e':((x===13||x===18)&&y<23)?'b':'a'},
+ whites:{pal:{a:'#fafafa',b:'#d4d4d4',h:'#2b2b2b'},sl:'a',f:(x,y,ch)=>((x===13||x===18)&&(y===19||y===22||y===25))?'h':ch==='j'?'b':'a'},
+ plaid:{pal:{a:'#c0392b',b:'#4a120c',d:'#e8705f'},sl:'a',f:(x,y)=>(x%3===0&&y%3===0)?'b':(x%3===0||y%3===0)?'d':'a'},
+ coat:{pal:{a:'#7a1f2b',b:'#f2c14e',d:'#f6f6f0'},sl:'a',f:x=>(x===15||x===16)?'d':(x===14||x===17)?'b':'a'},
+ robe:{pal:{a:'#4b2a7b',b:'#f2c14e',d:'#341d57'},sl:'a',pants:'a',f:(x,y,ch)=>((x*5+y*3)%13===0)?'b':ch==='j'?'d':'a'},
+ fur:{pal:{a:'#8b5a2b',b:'#5e3b22',d:'#d8b48a'},sl:'d',f:(x,y)=>y<=17?'d':((x+y*2)%5===0)?'b':'a'},
+ royal:{pal:{a:'#b0182c',b:'#f6f6f0',h:'#141012'},sl:'a',f:(x,y)=>(x===15||x===16||y>=27)?(((x+y)%3===0)?'h':'b'):'a'},
+ gi:{pal:{a:'#16161c',b:'#34343f',e:'#c0392b'},sl:'a',pants:'a',f:(x,y)=>(y===25||y===26)?'e':(x===y-3||x===31-y)?'b':'a'},
+ hivis:{pal:{a:'#ff7f11',b:'#f4f46a',d:'#c75f00'},sl:'a',f:(x,y,ch)=>(y===21||y===25||x===11||x===20)?'b':ch==='j'?'d':'a'},
+ overalls:{pal:{a:'#3d6fb6',b:'#c0392b',d:'#f6f6f0',e:'#f2c14e'},sl:'b',pants:'a',f:(x,y)=>y>=21?((y===21&&(x===11||x===20))?'e':'a'):(x===11||x===20)?'a':((x+y)%2?'b':'d')},
+ stripes:{pal:{a:'#f6f6f0',b:'#16161c'},sl:'a',f:(x,y)=>(y>>1)%2?'b':'a'},
+ burglar:{pal:{a:'#26262e',b:'#3b3b46'},sl:'a',f:(x,y)=>y%2?'b':'a'},
+ brainy:{pal:{a:'#3f7d4f',b:'#f6f6f0',e:'#c0392b',d:'#2c5c39'},sl:'b',f:(x,y)=>((x===15||x===16)&&y<=24)?'e':((x+y)%2===0&&y>18)?'d':'a'},
+ white:{pal:{a:'#ffffff',b:'#dcdcdc'},sl:'a',pants:'a',f:(x,y,ch)=>ch==='j'?'b':'a'},
+ devil:{pal:{a:'#b0182c',b:'#7d1f16',e:'#141012'},sl:'a',f:(x,y,ch)=>(x===15||x===16)?'e':ch==='j'?'b':'a'},
+ tux:{pal:{a:'#16161c',b:'#f6f6f0',e:'#141012',d:'#34343f'},sl:'a',pants:'a',f:(x,y)=>(x>=14&&x<=17)?(y===17?'e':'b'):((x===13||x===18)&&y<23)?'d':'a'},
+ camo:{pal:{a:'#5b6b3a',b:'#3c4826',d:'#8a8f52'},sl:'a',f:(x,y)=>{const h=(x*11+y*7+((x*y)%5))%9;return h<2?'b':h<4?'d':'a'}},
+ dots:{pal:{a:'#ffd23f',b:'#e63946',d:'#2e7fd6',e:'#f6f6f0'},sl:'a',f:(x,y)=>y<=17?'e':(x%4===1&&y%4===1)?'b':(x%4===3&&y%4===3)?'d':'a'},
+ denim:{pal:{a:'#4f7fb8',b:'#36608f',e:'#f2c14e'},sl:'a',f:(x,y)=>(y===18&&x>=12&&x<=19)?'e':x===15?'b':'a'},
+ vest:{pal:{a:'#f6f6f0',b:'#c9ccd2'},sl:null,f:(x,y,ch)=>ch==='j'?'b':'a'}};
+function msOutfit(g,base,name){const O=MS_OUT[name];if(!O)return;const o=MS_HR;
+ for(let y=15;y<29;y++)for(let x=0;x<MS_W;x++){const ch=g[o+y][x];if('Jj'.includes(ch)||(base==='player'&&ch==='Z'&&y<18))g[o+y][x]=O.f(x,y,ch==='Z'?'J':ch)}
+ if(O.pants)for(let y=29;y<34;y++)for(let x=0;x<MS_W;x++)if(g[o+y][x]==='Q')g[o+y][x]=O.pants}
+// a two-digit number on a plain team jersey
+const MS_DIG=['DDD D DD DD DDD','  D  D  D  D  D','DDD  DDDDD  DDD','DDD  DDDD  DDDD','D DD DDDD  D  D','DDDD  DDD  DDDD','DDDD  DDDD DDDD','DDD  D  D  D  D','DDDD DDDDD DDDD','DDDD DDDD  DDDD'];
+function msNumber(g,n){const o=MS_HR,s=String(n).padStart(2,'0');[...s].forEach((d,i)=>{const p=MS_DIG[+d];for(let k=0;k<15;k++)if(p[k]==='D')g[o+19+Math.floor(k/3)][12+i*4+k%3]='D'})}
+// angel wings, behind everything
+function msWings(g){const o=MS_HR,L=['   kk','  kWk',' kWWk','kWWWk','kWWWk','kWWWk',' kWWk','  kWk','   kk'];L.forEach((r,i)=>{for(let j=0;j<r.length;j++){const ch=r[j];if(ch===' ')continue;const y=o+17+i,xl=1+j,xr=MS_W-2-j;if(g[y][xl]==='.')g[y][xl]=ch;if(g[y][xr]==='.')g[y][xr]=ch}})}
+// props: drawn so their grip lands in the right hand; tall ones only when the arms are down
+const msStick=(top,c,len,w)=>{const pad=' '.repeat(Math.max(0,((w||3)-3)>>1));return {rows:[...top,...Array(len).fill(pad+'k'+c+'k')],gx:pad.length+1,gy:top.length+len-2}};
+const MS_PROPS={
+ pan:{rows:[' kkkk ','kmmmmk','kmUUmk','kmUUmk','kmmmmk',' kkkk ','  kk  ','  kk  ','  kk  '],gx:2,gy:7},
+ staff:o=>msStick([' Y ','YYY',' Y '],'l',o?7:16),
+ sceptre:o=>msStick(['kRk','kYk'],'Y',o?6:9),
+ pitchfork:o=>msStick(['R R R','RRRRR','  R  '],'l',o?7:15,5),
+ cane:o=>msStick(['kYk'],'U',o?6:13),
+ katana:{rows:[' k ','kwk','kwk','kwk','kwk','kwk','kwk','kwk','YYY','kUk','kUk'],gx:1,gy:9},
+ cutlass:{rows:['k  ','kwk',' kwk',' kwk',' kwk','  kwk','  kwk','YYYYY','  kUk','  kUk'],gx:3,gy:8},
+ hammer:{rows:['kkkkk','kmmmk','kkkkk',' klk',' klk',' klk',' klk',' klk'],gx:2,gy:6},
+ balloon:{rows:[' kkk ','kRRRk','kRWRk','kRRRk',' kkk ','  k  ','  k  ','  k  ','  k  ','  k  ','  k  '],gx:2,gy:10},
+ book:{rows:['kkkkk','kBBBk','kBWBk','kBBBk','kkkkk'],gx:2,gy:4},
+ drink:{rows:[' kk ','kWWk','kAAk','kAAk','kAAk','kAAk','kkkk'],gx:1,gy:5},
+ cash:{rows:['  kk  ',' kYYk ','kgYgYk','kgYYgk','kgYgYk',' kkkk '],gx:2,gy:4},
+ radio:{rows:['  kkkk  ',' k    k ','kkkkkkkk','kmUmmUmk','kmUmmUmk','kkkkkkkk'],gx:3,gy:1},
+ walkie:{rows:['k  ','k  ','kkk','kUk','kUk','kUk','kkk'],gx:1,gy:5},
+ harp:{rows:['kkkk ','kYYYk','kYwYk','kYwYk','kYwYk','kYYYk','kkkkk'],gx:1,gy:5},
+ shield:{rows:['  kkk  ',' kccck ','kcmmmck','kcmYmck','kcmmmck',' kccck ','  kkk  '],gx:3,gy:4},
+ lasso:{rows:['  kkkk  ',' kc  ck ','kc    ck','kc    ck',' kc  ck ','  kcck  ','   kk   ','   kk   '],gx:3,gy:7},
+ flag:{rows:['kkkkkk','kRWRWk','kWRWRk','kkkkkk','k     ','k     ','k     ','k     ','k     '],gx:0,gy:7},
+ skis:{tall:1},club:{tall:1},surf:{tall:1},guitar:{tall:1},hoe:{tall:1}};
+function msProp(g,name,pose){const o=MS_HR,P=MS_PROPS[name];if(!P)return;
+ if(P.tall){if(pose==='down')msHandItem(g,name,pose);return}
+ if(pose!=='down'&&pose!=='up')return;const p=typeof P==='function'?P(pose==='up'):P,[hx,hy]=pose==='up'?[27,o+8]:[24,o+25];
+ msRows(g,hx-p.gx,hy-p.gy,p.rows)}
+// the themes people can pick: a hat, maybe something on the face, an outfit and a prop
+const MS_THEMES={skier:['Skier',{hat:'beanie',face:'goggles',body:'puffer',hand:'skis'}],golfer:['Golfer',{hat:'cap',body:'argyle',hand:'club'}],surfer:['Surfer',{hat:'none',face:'shades',body:'hawaii',hand:'surf'}],
+ astronaut:['Astronaut',{hat:'space',body:'suit',hand:'flag'}],rockstar:['Rock star',{hat:'none',face:'shades',body:'leather',hand:'guitar'}],chef:['Chef',{hat:'chef',body:'whites',hand:'pan'}],cowboy:['Cowboy',{hat:'cowboy',body:'plaid',hand:'lasso'}],
+ pirate:['Pirate',{hat:'pirate',face:'patch',body:'coat',hand:'cutlass'}],wizard:['Wizard',{hat:'wizard',body:'robe',hand:'staff'}],viking:['Viking',{hat:'viking',body:'fur',hand:'shield'}],royal:['Royalty',{hat:'crown',body:'royal',hand:'sceptre'}],ninja:['Ninja',{hat:'band',face:'mask',body:'gi',hand:'katana'}],
+ builder:['Builder',{hat:'hardhat',body:'hivis',hand:'hammer'}],farmer:['Farmer',{hat:'straw',body:'overalls',hand:'hoe'}],jailbird:['Jailbird',{hat:'cap',body:'stripes',feet:'chain'}],robber:['Robber',{hat:'beanie',face:'mask',body:'burglar',hand:'cash'}],
+ party:['Party animal',{hat:'party',body:'hawaii',hand:'drink'}],brainbox:['Brainbox',{hat:'grad',face:'monocle',body:'brainy',hand:'book'}],angel:['Angel',{hat:'halo',body:'white',hand:'harp',wings:1}],devil:['Devil',{hat:'devil',body:'devil',hand:'pitchfork'}],toff:['Toff',{hat:'tophat',face:'monocle',body:'tux',hand:'cane'}],
+ soldier:['Soldier',{hat:'army',body:'camo',hand:'walkie'}],clown:['Clown',{hat:'party',face:'clown',body:'dots',hand:'balloon'}],cool:['Too cool',{hat:'cap',face:'shades',body:'denim',hand:'radio'}]};
+// what a team (or manager) name says: matching themes stack, the first one filling each slot
+const MS_KEYS=[['royal',/king|queen|royal|crown|throne|prince|majest|emperor|dynasty|kingdom/],['soldier',/general|captain|major|colonel|sergeant|admiral|commander|army|navy|soldier|troop|militia|marine|corporal|brigade|battalion/],
+ ['builder',/cement|mixer|builder|construct|concrete|digger|crane|brick|plumber|truck|demolition|bulldoz/],['chef',/chef|cook|kitchen|bake|bbq|grill|burger|pizza|taco|sauce|spice|nacho|\bwings?\b/],['cowboy',/cowboy|ranch|rodeo|sheriff|outlaw|saloon|bronco|wrangler|cattle|yeehaw|howdy/],
+ ['pirate',/pirate|buccan|ahoy|plunder|jolly|treasure|booty|sail|\bship|anchor|\barr\b/],['wizard',/wizard|magic|sorcer|spell|mystic|potion|warlock/],['viking',/viking|norse|valhalla|horn/],
+ ['farmer',/farm|\bhoes?\b|tractor|barn|harvest|crop|plough|plow|garden|\bhay\b|\bcow\b|sheep|potato|spud|burrow/],['toff',/gentle|\bsir\b|lord|duke|baron|monocle|classy|posh|fancy|tycoon|money|cash|bank|\brich|dollar|stonk|million/],
+ ['brainbox',/nerd|brain|genius|smart|professor|scholar|college|school|universit|phd|science|data|math|stat|algorithm/],['angel',/angel|saint|holy|heaven|bless|miracle|prayer|hail mary/],['devil',/devil|demon|hell|satan|evil|\bsin\b|wicked|chaos|menace/],
+ ['party',/party|\bfun\b|club|disco|rave|house|fiesta|celebr|craic|banter|vibes/],['ninja',/ninja|karate|kung|dojo|samurai/],['robber',/robber|thief|thieves|bandit|heist|steal|stolen|crook|burglar|swindl|raid|loot|flops/],
+ ['jailbird',/prison|jail|convict|inmate|lockup|felon|cell block|penitent|slammer|warden/],['clown',/clown|circus|joke|silly|goof|bozo/],['cool',/\bcool|chill|swag|shades|\bice\b/],
+ ['skier',/\bski|slope|powder|apres|alpine|piste|gnar/],['surfer',/surf|beach|\bwaves?\b|aloha|hawaii|miami/],['golfer',/golf|birdie|caddie|bogey|fairway/],['rockstar',/\brock|metal|guitar|punk|riff/],['astronaut',/space|rocket|astro|\bmoon|mars|galaxy|cosmic|orbit/]];
+function msLook(team,mgr){const L={};const add=src=>{const t=String(src||'').toLowerCase();let hit=false;for(const [k,rx] of MS_KEYS)if(rx.test(t)){hit=true;for(const [s,v] of Object.entries(MS_THEMES[k][1]))if(L[s]==null)L[s]=v}return hit};
+ if(!add(team))add(mgr);const t=String(team||'').toLowerCase();
+ if(!L.hand&&/gatorade|drink|juice|beer|pint|brew|\bale\b|lager|stout|whiske?y|vodka|wine|cocktail|soda|cola|\btea\b|coffee/.test(t))L.hand='drink';
+ if(!L.body&&/vest|singlet|sleeveless|tank top/.test(t))L.body='vest';
  if(!L.hat)L.hat=['cap','beanie','band','cap'][scHue(team)%4];
- const m=t.match(/\b(purple|red|blue|green|black|white|gold|orange|pink|yellow|grey|gray|silver|brown)\b/);L.col=m?m[1]:null;return L}
+ const m=t.match(/\b(purple|red|blue|green|black|white|gold|orange|pink|yellow|grey|gray|silver|brown)\b/);L.col=m?m[1]:null;if(!L.body)L.num=10+scHue(team+'#')%89;return L}
+function msThemeList(){return MS_THEMES}   // for the tests: the bot and the save job keep the same list
+let MASC=null,BOT=null;
+async function loadMascots(){
+ if(window.__MASC__)MASC=window.__MASC__;else if(/^https?:$/.test(location.protocol)){try{const r=await fetch('mascots.json',{cache:'no-cache'});if(r.ok)MASC=await r.json()}catch(e){}}
+ if(window.__BOT__)BOT=window.__BOT__;else if(/^https?:$/.test(location.protocol)){try{const r=await fetch('bot.json',{cache:'no-cache'});if(r.ok)BOT=await r.json()}catch(e){}}
+ if(MASC&&S){rerenderKeep();mascPreview()}}
+function msThemeOf(r){const t=S&&S.T[r];if(!t)return null;const lid=S.league.league_id,loc=r===S.my?LS.get('mascot_'+lid):null;
+ if(loc&&loc.theme)return loc.theme;const sh=MASC&&MASC[lid]&&t.owner&&MASC[lid][t.owner];return sh&&sh.theme||null}
+function msLookFor(r){const t=S&&S.T[r],base=msLook(t?t.team:'',t&&t.hasU?t.mgr:''),th=msThemeOf(r);
+ return th&&MS_THEMES[th]?{...MS_THEMES[th][1],col:base.col,theme:th}:base}
+function msName(r){const t=S&&S.T[r];return t?(t.hasU?t.mgr:t.team):''}
 function msHsl(h,s,l){return `hsl(${h} ${s}% ${l}%)`}
 function msPal(team,L,char){
  const P={...PX_CAST.pal,Q:'#f6f6f0',Z:'#ffffff',v:'#ffcf4a',B:'#7fd3ff',w:'#c9ccd2'},hues={purple:280,red:2,blue:215,green:130,orange:28,pink:330,yellow:52,gold:45,brown:25},h=hues[L.col]!=null?hues[L.col]:scHue(team);
  [P.J,P.j]=L.col==='black'?['#2a2a33','#15151a']:L.col==='white'?['#f2f2f2','#c9ccd2']:['grey','gray','silver'].includes(L.col)?['#9aa3ae','#6b7480']:[msHsl(h,72,48),msHsl(h,72,33)];
- P.A=L.col==='purple'?'#8e44ad':'#f07a1c';
+ P.A=L.col==='purple'?'#8e44ad':'#f07a1c';P.O='#ff9f1a';P.D=['white','yellow','gold','silver','grey','gray'].includes(L.col)?'#14211B':'#ffffff';const OF=MS_OUT[L.body];if(OF)Object.assign(P,OF.pal);
  if(char){for(const k in P){if(k==='E'||k==='H'){P[k]='#ffffff';continue}P[k]=k==='k'?'#0b0b0b':'#3a3a3a'}P.F='#2e2e2e';P.f='#262626';P.C='#4a4a4a';P.J='#333';P.j='#2a2a2a';P.v='#3d3d3d'}
  return P}
 const MS_CACHE=new Map();
-function mascotCanvas(base,team,pose,face,run,char){
- const key=[base,team,pose,face,run?1:0,char?1:0].join('|');if(MS_CACHE.has(key))return MS_CACHE.get(key);
- const g=base==='weasel'?msWeasel():msPlayer(),L=msLook(team);
- if(L.body)msBodyItem(g,base,L.body);
- let [A,Hd]=MS_ARM[base];if(L.body==='vest'&&base==='player')A='v';
- msArms(g,pose||'down',A,Hd);msFace(g,base,face);if(L.face)msFaceItem(g,base,L.face);msHat(g,base,L.hat);if(L.hand)msHandItem(g,L.hand,pose||'down');if(L.feet)msFeetItem(g,L.feet);
+function mascotCanvas(base,team,pose,face,run,char,look){
+ const L=look||msLook(team),key=[base,team,pose,face,run?1:0,char?1:0,JSON.stringify(L)].join('|');if(MS_CACHE.has(key))return MS_CACHE.get(key);
+ const g=base==='weasel'?msWeasel():msPlayer();
+ if(L.wings)msWings(g);if(L.body)msOutfit(g,base,L.body);else if(L.num!=null)msNumber(g,L.num);
+ let [A,Hd]=MS_ARM[base];const OF=MS_OUT[L.body];if(OF&&OF.sl)A=OF.sl;if(L.body==='vest'&&base==='player')A='v';
+ msArms(g,pose||'down',A,Hd);msFace(g,base,face);if(L.face)msFaceItem(g,base,L.face);msHat(g,base,L.hat);if(L.hand)msProp(g,L.hand,pose||'down');if(L.feet)msFeetItem(g,L.feet);
  if(run){for(let y=MS_HR+32;y<MS_HR+42;y++){const row=g[y].slice();for(let x=0;x<MS_W;x++)g[y][x]='.';for(let x=0;x<MS_W;x++){if(row[x]==='.')continue;const nx=x<16?x-1:x+1;if(nx>=0&&nx<MS_W)g[y][nx]=row[x]}}}
  const P=msPal(team,L,char),cv=document.createElement('canvas');cv.width=MS_W;cv.height=MS_H;const c=cv.getContext('2d');
  g.forEach((r,y)=>{let x=0;while(x<MS_W){const ch=r[x];if(!P[ch]){x++;continue}let e=x+1;while(e<MS_W&&r[e]===ch)e++;c.fillStyle=P[ch];c.fillRect(x,y,e-x,1);x=e}});
@@ -3357,9 +3454,10 @@ function mascotCanvas(base,team,pose,face,run,char){
 // stands in for the old bean: feet at (x,y), 134 units tall at s=1, same poses and faces
 function scBean(c,x,y,o){
  o=Object.assign({s:1,sx:1,sy:1,rot:0,face:'open',arms:'down',label:'',run:0,char:false,mk:SC_MK},o);
- const U=134/42,run=o.run?Math.sin(o.run*40)>0:false,cv=mascotCanvas(o.mk,o.label||'',o.arms,o.char?'char':o.face,run,o.char);
+ const U=134/42,run=o.run?Math.sin(o.run*40)>0:false,cv=mascotCanvas(o.mk,o.label||'',o.arms,o.char?'char':o.face,run,o.char,o.look);
  c.save();c.translate(x,y);c.rotate(o.rot);c.scale(o.s*o.sx,o.s*o.sy);c.imageSmoothingEnabled=false;c.drawImage(cv,-15.5*U,-MS_FEET*U,MS_W*U,MS_H*U);c.restore()}
 let SC_MK='player';
+function scName(c,x,name){if(!name)return;c.save();c.font='700 11px Chivo, sans-serif';const t=name.length>16?name.slice(0,15)+'…':name,w=c.measureText(t).width+12,x0=Math.max(2,Math.min(SC_W-w-2,x-w/2));scRR(c,x0,SC_G+3,w,16,8);c.fillStyle='rgba(17,17,17,.82)';c.fill();c.fillStyle='#fff';c.textAlign='left';c.textBaseline='middle';c.fillText(t,x0+6,SC_G+11.5);c.restore()}
 
 /* ---------------- highlight of the week: the week's biggest moment, good or bad, as a zany cartoon ----------------
    Drawn with code on a canvas (nothing stored): the site plays it on the week review, and the recap job
@@ -3387,19 +3485,19 @@ function scDust(c,x,y,k){if(k<=0||k>=1)return;for(let i=0;i<5;i++){const a=Math.
 // props
 function scAnvil(c,x,yb,label){c.save();c.translate(x,yb);c.beginPath();c.moveTo(-26,0);c.lineTo(26,0);c.lineTo(20,-14);c.lineTo(12,-18);c.lineTo(12,-34);c.lineTo(48,-38);c.quadraticCurveTo(40,-50,30,-54);c.lineTo(-44,-54);c.quadraticCurveTo(-60,-50,-62,-40);c.lineTo(-12,-34);c.lineTo(-12,-18);c.lineTo(-20,-14);c.closePath();
  c.fillStyle='#5d6470';c.fill();scInk(c,4);c.fillStyle='#7d8592';c.fillRect(-40,-52,62,5);if(label){const fs=scFit(c,label,'#px Staatliches, Impact, sans-serif',70,18,9);scText(c,label,-6,-44,`${fs}px Staatliches, Impact, sans-serif`,'#fff',SC_INK,3)}c.restore()}
-function scRoller(c,x,t,label,hit){const y=SC_G;c.save();c.translate(x,0);
+function scRoller(c,x,t,label,hit,look,name){const y=SC_G;c.save();c.translate(x,0);
  for(let i=0;i<3;i++){const k=((t*1.4+i/3)%1);scPuff(c,-92-k*30,y-150-k*50,7+k*10,1-k)}
  c.fillStyle='#555';c.fillRect(-98,y-150,12,40);c.beginPath();c.rect(-98,y-150,12,40);scInk(c,3);
  scRR(c,-176,y-150,62,44,6);c.fillStyle='#e0a800';c.fill();scInk(c,4);
  // the winner drives, standing up in an open cab, and celebrates once it's done
- scBean(c,-145,y-112,{s:.62,face:'smug',label,arms:hit?'up':'down',rot:hit?Math.sin(t*12)*.08:0});
+ scBean(c,-145,y-112,{s:.62,face:'smug',label,look,arms:hit?'up':'down',rot:hit?Math.sin(t*12)*.08:0});
  scRR(c,-182,y-136,74,30,6);c.fillStyle='#ffc21a';c.fill();scInk(c,4);
  scRR(c,-190,y-110,150,62,8);c.fillStyle='#ffc21a';c.fill();scInk(c,4);
  if(label){const fs=scFit(c,label,'#px Staatliches, Impact, sans-serif',130,20,9);scText(c,label,-115,y-80,`${fs}px Staatliches, Impact, sans-serif`,SC_INK)}
  c.beginPath();c.arc(-170,y-26,26,0,7);c.fillStyle='#333';c.fill();scInk(c,4);c.beginPath();c.arc(-170,y-26,9,0,7);c.fillStyle='#aaa';c.fill();scInk(c,3);
  c.fillStyle='#8a8f99';c.fillRect(-56,y-78,60,78);c.beginPath();c.rect(-56,y-78,60,78);scInk(c,4);
  for(let i=0;i<4;i++){const yy=y-78+((i*20+t*120)%78);c.beginPath();c.moveTo(-56,yy);c.lineTo(4,yy);scInk(c,2)}
- c.restore()}
+ c.restore();if(name&&x-115>20&&x-115<SC_W-20)scName(c,x-115,name)}
 function scBin(c,x,lid,wob){c.save();c.translate(x,SC_G);c.rotate(wob);
  c.beginPath();c.moveTo(-44,-120);c.lineTo(44,-120);c.lineTo(36,0);c.lineTo(-36,0);c.closePath();c.fillStyle='#2f7d32';c.fill();scInk(c,4);
  for(const lx of [-20,0,20]){c.beginPath();c.moveTo(lx,-106);c.lineTo(lx*.85,-14);scInk(c,2)}
@@ -3439,19 +3537,20 @@ const SCN={
   if(t<hit){const k=scSeg(t,.6,hit);c.fillStyle='rgba(0,0,0,.28)';c.beginPath();c.ellipse(X,SC_G+2,14+50*k,4+6*k,0,0,7);c.fill()}
   let sy=1,sx=1,face=t<.55?'smug':t<1?'worried':'shock',arms=t<1?'phone':'up';
   if(t>=hit){const k=eOut(scSeg(t,hit,hit+.12));sy=scL(1,.2,k);sx=scL(1,1.75,k);face='dizzy';arms='down'}
-  scBean(c,X,SC_G,{s,sx,sy,face,arms,label:sp.team,run:t>=1&&t<hit?t:0});
+  scBean(c,X,SC_G,{s,sx,sy,face,arms,label:sp.team,look:sp.look,run:t>=1&&t<hit?t:0});
   // the opponent watches, then falls about laughing
-  if(sp.oteam){const lol=t>hit+.15;scBean(c,410,SC_G,{s:.95,face:lol?'smug':'open',arms:lol?'up':'down',label:sp.oteam,rot:lol?Math.sin(t*14)*.1:0});if(lol)scText(c,'HA!',456+Math.sin(t*20)*2,78,'26px Staatliches, Impact, sans-serif','#fff',SC_INK,5)}
+  if(sp.oteam){const lol=t>hit+.15;scBean(c,410,SC_G,{s:.95,face:lol?'smug':'open',arms:lol?'up':'down',label:sp.oteam,look:sp.olook,rot:lol?Math.sin(t*14)*.1:0});if(lol)scText(c,'HA!',456+Math.sin(t*20)*2,78,'26px Staatliches, Impact, sans-serif','#fff',SC_INK,5)}
   const top=SC_G-134*s*sy,ay=t<1?-90:t<hit?scL(-60,SC_G-134*s,eIn(scSeg(t,1,hit))):top+(t<hit+.2?Math.sin((t-hit)*40)*3:0);
   scAnvil(c,X+6,ay,sp.num);
   if(t>=hit)scDust(c,X,SC_G,scSeg(t,hit,hit+.7));
   if(t>1.8)scStars(c,X,ay-64,t,46);
+  scName(c,X,sp.uname);if(sp.oteam)scName(c,410,sp.ouname);
   scBurst(c,sp.oteam?332:390,sp.oteam?50:78,sp.oteam?36:48,sp.word,scSeg(t,hit,hit+.3),'#fff')},
  roller(c,t,sp){scBg(c,t,'#8fd3ff','#6cc3ff','#9a9a9a');const X=310,rx=scL(-200,700,scSeg(t,.15,2.8)),hit=rx>X-30;
-  if(!hit){scBean(c,X,SC_G,{s:1.25,face:t<.6?'worried':'shock',arms:t<.6?'down':'up',run:t>.6?t:0,label:sp.team})}
-  else{const peel=scSeg(t,3,3.5);if(peel<=0){scBean(c,X,SC_G,{s:1.25,sx:1.6,sy:.06,face:'dizzy',label:sp.team})}
-   else{const fl=Math.cos((t-3)*9);scBean(c,X,SC_G,{s:1.25,sx:Math.max(.06,Math.abs(fl)),sy:scL(.06,1,eOut(peel)),face:'dizzy',arms:'down',label:sp.team,rot:Math.sin(t*6)*.08})}}
-  scRoller(c,rx,t,sp.other,hit);
+  if(!hit){scBean(c,X,SC_G,{s:1.25,face:t<.6?'worried':'shock',arms:t<.6?'down':'up',run:t>.6?t:0,label:sp.team,look:sp.look})}
+  else{const peel=scSeg(t,3,3.5);if(peel<=0){scBean(c,X,SC_G,{s:1.25,sx:1.6,sy:.06,face:'dizzy',label:sp.team,look:sp.look})}
+   else{const fl=Math.cos((t-3)*9);scBean(c,X,SC_G,{s:1.25,sx:Math.max(.06,Math.abs(fl)),sy:scL(.06,1,eOut(peel)),face:'dizzy',arms:'down',label:sp.team,look:sp.look,rot:Math.sin(t*6)*.08})}}
+  scRoller(c,rx,t,sp.other,hit,sp.olook,sp.ouname);scName(c,X,sp.uname);
   if(hit)scBurst(c,120,70,46,sp.word,scSeg(t,1.55,1.85),'#fff')},
  launch(c,t,sp){scBg(c,t,'#a7e3ff','#8ad6ff','#7ccf5a');const F=250,L=150,hit=2.15,ang=t<hit?-.3:scL(-.3,.3,eOut(scSeg(t,hit,hit+.12)));
   c.beginPath();c.moveTo(F-26,SC_G);c.lineTo(F,SC_G-46);c.lineTo(F+26,SC_G);c.closePath();c.fillStyle='#8a8f99';c.fill();scInk(c,4);
@@ -3459,54 +3558,59 @@ const SCN={
   for(let i=0;i<5;i++){c.beginPath();c.moveTo(-L+20+i*62,-14);c.lineTo(-L+20+i*62,0);scInk(c,2)}scText(c,'BENCH',40,-7,'13px Staatliches, Impact, sans-serif','#fff',SC_INK,3);
   const pts=sp.pts||[];pts.forEach((p,i)=>{const land=.35+i*.33,k=scSeg(t,land-.3,land),yy=t<land?scL(-260,-14-i*18,eIn(k)):-14-i*18;if(t<land-.3)return;scRR(c,L-74,yy-18,56,18,5);c.fillStyle='#fff';c.fill();scInk(c,3);scText(c,p,L-46,yy-9,'700 11px Chivo, sans-serif',SC_INK)});
   {const yy=t<hit?(t<1.8?-400:scL(-300,-14-pts.length*18,eIn(scSeg(t,1.8,hit)))):-14-pts.length*18;scRR(c,L-84,yy-36,76,36,6);c.fillStyle='#5d6470';c.fill();scInk(c,4);scText(c,sp.num,L-46,yy-18,'22px Staatliches, Impact, sans-serif','#fff',SC_INK,3)}
-  if(t<hit)scBean(c,-L+40,-14,{s:.9,face:t<1.6?'smug':'worried',arms:t<1.6?'phone':'down',label:sp.team});
+  if(t<hit)scBean(c,-L+40,-14,{s:.9,face:t<1.6?'smug':'worried',arms:t<1.6?'phone':'down',label:sp.team,look:sp.look});
   c.restore();
-  if(t>=hit){const u=t-hit,x0=F-(L-40)*Math.cos(.3),y0=SC_G-46-(L-40)*Math.sin(.3)-14;const bx=x0-70*u,by=y0-520*u+110*u*u;if(by>-160)scBean(c,bx,by,{s:.9,rot:u*14,face:'shock',arms:'up',label:sp.team,run:t})}
+  if(t>=hit){const u=t-hit,x0=F-(L-40)*Math.cos(.3),y0=SC_G-46-(L-40)*Math.sin(.3)-14;const bx=x0-70*u,by=y0-520*u+110*u*u;if(by>-160)scBean(c,bx,by,{s:.9,rot:u*14,face:'shock',arms:'up',label:sp.team,look:sp.look,run:t})}
   if(t>hit+1.1){const k=scSeg(t,hit+1.1,hit+1.5);scStar(c,F-200,24,6+14*Math.sin(k*Math.PI),'#fff')}
+  scName(c,F-120,sp.uname);
   scBurst(c,292,50,42,sp.word,scSeg(t,hit,hit+.3),'#fff')},
  bin(c,t,sp){scBg(c,t,'#c9f27a','#b3e85b','#9a9a9a');const B=372,kick=1.1,land=1.85,slam=2.0;
   const lid=t<slam?2.1*eOut(scSeg(t,1.25,1.5))*(1-scSeg(t,1.9,slam)):0;
   const wob=t>slam?Math.sin((t-slam)*22)*.12*Math.exp(-(t-slam)*2.2):0;
   scBin(c,B,lid,wob);
-  if(t<kick)scBean(c,170,SC_G,{s:1.15,face:t<.7?'smug':'shock',arms:t<.7?'phone':'up',label:sp.team});
-  else if(t<land){const u=scSeg(t,kick,land),bx=scL(170,B,u),by=scL(SC_G-60,SC_G-190,u)-Math.sin(u*Math.PI)*90;scBean(c,bx,by,{s:1.1,rot:scL(.6,Math.PI,u)+Math.sin(u*Math.PI)*4,face:'shock',arms:'up',label:sp.team,run:t})}
-  else if(t<slam){const k=eIn(scSeg(t,land,slam-.03));scBean(c,B,scL(SC_G-190,SC_G-92,k),{s:1.1,rot:Math.PI,face:'shock',arms:'down',label:sp.team,run:t})}
+  if(t<kick)scBean(c,170,SC_G,{s:1.15,face:t<.7?'smug':'shock',arms:t<.7?'phone':'up',label:sp.team,look:sp.look});
+  else if(t<land){const u=scSeg(t,kick,land),bx=scL(170,B,u),by=scL(SC_G-60,SC_G-190,u)-Math.sin(u*Math.PI)*90;scBean(c,bx,by,{s:1.1,rot:scL(.6,Math.PI,u)+Math.sin(u*Math.PI)*4,face:'shock',arms:'up',label:sp.team,look:sp.look,run:t})}
+  else if(t<slam){const k=eIn(scSeg(t,land,slam-.03));scBean(c,B,scL(SC_G-190,SC_G-92,k),{s:1.1,rot:Math.PI,face:'shock',arms:'down',label:sp.team,look:sp.look,run:t})}
   scBinFront(c,B,wob);
   if(t>slam+.6){c.save();c.translate(B,SC_G);c.rotate(wob);for(const ex of [-10,10]){c.beginPath();c.arc(ex,-124,6,0,7);c.fillStyle='#fff';c.fill();scInk(c,2);c.beginPath();c.arc(ex+2,-124,2.5,0,7);c.fillStyle=SC_INK;c.fill()}c.restore()}
   const ang=t<.8?-1.3:t<kick?scL(-1.3,.55,eIn(scSeg(t,.8,kick))):t<kick+.6?.55:scL(.55,-1.4,scSeg(t,kick+.6,kick+1.3));
   if(t>.7&&t<kick+1.3)scBoot(c,ang,sp.other);
+  scName(c,170,sp.uname);
   scBurst(c,150,70,46,sp.word,scSeg(t,slam,slam+.3),'#fff')},
  zap(c,t,sp){const hit=1.5,fl=t>=hit&&t<hit+.08;scBg(c,t,fl?'#fff':'#3b3366',fl?'#fff':'#463d7a','#5a8a4a');
   const MX=196,WX=420,cx=t<.4?-80:t<1.2?scL(-80,MX,eOut(scSeg(t,.4,1.2))):t<3.2?MX:scL(MX,620,eIn(scSeg(t,3.2,4.2)));
   // the winner snatches the trophy off the stand just as the loser reaches for it
   const grab=eOut(scSeg(t,1.0,1.3)),cupX=scL(316,WX+40,grab),cupY=scL(SC_G-50,SC_G-104,grab),cupS=scL(1,.7,grab);
-  scPedestal(c,316,sp.oteam?'':sp.other);scBean(c,WX,SC_G,{s:.95,face:'smug',arms:t>1.15?'up':'down',label:sp.oteam,rot:t>hit?Math.sin(t*12)*.06:0});scCup(c,cupX,cupY,cupS);
+  scPedestal(c,316,sp.oteam?'':sp.other);scBean(c,WX,SC_G,{s:.95,face:'smug',arms:t>1.15?'up':'down',label:sp.oteam,look:sp.olook,rot:t>hit?Math.sin(t*12)*.06:0});scCup(c,cupX,cupY,cupS);
   const s=1,hy=SC_G-134*s;
-  if(t<hit)scBean(c,MX,SC_G,{s,face:t<1.1?'reach':'worried',arms:'reach',label:sp.team});
-  else{scBean(c,MX,SC_G,{s,face:'char',char:true,arms:'down',label:sp.team});
+  if(t<hit)scBean(c,MX,SC_G,{s,face:t<1.1?'reach':'worried',arms:'reach',label:sp.team,look:sp.look});
+  else{scBean(c,MX,SC_G,{s,face:'char',char:true,arms:'down',label:sp.team,look:sp.look});
    c.fillStyle='#2a2a2a';c.beginPath();for(const [dx,dy] of [[-20,6],[0,-2],[20,6],[-11,-10],[11,-10]])c.arc(MX+dx,hy+dy,13,0,7);c.fill();
    for(let i=0;i<3;i++){const k=((t-hit)*.8+i/3)%1;scPuff(c,MX-10+i*10+Math.sin(k*6)*8,hy-26-k*50,6+k*8,(1-k)*.8)}}
   if(t>=hit&&t<hit+.25)scBolt(c,cx,58,MX,hy+4);
   scCloud(c,cx,34,true,true);
+  scName(c,MX,sp.uname);scName(c,WX,sp.ouname);
   scBurst(c,76,104,38,sp.word,scSeg(t,hit,hit+.3),'#fff')},
  top(c,t,sp){scBg(c,t,'#ffe27a','#ffd23f','#7ccf5a');const X=sp.oteam?180:240,hit=1.3,P=SC_G-30;
   c.fillStyle='#ffc61a';scRR(c,X-58,P,116,30,4);c.fill();scInk(c,4);scText(c,'1',X,P+16,'30px Staatliches, Impact, sans-serif','#fff',SC_INK,4);
-  scBean(c,X,P,{s:.9,face:t<hit?'smug':'open',arms:t<hit?'down':'up',label:sp.team,rot:t>hit?Math.sin(t*10)*.05:0});
+  scBean(c,X,P,{s:.9,face:t<hit?'smug':'open',arms:t<hit?'down':'up',label:sp.team,look:sp.look,rot:t>hit?Math.sin(t*10)*.05:0});
   const hy=P-134*.9,cy=t<.9?-60:t<hit?scL(-60,hy-6,eIn(scSeg(t,.9,hit))):hy-6+(t<hit+.2?Math.sin((t-hit)*40)*2:0);scCrown(c,X,cy);
-  if(sp.oteam){const sad=t>hit+.3;scBean(c,405,SC_G,{s:.9,face:sad?'worried':'open',arms:'down',label:sp.oteam});
+  if(sp.oteam){const sad=t>hit+.3;scBean(c,405,SC_G,{s:.9,face:sad?'worried':'open',arms:'down',label:sp.oteam,look:sp.olook});
    if(sad){const k=scSeg(t,hit+.3,hit+.8);scCloud(c,405,52,false,true);c.strokeStyle='#5bc0eb';c.lineWidth=3;for(let i=0;i<5;i++){const yy=78+((t*160+i*23)%60);if(k>.3){c.beginPath();c.moveTo(381+i*12,yy);c.lineTo(378+i*12,yy+9);c.stroke()}}}}
   if(t>hit)for(let i=0;i<26;i++){const x=(i*73+37)%SC_W,sp2=60+(i*31)%80,y=((t-hit)*sp2+(i*47)%120)-20;if(y>SC_G)continue;c.save();c.translate(x+Math.sin(t*5+i)*8,y);c.rotate(t*4+i);c.fillStyle=['#ff3b30','#2e7fd6','#3fae6a','#ffffff','#8e44ad'][i%5];c.fillRect(-4,-2,8,4);c.restore()}
+  scName(c,X,sp.uname);if(sp.oteam)scName(c,405,sp.ouname);
   scBurst(c,sp.oteam?300:380,sp.oteam?126:54,sp.oteam?36:42,sp.word,scSeg(t,hit,hit+.3),'#fff')},
  upset(c,t,sp){scBg(c,t,'#ffb3c7','#ff99b4','#7ccf5a');const UX=110,FX=290,fire=1.15,hit=1.45,fall=eIn(scSeg(t,1.6,2.1));
   // the favourite: big and smug until the ball lands, then down like a tree
-  scBean(c,FX,SC_G,{s:1.22,face:t<hit?'smug':'dizzy',arms:'down',label:sp.oteam,rot:fall*1.42});
+  scBean(c,FX,SC_G,{s:1.22,face:t<hit?'smug':'dizzy',arms:'down',label:sp.oteam,look:sp.olook,rot:fall*1.42});
   if(t>=2.1)scDust(c,FX+110,SC_G,scSeg(t,2.1,2.8));
   if(t>2.3)scStars(c,FX+150,SC_G-30,t,30);
   // the underdog and the slingshot
-  const cele=t>1.7;scBean(c,UX,SC_G,{s:.85,face:t<fire?'worried':cele?'open':'shock',arms:cele?'up':'reach',label:sp.team,run:cele?t:0});
+  const cele=t>1.7;scBean(c,UX,SC_G,{s:.85,face:t<fire?'worried':cele?'open':'shock',arms:cele?'up':'reach',label:sp.team,look:sp.look,run:cele?t:0});
   if(!cele){const hx=UX+44,hy=SC_G-78,pull=t<fire?scSeg(t,.5,1.0)*14:0;c.beginPath();c.moveTo(hx,hy+26);c.lineTo(hx,hy+8);c.lineTo(hx-8,hy-6);c.moveTo(hx,hy+8);c.lineTo(hx+8,hy-6);scInk(c,5);c.strokeStyle='#a0612a';c.lineWidth=3;c.stroke();
    c.beginPath();c.moveTo(hx-8,hy-6);c.lineTo(hx-pull,hy-2);c.lineTo(hx+8,hy-6);c.lineWidth=2;c.strokeStyle='#c0392b';c.stroke()}
   if(t>=fire&&t<hit){const u=scSeg(t,fire,hit),bx=scL(UX+44,FX-6,u),by=scL(SC_G-80,SC_G-140,u)-Math.sin(u*Math.PI)*60;scBall(c,bx,by,t*16)}
+  scName(c,UX,sp.uname);scName(c,FX,sp.ouname);
   scBurst(c,210,150,34,sp.word,scSeg(t,hit,hit+.3),'#fff')}};
 function drawScene(c,sp,t,scale){SC_MK=sp.mk||'player';c.save();c.setTransform(scale||1,0,0,scale||1,0,0);
  const shake=t>sp.hit&&t<sp.hit+.35?(1-(t-sp.hit)/.35)*6:0;c.save();c.translate(Math.sin(t*93)*shake,Math.cos(t*71)*shake);
@@ -3555,7 +3659,7 @@ function sceneSpec(w,force){
  const HIT={anvil:1.35,top:1.3,bin:2.0,roller:1.55,launch:2.15,zap:1.5,upset:1.45}[pick.k];
  const m=S.MP[w]&&S.MP[w][pick.v],pts=pick.k==='launch'&&m?m.players.filter(p=>!m.starters.includes(p)).map(p=>ptsOf(p,w)).filter(v=>v>0).sort((a,b)=>b-a).slice(0,3).map(v=>fx(v,1)):[];
  const what={anvil:'the lowest score',top:'the top score',bin:'losing to the best team on waivers',roller:'the biggest beating',launch:'the most points left on the bench',zap:'the closest finish',upset:'the biggest upset'}[pick.k];
- return {k:pick.k,w,v:pick.v,o:pick.o,mk:THEME==='weasel'?'weasel':'player',team:T.team,oteam:o?o.team:'',other:pick.k==='bin'?`FREE AGENTS ${wt?fx(wt.tot,1):''}`.trim():o?o.team:'',num,pts,line,word:WORD,tag:`WEEK ${w} · ${TAG}`,hit:HIT,what,
+ return {k:pick.k,w,v:pick.v,o:pick.o,mk:THEME==='weasel'?'weasel':'player',team:T.team,oteam:o?o.team:'',look:msLookFor(pick.v),olook:o?msLookFor(pick.o):null,uname:msName(pick.v),ouname:o?msName(pick.o):'',other:pick.k==='bin'?`FREE AGENTS ${wt?fx(wt.tot,1):''}`.trim():o?o.team:'',num,pts,line,word:WORD,tag:`WEEK ${w} · ${TAG}`,hit:HIT,what,
   alt:`Cartoon of week ${w}’s highlight, ${what}: ${T.team} (${u})${o?` and ${o.team} (${ou})`:''}. ${line}`}}
 function sceneHTML(w){let sp=null;try{sp=sceneSpec(w)}catch(e){console.warn(e)}if(!sp)return '';S._sc=S._sc||{};S._sc[w]=sp;
  return sec('Highlight of the week',`Week ${w}’s highlight: ${esc(sp.what)}.`,`<figure class="scene-f"><canvas class="scene" data-scene="${w}" width="960" height="540" role="img" aria-label="${esc(sp.alt)}"></canvas><figcaption class="scene-act"><button class="btn ghost" type="button" data-act="scene-gif" data-w="${w}">Save as GIF</button></figcaption></figure>`)}
@@ -3787,6 +3891,7 @@ document.addEventListener('click',e=>{
  if(e.target.closest('#setDone')){openSettings(false);return}
  const sh=e.target.closest('[data-share]');if(sh&&S){const c=sh.closest('.game,.yw,figure.meme,.award,section.sec');if(c)shareEl(c);return}
  const sg=e.target.closest('[data-act="scene-gif"]');if(sg&&S){saveSceneGif(+sg.dataset.w,sg);return}
+ const ms=e.target.closest('[data-act="masc-send"]');if(ms&&S){mascSend(ms);return}
  const ac=e.target.closest('[data-act="since-x"],[data-act="ask-later"],[data-act="pickteam"],[data-act="install"]');
  if(ac&&S){const a=ac.dataset.act;if(a==='since-x'){S.sinceOff=true;LS.set('seen_'+S.league.league_id+'_d',null);const x=ac.closest('.since');if(x)x.remove()}else if(a==='ask-later'){S.askLater=true;askSheet()}else if(a==='pickteam'){S.myAsk=true;S.askLater=false;askSheet()}else installApp();return}
  const th=e.target.closest('th[data-tb]');if(th){const t=TB[th.dataset.tb],k=th.dataset.k;const c=t.cols.find(c=>c.k===k);t.sort={k,d:t.sort&&t.sort.k===k?-t.sort.d:(c&&c.num?-1:1)};UI.sort[th.dataset.tb]=t.sort;const tb=$('#tb_'+th.dataset.tb);tb.innerHTML=tblHTML(th.dataset.tb);const zb=tb.closest('.zbox');if(zb)zfit(zb);return}
@@ -3814,7 +3919,7 @@ document.addEventListener('click',e=>{
  if(d.act==='perfect'){UI.wi.swaps=perfectDraft(UI.wi.team);UI.wi.mode='start';render();return}
  if(d.act==='unlock'){UI.sim.locks={};render();return}
 });
-document.addEventListener('change',e=>{const t=e.target;if(t.id==='season'){LS.set('season',t.value);if($('#uname').value.trim())findLeagues(false);return}if(!S)return;
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='mascTheme'&&S){LS.set('mascot_'+S.league.league_id,t.value==='auto'?null:{theme:t.value});mascPreview();rerenderKeep();openSettings(true);return}if(t.id==='season'){LS.set('season',t.value);if($('#uname').value.trim())findLeagues(false);return}if(!S)return;
  const id=t.id;
  if(id==='teamSel'){UI.team=+t.value;render()}
  else if(id==='ownSel'){UI.own=t.value;render()}
@@ -3860,7 +3965,7 @@ $('#idform').addEventListener('submit',e=>{e.preventDefault();const v=$('#lid').
 
 /* ---------------- start ---------------- */
 (async()=>{
- loadGifs();loadWeekThemes();
+ loadGifs();loadWeekThemes();loadMascots();
  $('#uname').value=QS.get('user')||LS.get('user')||'';
  try{STATE=await j(API+'/state/nfl')}catch(e){fail(e);STATE={season:String(new Date().getFullYear())};return}
  const cur=+(STATE.league_season||STATE.season)||new Date().getFullYear();

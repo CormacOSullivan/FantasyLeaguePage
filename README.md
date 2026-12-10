@@ -36,6 +36,7 @@ The GIF and player-list jobs only change data files, so they commit to `main` di
 - `index.html`: the whole app (HTML, CSS and JavaScript in one file)
 - `manifest.webmanifest` and the `icon-*.png` / `favicon-48.png` files: let phones install it as an app
 - `sw.js`: lets the installed app open without a connection, showing the last scores it loaded
+- `mascots.json`: everyone's mascot pick, written by the Mascot request job; `bot.json`: the worker's URL for the site
 - `vendor/gifenc.esm.js`: the MIT-licensed GIF encoder that records the scene of the week
 - `vendor/html-to-image.js`: the MIT-licensed library behind the share buttons' pictures (loaded only when someone shares)
 - `gifs.json`: the Prize review's GIFs, written by the GitHub Action below (don't edit by hand)
@@ -130,6 +131,29 @@ late. So nothing important waits on them any more; they're only backups:
    Interactions Endpoint URL and save (Discord checks it there and then).
 6. **Add it to the server.** On the app's Installation page, use the install link with the
    `applications.commands` scope and pick your server. Type `/update` in the recap channel.
+
+### Mascots (/mascot and the site's settings)
+
+The cartoons' mascots are the pixel weasel (Weasels leagues) or a pixel football player, dressed from each
+team's name (or the manager's name if the team name says nothing): a theme gives a hat, an outfit and a
+prop, like a skier's goggles, puffer jacket and skis. Anyone can pick one of 24 themes:
+
+- **On the site:** Settings → *Your mascot in the cartoons*. The pick shows on that device at once;
+  *Send to the league* saves it for everyone (the cartoons and the Discord GIF) and says so in the channel.
+  There's a box for asking for something that isn't on the list; those are saved as a request for you.
+- **In Discord:** `/mascot sleeper_name:… theme:…` (or `other:…`).
+
+Both go through the same Cloudflare Worker as `/update`, which starts the **Mascot request** job
+(`.github/workflows/mascot.yml`, `scripts/mascot-request.mjs`); it writes `mascots.json` and posts a line
+in the chat. To switch it on, after the /update setup above:
+
+1. Paste the new `discord/worker.js` into the worker again and Deploy.
+2. Run **Set up Discord command** in Actions again (it now registers `/mascot` too).
+3. Put the worker's URL in `bot.json` (`{ "url": "https://weasel-lab.<you>.workers.dev" }`), so the
+   site's *Send to the league* button can reach it. Until then the button copies the request for the group chat.
+
+The worker only takes site requests from the site's own address (`SITE_ORIGIN`, which defaults to the
+repo owner's github.io), and the job only saves mascots for the home league's managers.
 
 ## Credits
 

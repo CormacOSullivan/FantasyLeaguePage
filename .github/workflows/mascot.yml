@@ -1,0 +1,58 @@
+name: Mascot request
+
+# Saves someone's mascot for the weekly cartoons (mascots.json) and says so in the group chat.
+# Started by discord/worker.js: for /mascot in Discord, and for "Send to the league" in the site's settings.
+on:
+  workflow_dispatch:
+    inputs:
+      league: { description: League id (blank for the home league), default: '' }
+      user: { description: Sleeper user id (from the site), default: '' }
+      who: { description: Sleeper name (from Discord), default: '' }
+      theme: { description: A mascot theme, or auto, default: auto }
+      note: { description: Anything else they asked for, default: '' }
+      via: { description: site or discord, default: '' }
+      asked_by: { description: Who typed it in Discord, default: '' }
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mascots
+  cancel-in-progress: false
+
+jobs:
+  save:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      RECAP_WEBHOOK: ${{ secrets.RECAP_WEBHOOK }}
+      IN_LEAGUE: ${{ inputs.league }}
+      IN_USER: ${{ inputs.user }}
+      IN_WHO: ${{ inputs.who }}
+      IN_THEME: ${{ inputs.theme }}
+      IN_NOTE: ${{ inputs.note }}
+      IN_VIA: ${{ inputs.via }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Save the mascot
+        run: node scripts/mascot-request.mjs --save
+        env:
+          SAY_FILE: ${{ runner.temp }}/mascot-say.txt
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add mascots.json
+          if git diff --cached --quiet; then echo "No change"; exit 0; fi
+          git commit -m "Mascot request"
+          git pull --rebase -q origin main
+          git push
+      - name: Say so in the chat
+        run: node scripts/mascot-request.mjs --announce
+        env:
+          SAY_FILE: ${{ runner.temp }}/mascot-say.txt

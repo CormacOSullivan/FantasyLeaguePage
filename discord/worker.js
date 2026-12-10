@@ -1,11 +1,15 @@
-// Weasel Lab's Discord command, as a Cloudflare Worker (free plan). Discord sends the /update command
-// here; this checks it really came from Discord, then starts the "Post live update" job on GitHub,
-// which posts the update into the channel through the recap webhook a minute or two later.
+// Weasel Lab's Discord commands and the website's mascot requests, as a Cloudflare Worker (free plan).
+//   /update   checks it really came from Discord, then starts the "Post live update" job on GitHub,
+//             which posts the update into the channel through the recap webhook a minute or two later.
+//   /mascot   and the "Send to the league" button in the site's settings both start the "Mascot request"
+//             job, which saves the mascot for everyone and says so in the channel.
 //
 // Settings (Cloudflare → the worker → Settings → Variables and Secrets):
 //   DISCORD_PUBLIC_KEY  secret: the app's Public Key from the Discord Developer Portal
 //   GITHUB_TOKEN        secret: a fine-grained token for this repo only, with "Actions: Read and write"
 //   REPO                text:   CormacOSullivan/FantasyLeaguePage
+//   SITE_ORIGIN         text:   (optional) the site's address, e.g. https://cormacosullivan.github.io; only
+//                               pages from there can send mascot requests. Defaults to the REPO owner's github.io.
 const COOLDOWN_MIN = 15;
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json' } });
 const say = (content, mine) => json({ type: 4, data: { content, flags: mine ? 64 : 0, allowed_mentions: { parse: [] } } });   // 64: only the asker sees it
@@ -24,15 +28,47 @@ async function verify(key, sig, msg) {
 }
 const gh = (env, p, init = {}) => fetch(`https://api.github.com/repos/${env.REPO}${p}`, { ...init, headers: { authorization: `Bearer ${env.GITHUB_TOKEN}`, accept: 'application/vnd.github+json', 'user-agent': 'weasel-lab-bot', 'content-type': 'application/json', ...(init.headers || {}) } });
 
+// the mascot themes the site can draw (kept in step with MS_THEMES in index.html; the tests check)
+const THEMES = ['skier', 'golfer', 'surfer', 'astronaut', 'rockstar', 'chef', 'cowboy', 'pirate', 'wizard', 'viking', 'royal', 'ninja', 'builder', 'farmer', 'jailbird', 'robber', 'party', 'brainbox', 'angel', 'devil', 'toff', 'soldier', 'clown', 'cool'];
+const clean = (v, n) => String(v || '').replace(/[\u0000-\u001f<>@`]/g, '').trim().slice(0, n);
+const mascotJob = (env, inputs) => gh(env, '/actions/workflows/mascot.yml/dispatches', { method: 'POST', body: JSON.stringify({ ref: 'main', inputs }) });
+
+// the website's "Send to the league" button
+async function siteMascot(req, env) {
+  const origin = req.headers.get('origin') || '', allowed = (env.SITE_ORIGIN || `https://${String(env.REPO || '').split('/')[0].toLowerCase()}.github.io`).replace(/\/$/, '');
+  const cors = { 'access-control-allow-origin': allowed, 'access-control-allow-methods': 'POST, OPTIONS', 'access-control-allow-headers': 'content-type', vary: 'origin' };
+  const out = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json', ...cors } });
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
+  if (origin.replace(/\/$/, '') !== allowed) return out({ ok: false, error: 'Requests only come from the league site.' }, 403);
+  let b = {}; try { b = await req.json(); } catch (e) { return out({ ok: false, error: 'That request didn’t make sense.' }, 400); }
+  const league = clean(b.league, 24), user = clean(b.user, 24), theme = clean(b.theme, 16).toLowerCase(), note = clean(b.note, 80), name = clean(b.name, 40);
+  if (!/^\d{6,24}$/.test(league) || !/^\d{3,24}$/.test(user)) return out({ ok: false, error: 'Pick your team in settings first.' }, 400);
+  if (theme !== 'auto' && !THEMES.includes(theme)) return out({ ok: false, error: 'That theme isn’t on the list.' }, 400);
+  if (theme === 'auto' && !note) return out({ ok: false, error: 'Pick a theme or say what you’d like.' }, 400);
+  const r = await mascotJob(env, { league, user, who: name, theme, note, via: 'site' });
+  return r.ok ? out({ ok: true }) : out({ ok: false, error: 'Couldn’t save it just now. Try again in a few minutes.' }, 502);
+}
+
 export default {
   async fetch(req, env) {
+    if (new URL(req.url).pathname.replace(/\/$/, '') === '/mascot') return siteMascot(req, env);
     if (req.method !== 'POST') return new Response('Weasel Lab bot is running.');
     const sig = req.headers.get('x-signature-ed25519'), ts = req.headers.get('x-signature-timestamp'), body = await req.text();
     if (!sig || !ts || !(await verify(env.DISCORD_PUBLIC_KEY || '', sig, ts + body))) return new Response('Bad signature', { status: 401 });
     const i = JSON.parse(body);
     if (i.type === 1) return json({ type: 1 });   // Discord checking the endpoint
-    if (i.type !== 2 || !i.data || i.data.name !== 'update') return say('I only know /update.', true);
+    if (i.type !== 2 || !i.data || !['update', 'mascot'].includes(i.data.name)) return say('I know /update and /mascot.', true);
     const who = ((i.member && i.member.user) || i.user || {}).global_name || ((i.member && i.member.user) || i.user || {}).username || '';
+    if (i.data.name === 'mascot') {
+      const opt = k => ((i.data.options || []).find(o => o.name === k) || {}).value || '';
+      const sleeper = clean(opt('sleeper_name'), 40), theme = clean(opt('theme'), 16).toLowerCase() || 'auto', note = clean(opt('other'), 80);
+      if (!sleeper) return say('Add your Sleeper name, so I know whose mascot it is.', true);
+      if (theme !== 'auto' && !THEMES.includes(theme)) return say('That theme isn’t on the list.', true);
+      if (theme === 'auto' && !note) return say('Pick a theme, or say what you’d like in "other".', true);
+      const r = await mascotJob(env, { league: '', user: '', who: sleeper, theme, note, via: 'discord', asked_by: clean(who, 32) });
+      if (!r.ok) return say('Couldn’t save it just now. Try again in a few minutes.', true);
+      return say(`🎨 Got it. ${sleeper}'s mascot will be ${theme === 'auto' ? `"${note}" once it's drawn` : `a ${theme}`}; I'll say here when it's in.`, true);
+    }
     // one update every 15 minutes: look at when the job last ran
     try {
       const r = await gh(env, '/actions/workflows/update.yml/runs?per_page=1');
