@@ -29,7 +29,7 @@
 --ink:light-dark(#14211B,#EAF1EC);--ink-2:light-dark(#5A6560,#9BAAA1);--line:light-dark(#D8DDD8,#25352C);
 --bar:#008300;--axis:light-dark(#C3C9C4,#3A4A40);--gold:light-dark(#C08A22,#D9A441);
 --lk-pos:light-dark(#2a78d6,#3987e5);--lk-neg:light-dark(#e34948,#e66767);
---q-QB:light-dark(#2a78d6,#3987e5);--q-RB:light-dark(#eb6834,#d95926);--q-WR:light-dark(#1baf7a,#199e70);--q-TE:light-dark(#eda100,#c98500);--q-K:light-dark(#e87ba4,#d55181);--q-DEF:#008300;--q-IDP:light-dark(#7a5bd6,#9887ef);
+--q-QB:light-dark(#2a78d6,#3987e5);--q-RB:light-dark(#eb6834,#d95926);--q-WR:light-dark(#1baf7a,#199e70);--q-TE:light-dark(#eda100,#c98500);--q-K:light-dark(#e87ba4,#d55181);--q-DEF:light-dark(#8e44ad,#a385e8);--q-IDP:light-dark(#5e6a7d,#c9ced8);
 /* aliases used by the analysis pages */
 --card:var(--surface);--panel:light-dark(#F2F5F1,#18251E);
 --s1:var(--lk-pos);--s2:light-dark(#eb6834,#d95926);--mut:var(--axis);
@@ -295,7 +295,7 @@ main.wrap{padding-top:26px;padding-bottom:56px}
 .tbl tr.flip td{font-weight:700}
 .tbl tr.sel td{background:var(--panel);font-weight:700}
 .ps{display:inline-block;min-width:34px;text-align:center;font:13px/20px var(--disp);letter-spacing:.03em;border-radius:3px;color:#fff;background:var(--pc,var(--mut));padding:0 4px}
-.ps.QB{--pc:var(--q-QB)}.ps.RB{--pc:var(--q-RB)}.ps.WR{--pc:var(--q-WR)}.ps.TE{--pc:var(--q-TE);color:#14211B}.ps.K{--pc:var(--q-K);color:#14211B}.ps.DEF{--pc:var(--q-DEF)}.ps.IDP{--pc:var(--q-IDP)}
+.ps.QB{--pc:var(--q-QB)}.ps.RB{--pc:var(--q-RB)}.ps.WR{--pc:var(--q-WR)}.ps.TE{--pc:var(--q-TE);color:#14211B}.ps.K{--pc:var(--q-K);color:#14211B}.ps.DEF{--pc:var(--q-DEF);color:light-dark(#fff,#14211B)}.ps.IDP{--pc:var(--q-IDP);color:light-dark(#fff,#14211B)}
 .wl{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:3px;font:13px var(--disp);margin-right:2px;border:1.5px solid}
 .wl.W{background:var(--turf);border-color:var(--turf);color:var(--bg)}.wl.L{color:var(--loss);border-color:var(--loss)}.wl.T{color:var(--ink-2)}
 .up{color:var(--win)}.dn{color:var(--loss)}
