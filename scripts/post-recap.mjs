@@ -1,5 +1,5 @@
 // Posts a week's recap (the week's theme, headline, the main prizes, the best team on waivers, a link,
-// and the scene of the week: a cartoon GIF of the week's biggest disaster, recorded off the site) to the league's group chat
+// and the highlight of the week: a cartoon GIF of the week's biggest moment, good or bad, recorded off the site) to the league's group chat
 // once that NFL week is final. The prizes are read off the site itself (rendered headless), so
 // the chat always says exactly what the site says.
 //
@@ -76,8 +76,10 @@ try {
       tag: (f.querySelector('.prize-tag') || {}).textContent || '', who: (f.querySelector('.prize-who') || {}).textContent || '', stat: (f.querySelector('.prize-stat') || {}).textContent || '' })),
     wt: (d => d ? { head: d.dataset.wtHead || '', stat: d.dataset.wtStat || '' } : null)(document.querySelector('#s-best-team-on-waivers [data-wt]')),
   }));
-  // the scene of the week, recorded as a looping GIF by the site's own code
+  // the highlight of the week, recorded as a looping GIF by the site's own code; the week's projections load
+  // last (they decide whether there was an upset), so let the page go quiet first
   await pg.waitForSelector('canvas.scene', { state: 'attached', timeout: 15000 }).catch(() => {});
+  await pg.waitForLoadState('networkidle', { timeout: 20000 }).catch(() => {}); await pg.waitForTimeout(800);
   recap.scene = await pg.evaluate(w => (window.sceneGifB64 ? window.sceneGifB64(w) : ''), week).catch(e => { console.error('No scene:', e.message); return ''; });
 } finally { await browser.close(); }
 if (!recap || !recap.prizes.length) { console.error('The review had no prizes; not posting.'); process.exit(1); }
@@ -103,7 +105,7 @@ const text = `${head}${B(`🏁 Week ${week} is final`)}${title ? `\n${title}` : 
 const color = T && T.palette && /^#[0-9a-f]{6}$/i.test(T.palette.accent || '') ? parseInt(T.palette.accent.slice(1), 16) : undefined;
 console.log(text);
 const scene = recap.scene ? Buffer.from(recap.scene, 'base64') : null;
-if (scene) console.log(`Scene of the week: ${Math.round(scene.length / 1024)} KB GIF`);
+if (scene) console.log(`Highlight of the week: ${Math.round(scene.length / 1024)} KB GIF`);
 
 // ---- post it
 const post = async (url, body) => { const r = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }); if (!r.ok) throw new Error(`The chat answered ${r.status}: ${(await r.text()).slice(0, 200)}`); };

@@ -51,8 +51,11 @@ The GIF and player-list jobs only change data files, so they commit to `main` di
   webhook URL, `groupme:<bot id>`, or `telegram:<bot token>:<chat id>`. `recap-posted.json` remembers
   which weeks went out. Run "Post weekly recap" by hand with "force" to send the latest week again.
   The post has the main prizes, the week's best team on waivers (the best lineup of players nobody had), and the
-  scene of the week: a cartoon GIF of the week's biggest disaster (anvil, steamroller, catapult, bin or lightning),
-  drawn by the site's own code and recorded by the job, so no pictures are stored. The site plays it at the top of each week review.
+  highlight of the week: a cartoon GIF of the week's biggest moment, good or bad (top score, upset, lowest score,
+  biggest beating, closest finish, bench disaster, or losing to the waiver team), with both teams in it when it was a game.
+  The mascots are the pixel weasel (Weasels leagues) or a pixel football player, dressed from each team's name
+  (a crown, a hard hat, prison stripes…). Drawn by the site's own code and recorded by the job, so no pictures are
+  stored. The site plays it at the top of each week review.
 - `week-themes.json`: each week's theme (one general story and one NFL story, the look, and themed lines).
   The Weasels league has its own (Irish news); every other league picks World, Ireland, UK, USA or Canada
   news in League & settings (World by default), from the shared `regions` themes. Written by scheduled tasks in Claude at 10:30pm Vancouver time on game nights

@@ -218,6 +218,9 @@ try {
     const r = await open(browser, F, `http://lab.test/?league=${LID}#week`, { files: { 'week-themes.json': { [LID]: { 12: T } } } });
     await wait(800); const std = await r.pg.locator('#view').textContent();
     check(!IRISH.test(std), `standard roasts: no Irish-harsh words on the review (${(std.match(IRISH) || [''])[0]})`);
+    const ms = await r.pg.evaluate(() => { const c = document.querySelector('canvas.scene'), sp = c && sceneSpec(+c.dataset.scene); const L = n => JSON.stringify(msLook(n));
+      return { mk: sp && sp.mk, prison: L('Prison FC'), cement: L('Cement Nixer'), gen: L('General Booty Dicker'), drawn: !!mascotCanvas('weasel', 'Prison FC', 'up', 'shock', true, false).width } });
+    check(ms.mk === 'weasel' && /stripes/.test(ms.prison) && /chain/.test(ms.prison) && /hardhat/.test(ms.cement) && /army/.test(ms.gen) && /patch/.test(ms.gen) && ms.drawn, `cartoons: the weasel in a Weasels league, dressed from the team name (${JSON.stringify(ms)})`);
     await r.pg.evaluate(id => { localStorage.setItem('sll_roast_' + id, JSON.stringify('harsh')) }, LID); await r.pg.reload(); await r.pg.waitForSelector('#tabs a', { state: 'attached' }); await wait(1800);
     check(IRISH.test(await r.pg.locator('#view').textContent()), 'Irish harsh: the Irish lines come back');
     check(r.errs.length === 0, `no page errors ${r.errs.slice(0, 2)}`); await r.ctx.close(); }
@@ -247,10 +250,11 @@ try {
     await r.pg.waitForSelector('#s-best-team-on-waivers [data-wt]', { timeout: 20000 }).catch(() => {});
     const wt = await r.pg.evaluate(() => { const d = document.querySelector('#s-best-team-on-waivers [data-wt]'); return d ? { head: d.dataset.wtHead, rows: document.querySelectorAll('#s-best-team-on-waivers .lu tr').length, chip: !!document.querySelector('.jump [data-jump="s-best-team-on-waivers"]') } : null });
     check(!!wt && /Best team on waivers: \d+\.\d\d/.test(wt.head) && wt.rows >= 5 && wt.chip, `review: best team on waivers, with its lineup (${JSON.stringify(wt)})`);
-    const scn = await r.pg.evaluate(async () => { const c = document.querySelector('#s-scene-of-the-week canvas.scene'); if (!c) return null; const w = +c.dataset.scene, cv = document.createElement('canvas'), x = cv.getContext('2d');
-      const all = ['anvil', 'roller', 'launch', 'bin', 'zap'].every(k => { const sp = sceneSpec(w, k); return sp && [0, .8, 1.4, 2.1, 3, 4.4].every(t => drawScene(x, sp, t, 1)) });
+    const scn = await r.pg.evaluate(async () => { const c = document.querySelector('#s-highlight-of-the-week canvas.scene'); if (!c) return null; const w = +c.dataset.scene, cv = document.createElement('canvas'), x = cv.getContext('2d');
+      const all = ['anvil', 'top', 'roller', 'launch', 'bin', 'zap', 'upset'].every(k => { const sp = sceneSpec(w, k); return sp && [0, .8, 1.4, 2.1, 3, 4.4].every(t => drawScene(x, sp, t, 1)) });
       return { all, gif: (await window.sceneGifB64(w)).slice(0, 8), first: document.querySelector('#view>.jump [data-jump]').dataset.jump } });
-    check(!!scn && scn.all && scn.gif === 'R0lGODlh' && scn.first === 's-scene-of-the-week', `review: the scene of the week draws every cartoon and records a GIF (${JSON.stringify(scn)})`);
+    check(!!scn && scn.all && scn.gif === 'R0lGODlh' && scn.first === 's-highlight-of-the-week', `review: the highlight of the week draws every cartoon and records a GIF (${JSON.stringify(scn)})`);
+    check(await r.pg.evaluate(() => sceneSpec(+document.querySelector('canvas.scene').dataset.scene).mk) === 'player', 'cartoons: a football player in other leagues');
     const h0 = await r.pg.evaluate(() => location.hash);
     await touch(r.pg, [[300, 600], [240, 602], [170, 604], [110, 606]]); await wait(700);
     check(await r.pg.evaluate(() => location.hash) === '#next' && h0 === '#week', 'phone: swipe left goes to the next week');
