@@ -1,4 +1,5 @@
-// Posts a week's recap (the week's theme, headline, the main prizes, the best team on waivers, a link) to the league's group chat
+// Posts a week's recap (the week's theme, headline, the main prizes, the best team on waivers, a link,
+// and the scene of the week: a cartoon GIF of the week's biggest disaster, recorded off the site) to the league's group chat
 // once that NFL week is final. The prizes are read off the site itself (rendered headless), so
 // the chat always says exactly what the site says.
 //
@@ -43,7 +44,7 @@ if (process.argv.includes('--mark')) { record(); console.log(`Week ${week} of ${
 const { chromium } = await import('playwright');
 const ROOT = process.cwd();
 const FIX = process.env.FIXTURES ? readJSON(process.env.FIXTURES, null) : null;   // tests only
-const TYPES = { '.html': 'text/html', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
 const browser = await chromium.launch();
 let recap;
 try {
@@ -75,6 +76,9 @@ try {
       tag: (f.querySelector('.prize-tag') || {}).textContent || '', who: (f.querySelector('.prize-who') || {}).textContent || '', stat: (f.querySelector('.prize-stat') || {}).textContent || '' })),
     wt: (d => d ? { head: d.dataset.wtHead || '', stat: d.dataset.wtStat || '' } : null)(document.querySelector('#s-best-team-on-waivers [data-wt]')),
   }));
+  // the scene of the week, recorded as a looping GIF by the site's own code
+  await pg.waitForSelector('canvas.scene', { state: 'attached', timeout: 15000 }).catch(() => {});
+  recap.scene = await pg.evaluate(w => (window.sceneGifB64 ? window.sceneGifB64(w) : ''), week).catch(e => { console.error('No scene:', e.message); return ''; });
 } finally { await browser.close(); }
 if (!recap || !recap.prizes.length) { console.error('The review had no prizes; not posting.'); process.exit(1); }
 
@@ -97,12 +101,21 @@ const head = T ? [B(`🗞️ Week ${week} theme: ${T.name}`), ...(T.news || []).
 const text = `${head}${B(`🏁 Week ${week} is final`)}${title ? `\n${title}` : ''}\n\n${lines.join('\n\n')}\n\nFull review: ${link}`;
 const color = T && T.palette && /^#[0-9a-f]{6}$/i.test(T.palette.accent || '') ? parseInt(T.palette.accent.slice(1), 16) : undefined;
 console.log(text);
+const scene = recap.scene ? Buffer.from(recap.scene, 'base64') : null;
+if (scene) console.log(`Scene of the week: ${Math.round(scene.length / 1024)} KB GIF`);
 
 // ---- post it
 const post = async (url, body) => { const r = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }); if (!r.ok) throw new Error(`The chat answered ${r.status}: ${(await r.text()).slice(0, 200)}`); };
 if (kind === 'discord') {
   const content = text.length > 1900 ? text.slice(0, 1890) + '…' : text;
-  await post(HOOK, { username: 'Weasel Lab', avatar_url: `${SITE}weasel-avatar.png`, content, allowed_mentions: { parse: [] }, embeds: [{ title: T ? `Week ${week} review: ${T.name}` : `Week ${week} review`, url: link, color }] });
+  const payload = { username: 'Weasel Lab', avatar_url: `${SITE}weasel-avatar.png`, content, allowed_mentions: { parse: [] }, embeds: [{ title: T ? `Week ${week} review: ${T.name}` : `Week ${week} review`, url: link, color, ...(scene ? { image: { url: 'attachment://scene.gif' } } : {}) }] };
+  if (scene) {   // the GIF goes up with the message, so nothing is stored anywhere else
+    const fd = new FormData();
+    fd.append('payload_json', JSON.stringify({ ...payload, attachments: [{ id: 0, filename: 'scene.gif' }] }));
+    fd.append('files[0]', new Blob([scene], { type: 'image/gif' }), 'scene.gif');
+    const r = await fetch(HOOK, { method: 'POST', body: fd });
+    if (!r.ok) throw new Error(`The chat answered ${r.status}: ${(await r.text()).slice(0, 200)}`);
+  } else await post(HOOK, payload);
 } else if (kind === 'slack') {
   await post(HOOK, { text: text + (gif ? `\n${gif}` : '') });
 } else if (kind === 'groupme') {
@@ -111,7 +124,8 @@ if (kind === 'discord') {
 } else if (kind === 'telegram') {
   const [, token, chat] = HOOK.split(':').length > 3 ? [null, HOOK.split(':').slice(1, 3).join(':'), HOOK.split(':')[3]] : HOOK.split(':');
   const api = `https://api.telegram.org/bot${token}`;
-  if (gif) await post(`${api}/sendAnimation`, { chat_id: chat, animation: gif });
+  if (scene) { const fd = new FormData(); fd.append('chat_id', chat); fd.append('animation', new Blob([scene], { type: 'image/gif' }), 'scene.gif'); await fetch(`${api}/sendAnimation`, { method: 'POST', body: fd }); }
+  else if (gif) await post(`${api}/sendAnimation`, { chat_id: chat, animation: gif });
   await post(`${api}/sendMessage`, { chat_id: chat, text, disable_web_page_preview: false });
 } else {
   await post(HOOK, { text, gif, link });

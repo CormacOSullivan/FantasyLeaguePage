@@ -54,7 +54,7 @@ if (process.argv.includes('--mark')) {
 const { chromium } = await import('playwright');
 const ROOT = process.cwd();
 const FIX = process.env.FIXTURES ? readJSON(process.env.FIXTURES, null) : null;   // tests only
-const TYPES = { '.html': 'text/html', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
 const browser = await chromium.launch();
 let st;
 try {

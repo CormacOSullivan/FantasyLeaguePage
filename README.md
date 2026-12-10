@@ -36,6 +36,7 @@ The GIF and player-list jobs only change data files, so they commit to `main` di
 - `index.html`: the whole app (HTML, CSS and JavaScript in one file)
 - `manifest.webmanifest` and the `icon-*.png` / `favicon-48.png` files: let phones install it as an app
 - `sw.js`: lets the installed app open without a connection, showing the last scores it loaded
+- `vendor/gifenc.esm.js`: the MIT-licensed GIF encoder that records the scene of the week
 - `vendor/html-to-image.js`: the MIT-licensed library behind the share buttons' pictures (loaded only when someone shares)
 - `gifs.json`: the Prize review's GIFs, written by the GitHub Action below (don't edit by hand)
 - `gif-terms.json`: the GIPHY search terms for each prize; edit these to change the GIFs
@@ -49,7 +50,9 @@ The GIF and player-list jobs only change data files, so they commit to `main` di
   a link to the group chat (see Discord below). Off until you add a `RECAP_WEBHOOK` repository secret: a Discord or Slack
   webhook URL, `groupme:<bot id>`, or `telegram:<bot token>:<chat id>`. `recap-posted.json` remembers
   which weeks went out. Run "Post weekly recap" by hand with "force" to send the latest week again.
-  The post has the main prizes and the week's best team on waivers (the best lineup of players nobody had).
+  The post has the main prizes, the week's best team on waivers (the best lineup of players nobody had), and the
+  scene of the week: a cartoon GIF of the week's biggest disaster (anvil, steamroller, catapult, bin or lightning),
+  drawn by the site's own code and recorded by the job, so no pictures are stored. The site plays it at the top of each week review.
 - `week-themes.json`: each week's theme (one general story and one NFL story, the look, and themed lines).
   The Weasels league has its own (Irish news); every other league picks World, Ireland, UK, USA or Canada
   news in League & settings (World by default), from the shared `regions` themes. Written by scheduled tasks in Claude at 10:30pm Vancouver time on game nights
