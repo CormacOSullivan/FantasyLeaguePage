@@ -3368,7 +3368,12 @@ const MS_OUT={
  vest:{pal:{a:'#f6f6f0',b:'#c9ccd2'},sl:null,f:(x,y,ch)=>ch==='j'?'b':'a'}};
 function msOutfit(g,base,name){const O=MS_OUT[name];if(!O)return;const o=MS_HR;
  for(let y=15;y<29;y++)for(let x=0;x<MS_W;x++){const ch=g[o+y][x];if('Jj'.includes(ch)||(base==='player'&&ch==='Z'&&y<18))g[o+y][x]=O.f(x,y,ch==='Z'?'J':ch)}
- if(O.pants)for(let y=29;y<34;y++)for(let x=0;x<MS_W;x++)if(g[o+y][x]==='Q')g[o+y][x]=O.pants}
+ if(O.pants)for(let y=29;y<34;y++)for(let x=0;x<MS_W;x++)if(g[o+y][x]==='Q')g[o+y][x]=O.pants;
+ if(name==='vest')msVestScoop(g,base)}
+// the vest is cut low, so the chest (and its hair) shows
+function msVestScoop(g,base){const o=MS_HR,skin=base==='weasel'?'F':'v';[4.5,4.5,4,3.5,3,2.5,1.5,.6].forEach((hw,i)=>{const y=o+16+i;
+ for(let x=0;x<MS_W;x++){const ch=g[y][x];if(ch==='.'||ch==='k')continue;const d=Math.abs(x-15);
+  if(d<hw)g[y][x]=((x*7+i*13+(x*i)%3)%5<2)?'L':skin;else if(d<hw+1)g[y][x]='b'}})}
 // a two-digit number on a plain team jersey
 const MS_DIG=['DDD D DD DD DDD','  D  D  D  D  D','DDD  DDDDD  DDD','DDD  DDDD  DDDD','D DD DDDD  D  D','DDDD  DDD  DDDD','DDDD  DDDD DDDD','DDD  D  D  D  D','DDDD DDDDD DDDD','DDDD DDDD  DDDD'];
 function msNumber(g,n){const o=MS_HR,s=String(n).padStart(2,'0');[...s].forEach((d,i)=>{const p=MS_DIG[+d];for(let k=0;k<15;k++)if(p[k]==='D')g[o+19+Math.floor(k/3)][12+i*4+k%3]='D'})}
