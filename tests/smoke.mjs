@@ -234,6 +234,9 @@ try {
     check(chip.top === 56 && chip.cur === ids.at(-1), `phone: section chips stay under the top bar and follow the section (${JSON.stringify(chip)})`);
     await r.pg.evaluate(() => { location.hash = 'week' }); await wait(800);
     check(await r.pg.locator('#view .yw').count() === 1, 'phone: your week on the review too');
+    await r.pg.waitForSelector('#s-best-team-on-waivers [data-wt]', { timeout: 20000 }).catch(() => {});
+    const wt = await r.pg.evaluate(() => { const d = document.querySelector('#s-best-team-on-waivers [data-wt]'); return d ? { head: d.dataset.wtHead, rows: document.querySelectorAll('#s-best-team-on-waivers .lu tr').length, chip: !!document.querySelector('.jump [data-jump="s-best-team-on-waivers"]') } : null });
+    check(!!wt && /Best team on waivers: \d+\.\d\d/.test(wt.head) && wt.rows >= 5 && wt.chip, `review: best team on waivers, with its lineup (${JSON.stringify(wt)})`);
     const h0 = await r.pg.evaluate(() => location.hash);
     await touch(r.pg, [[300, 600], [240, 602], [170, 604], [110, 606]]); await wait(700);
     check(await r.pg.evaluate(() => location.hash) === '#next' && h0 === '#week', 'phone: swipe left goes to the next week');

@@ -1302,7 +1302,7 @@ async function loadStats(){
  if(!ok){status('Full NFL stats unavailable, so player totals only count weeks a player was on a roster in this league.');return}
  S.statsA=outA;S.statsB=outB;S.statMethod=calibrate();
  const st={};for(const w in outA){st[w]={};const ids=new Set([...Object.keys(outA[w]),...Object.keys(outB[w])]);for(const id of ids){const v=pickAB(outA[w],outB[w],id);if(v)st[w][id]=v}}
- S.stats=st;S._agg=null;S._dr=null;finalizeProj();
+ S.stats=st;S._agg=null;S._dr=null;S._wt=null;finalizeProj();
  const bad=Object.keys(S.statMethod).filter(p=>S.statMethod[p]==='X');
  status(bad.length?`Full NFL stats didn’t match your league’s scoring for ${bad.join(', ')}, so those only count weeks on a roster here.`:'');
  if(['players','draft','whatif','week','next','teams','playoffs','standings'].includes(UI.tab))render();
@@ -1993,6 +1993,24 @@ function vStandings(){
  h+=secF(T.h2h,'Actual results between every pair this season (row team’s record)',Q.h2h);
  return h;
 }
+// the best team on waivers: the best legal lineup from players nobody in the league had that week
+function waiverTeam(w){
+ const st=S.stats&&S.stats[w];if(!st)return null;S._wt=S._wt||{};if(w in S._wt)return S._wt[w];
+ const own=new Set();for(const r of S.rids){const m=S.MP[w]&&S.MP[w][r];if(m)for(const p of [...(m.players||[]),...(m.starters||[])])own.add(String(p))}
+ if(!own.size)return S._wt[w]=null;
+ const items=Object.entries(st).filter(([p,v])=>v>0&&!own.has(p)&&pinfo(p).pos).map(([p,v])=>({p,s:v,e:elig(p)}));
+ const o=items.length?optimalPick(items):null;return S._wt[w]=o&&o.picks.length?o:null}
+function waiverTeamHTML(w,d){
+ const o=waiverTeam(w);if(!o)return '';
+ const N=d.R.length,sc=d.R.map(r=>d.team[r].sc),beat=sc.filter(v=>v<o.tot).length,place=1+sc.filter(v=>v>o.tot).length,low=d.order.at(-1);
+ const best=[...o.picks].sort((a,b)=>b.s-a.s)[0],bi=pinfo(best.p),nowOn=p=>S.rids.find(r=>((S.T[r].r||{}).players||[]).includes(p));
+ const later=o.picks.map(x=>nowOn(x.p)).filter(r=>r!=null).length;
+ const line=place===1?`The top score of week ${w}. Nobody in the league beat the scrap heap.`:beat===0?`Lower than every team in the league: the wire was picked clean this week.`:`The ${ordn(place)}-best score of week ${w}, beating ${beat} of ${N} teams.`;
+ const roast=beat&&d.team[low].sc<o.tot?`${tname(low)} lost to a team nobody wanted.`:'';
+ const star=`Top free agent: ${pname(best.p)} (${bi.pos}${bi.team?', '+bi.team:''}), ${fx(best.s,2)}.`;
+ const rows=o.picks.map(x=>{const i=pinfo(x.p),r=nowOn(x.p);return `<tr><td>${esc(SLOT_LABEL[x.slot]||x.slot)}</td><td>${psChip(i.pos)} ${esc(pname(x.p))}${i.team?` <small class="sm">${esc(i.team)}</small>`:''}${r!=null?`<br><small class="sm">Now on ${esc(tname(r))}${r===S.my?' (yours)':''}</small>`:''}</td><td class="n">${fx(x.s,2)}</td></tr>`}).join('');
+ return sec('Best team on waivers',`The best legal lineup from players nobody in the league had in week ${w}, in your league’s starting spots and scoring.`,
+  `<div class="dgrid"><div class="dcard" data-wt data-wt-head="${esc(`Best team on waivers: ${fx(o.tot,2)}`)}" data-wt-stat="${esc([line,star,roast].filter(Boolean).join(' '))}"><div class="tile" style="border:0;padding:0"><div class="v">${fx(o.tot,2)}</div><div class="k">points from free agents</div></div><p class="mt8">${esc(line)}</p><p class="sm">${esc(star)}${later?` ${later===1?'One of them has':`${later} of them have`} been picked up since.`:''}</p>${roast?`<p><b>${esc(roast)}</b></p>`:''}</div><div class="dcard"><h3>The lineup</h3><table class="lu"><tbody>${rows}</tbody></table></div></div>`)}
 function lineupRows(w,r){const m=S.MP[w][r];if(!m)return '';
  const st=m.starters.map((p,i)=>`<tr><td>${esc(SLOT_LABEL[S.slots[i]]||S.slots[i]||'')}</td><td>${p&&p!=='0'?`${psChip(pinfo(p).pos)} ${esc(pname(p))}`:'<span class="sm">Empty</span>'}</td><td class="n">${fx(m.sp[i]!=null?m.sp[i]:ptsOf(p,w))}</td></tr>`).join('');
  const bench=m.players.filter(p=>!m.starters.includes(p)).sort((a,b)=>ptsOf(b,w)-ptsOf(a,w));
@@ -2671,7 +2689,7 @@ function vWeek(){
  if(TW&&Array.isArray(TW.news))s.unshift(...TW.news.slice(0,2).filter(x=>cleanLine(x.line)).map(x=>`${x.kind==='nfl'?'🏈':'📰'} ${x.line}`));
  HERO={kicker:`${S.league.name} · Week ${w}${d.isPO?' · Playoffs':''} · ${S.league.season} Season · ${S.N}-Team ${scoringLabel()}`,title,intro:s.join(' '),
   links:weeks.map(v=>`<a class="hlink" href="#week-${v}" ${v===w?'aria-current="page"':''}>Week ${v}</a>`).join('')+(S.curWeek&&!S.complete?`<a class="hlink" href="#next">Week ${S.curWeek} ${wkLive(S.curWeek)?'(live)':'preview'} →</a>`:''),linksLabel:'Review weeks'};
- let h=jump([['s-prize-review','Prizes'],['s-the-team-sheet','Awards'],['s-the-big-stories','Stories'],['s-the-results','Results'],['s-the-table','Table'],['s-what-the-bench-cost','Bench'],['s-the-wire','Pickups'],d.tx.some(t=>t.type==='trade')?['s-trade-talk','Trade talk']:null]);
+ let h=jump([['s-prize-review','Prizes'],['s-the-team-sheet','Awards'],['s-the-big-stories','Stories'],['s-the-results','Results'],['s-the-table','Table'],['s-what-the-bench-cost','Bench'],['s-the-wire','Pickups'],waiverTeam(w)?['s-best-team-on-waivers','Waiver team']:null,d.tx.some(t=>t.type==='trade')?['s-trade-talk','Trade talk']:null]);
  h+=sinceHTML()+ywReview(w,d);
  const bv2=[...bv].sort((a,b)=>b-a),bRank=bv2.indexOf(d.benchTot)+1;
  h+=`<div class="kpis">${bestS?kpi(fx(bestS.s,2),`${esc(shortName(bestS.p))}, for ${esc(n(bestS.r))}`,`the best start of the week${d.sheet.find(x=>x.best===bestS&&x.seasonHigh)?', a season high at the position':''}`):''}
@@ -2734,6 +2752,8 @@ function vWeek(){
  // pickups
  {const adds=[];for(const t of d.tx){if(t.type!=='waiver'&&t.type!=='free_agent')continue;for(const [p,r] of Object.entries(t.adds||{})){const e=S.pp[p]&&S.pp[p][w];adds.push({p,r,n:pname(p),pos:pinfo(p).pos,bid:t.settings&&t.settings.waiver_bid,pts:e&&e.rid===r?e.pts:0,st:!!(e&&e.rid===r&&e.st),type:t.type})}}
   h+=secF('The wire',`Players added off waivers or free agency during week ${w}, and what they did for their new team that week.`,adds.length?tbl('wkadd',[{k:'n',l:'Player',f:(v,x)=>`${psChip(x.pos)} ${esc(v)}`},{k:'r',l:'Added by',f:v=>esc(n(v)),s:x=>n(x.r)},{k:'bid',l:'Bid',num:true,f:(v,x)=>x.type==='free_agent'?'FA':v==null?'–':'$'+v},{k:'pts',l:`Week ${w}`,num:true,f:(v,x)=>`${fx(v,2)} <small>${x.st?'started':'bench'}</small>`}],adds,{k:'pts',d:-1}):'<p class="sm">No pickups this week. Too lazy, or too proud.</p>')}
+ // the best team on waivers
+ h+=waiverTeamHTML(w,d);
  // trades
  // trades made this week (the running ledger lives on the Economy page)
  {const fresh=d.tx.filter(t=>t.type==='trade');if(fresh.length)h+=sec('Trade talk',`Week ${w}’s trades.`,txList(fresh))}

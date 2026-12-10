@@ -49,6 +49,7 @@ The GIF and player-list jobs only change data files, so they commit to `main` di
   a link to the group chat (see Discord below). Off until you add a `RECAP_WEBHOOK` repository secret: a Discord or Slack
   webhook URL, `groupme:<bot id>`, or `telegram:<bot token>:<chat id>`. `recap-posted.json` remembers
   which weeks went out. Run "Post weekly recap" by hand with "force" to send the latest week again.
+  The post has the main prizes and the week's best team on waivers (the best lineup of players nobody had).
 - `week-themes.json`: each week's theme (one general story and one NFL story, the look, and themed lines).
   The Weasels league has its own (Irish news); every other league picks World, Ireland, UK, USA or Canada
   news in League & settings (World by default), from the shared `regions` themes. Written by scheduled tasks in Claude at 10:30pm Vancouver time on game nights

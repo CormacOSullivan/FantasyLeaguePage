@@ -1,4 +1,4 @@
-// Posts a week's recap (the week's theme, headline, the main prizes, a link) to the league's group chat
+// Posts a week's recap (the week's theme, headline, the main prizes, the best team on waivers, a link) to the league's group chat
 // once that NFL week is final. The prizes are read off the site itself (rendered headless), so
 // the chat always says exactly what the site says.
 //
@@ -66,11 +66,14 @@ try {
   // the weekly theme loads a moment later and re-draws the review with its lines; wait for it if this week has one
   const themed = !!((readJSON('week-themes.json', {})[String(home.id)] || {})[String(week)]);
   if (themed) { await pg.waitForSelector('.hero.wkt', { timeout: 15000 }).catch(() => {}); await pg.waitForTimeout(500); }
+  // the best team on waivers needs the full NFL stats, which load a few seconds after the page
+  await pg.waitForSelector('#s-best-team-on-waivers [data-wt]', { timeout: 45000 }).catch(() => {});
   recap = await pg.evaluate(() => ({
     league: (document.querySelector('#heroBody .kicker') || {}).textContent || '',
     title: (document.querySelector('#heroBody h1') || {}).textContent || '',
     prizes: [...document.querySelectorAll('#s-prize-review figure.meme')].map(m => [m.dataset.gs, m.querySelector('figcaption')]).filter(([, f]) => f).map(([id, f]) => ({ id,
       tag: (f.querySelector('.prize-tag') || {}).textContent || '', who: (f.querySelector('.prize-who') || {}).textContent || '', stat: (f.querySelector('.prize-stat') || {}).textContent || '' })),
+    wt: (d => d ? { head: d.dataset.wtHead || '', stat: d.dataset.wtStat || '' } : null)(document.querySelector('#s-best-team-on-waivers [data-wt]')),
   }));
 } finally { await browser.close(); }
 if (!recap || !recap.prizes.length) { console.error('The review had no prizes; not posting.'); process.exit(1); }
@@ -85,6 +88,8 @@ const B = t => kind === 'discord' ? `**${t}**` : kind === 'slack' ? `*${t}*` : t
 // each prize gets its own little block: the prize and who won it in bold, the numbers and the joke underneath
 const main = MAIN.map(id => recap.prizes.find(p => p.id === id)).filter(Boolean);
 const lines = (main.length ? main : recap.prizes.slice(0, 4)).map(p => `${B(`${sq(p.tag)}: ${sq(p.who)}`)}\n${sq(p.stat)}`);
+// then the best lineup nobody had: free agents only
+if (recap.wt && recap.wt.head) lines.push(`${B(`🗑️ ${sq(recap.wt.head)}`)}\n${sq(recap.wt.stat)}`);
 // the week's theme on top: its name and the two news one-liners (swear-free only, like the site's default)
 const themes = readJSON('week-themes.json', {}), T = (themes[String(home.id)] || {})[String(week)] || null;
 const SWEAR = /\b(shite|bollocks|bollocksed|bellend|wankers?|gobshites?|arse|arses|arseways|bastards?|piss|pissing)\b/i;
