@@ -54,7 +54,7 @@ The GIF and player-list jobs only change data files, so they commit to `main` di
   The post has the main prizes, the week's best team on waivers (the best lineup of players nobody had), and the
   highlight of the week: a cartoon GIF of the week's biggest moment, good or bad (top score, upset, lowest score,
   biggest beating, closest finish, bench disaster, or losing to the waiver team), with both teams in it when it was a game.
-  The mascots are the pixel weasel (Weasels leagues) or a pixel football player, dressed from each team's name
+  The mascots are a cartoon weasel (Weasels leagues) or a cartoon football player, dressed from each team's name
   (a crown, a hard hat, prison stripes…). Drawn by the site's own code and recorded by the job, so no pictures are
   stored. The site plays it at the top of each week review.
 - `week-themes.json`: each week's theme (one general story and one NFL story, the look, and themed lines).
@@ -134,7 +134,7 @@ late. So nothing important waits on them any more; they're only backups:
 
 ### Mascots (/mascot and the site's settings)
 
-The cartoons' mascots are the pixel weasel (Weasels leagues) or a pixel football player, dressed from each
+The cartoons' mascots are a cartoon weasel (Weasels leagues) or a cartoon football player, dressed from each
 team's name (or the manager's name if the team name says nothing): a theme gives a hat, an outfit and a
 prop, like a skier's goggles, puffer jacket and skis. Anyone can pick one of 24 themes:
 

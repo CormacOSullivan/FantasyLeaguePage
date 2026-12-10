@@ -219,8 +219,11 @@ try {
     await wait(800); const std = await r.pg.locator('#view').textContent();
     check(!IRISH.test(std), `standard roasts: no Irish-harsh words on the review (${(std.match(IRISH) || [''])[0]})`);
     const ms = await r.pg.evaluate(() => { const c = document.querySelector('canvas.scene'), sp = c && sceneSpec(+c.dataset.scene); const L = n => JSON.stringify(msLook(n));
-      return { mk: sp && sp.mk, prison: L('Prison FC'), cement: L('Cement Nixer'), gen: L('General Booty Dicker'), drawn: !!mascotCanvas('weasel', 'Prison FC', 'up', 'shock', true, false).width } });
-    check(ms.mk === 'weasel' && /stripes/.test(ms.prison) && /chain/.test(ms.prison) && /hardhat/.test(ms.cement) && /army/.test(ms.gen) && /patch/.test(ms.gen) && ms.drawn, `cartoons: the weasel in a Weasels league, dressed from the team name (${JSON.stringify(ms)})`);
+      return { mk: sp && sp.mk, prison: L('Prison FC'), cement: L('Cement Nixer'), gen: L('General Booty Dicker'), drawn: (() => { const cv = document.createElement('canvas'); cv.width = 160; cv.height = 220; const c = cv.getContext('2d');
+        scBean(c, 80, 200, { mk: 'weasel', label: 'Prison FC', arms: 'up', face: 'shock', run: .3 }); const d = c.getImageData(0, 0, 160, 220).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i]) n++; return n > 3000 })(),
+      every: Object.entries(msThemeList()).every(([k, t]) => { try { const c = document.createElement('canvas').getContext('2d');
+        for (const mk of ['weasel', 'player']) for (const arms of ['down', 'up', 'phone', 'reach']) for (const face of ['open', 'smug', 'worried', 'shock', 'dizzy']) scBean(c, 80, 200, { mk, look: { ...t[1] }, arms, face, char: face === 'dizzy' && arms === 'up' }); return true } catch (e) { return false } }) } });
+    check(ms.mk === 'weasel' && /stripes/.test(ms.prison) && /chain/.test(ms.prison) && /hardhat/.test(ms.cement) && /army/.test(ms.gen) && /patch/.test(ms.gen) && ms.drawn && ms.every, `cartoons: the weasel in a Weasels league, dressed from the team name, every theme draws in every pose (${JSON.stringify(ms)})`);
     await r.pg.evaluate(id => { localStorage.setItem('sll_roast_' + id, JSON.stringify('harsh')) }, LID); await r.pg.reload(); await r.pg.waitForSelector('#tabs a', { state: 'attached' }); await wait(1800);
     check(IRISH.test(await r.pg.locator('#view').textContent()), 'Irish harsh: the Irish lines come back');
     check(r.errs.length === 0, `no page errors ${r.errs.slice(0, 2)}`); await r.ctx.close(); }
