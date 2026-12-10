@@ -96,7 +96,8 @@ const lines = (main.length ? main : recap.prizes.slice(0, 4)).map(p => `${B(`${s
 if (recap.wt && recap.wt.head) lines.push(`${B(`🗑️ ${sq(recap.wt.head)}`)}\n${sq(recap.wt.stat)}`);
 // the week's theme on top: its name and the two news one-liners (swear-free only, like the site's default)
 const themes = readJSON('week-themes.json', {}), T = (themes[String(home.id)] || {})[String(week)] || null;
-const SWEAR = /\b(shite|bollocks|bollocksed|bellend|wankers?|gobshites?|arse|arses|arseways|bastards?|piss|pissing)\b/i;
+// the same Standard filter as the site: no swears and no Irish insults in the chat
+const SWEAR = /\b(shite|bollocks(ed)?|bellends?|wankers?|gobshites?|arses?|arseways|bastards?|piss(ing|ed)?|muppets?|clowns?|chancers?|banjaxed|eejits?|feck(ing)?|ya|yer)\b|\bah here\b|\bstate of (ya|you)\b/i;
 const head = T ? [B(`🗞️ Week ${week} theme: ${T.name}`), ...(T.news || []).filter(x => x && x.line && !SWEAR.test(x.line)).map(x => `${x.kind === 'nfl' ? '🏈' : '📰'} ${x.line}`)].join('\n') + '\n\n' : '';
 const text = `${head}${B(`🏁 Week ${week} is final`)}${title ? `\n${title}` : ''}\n\n${lines.join('\n\n')}\n\nFull review: ${link}`;
 const color = T && T.palette && /^#[0-9a-f]{6}$/i.test(T.palette.accent || '') ? parseInt(T.palette.accent.slice(1), 16) : undefined;

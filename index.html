@@ -1739,7 +1739,7 @@ const PRIZE_LINES={
   heart:['Pathetic, but close','So close, still a loss','That one’ll haunt you','Lost a coin flip','Close only counts in horseshoes'],
   blow:['Call the coroner','Humiliated in front of the whole league','Pack it in','Somebody check for a pulse','Over by halftime'],
   robbed:['The universe hates you','Good score, wrong week','Fate is laughing at you','Robbed blind','Unlucky, but still a loser'],
-  thief:['Fraud alert','Won with that? Fraud.','Don’t you dare celebrate','Daylight robbery','Chancer of the week'],
+  thief:['Fraud alert','Won with that? Fraud.','Don’t you dare celebrate','Daylight robbery','Pickpocket of the week'],
   carried:['Carrying dead weight','One player and a bus full of passengers','Give that player your share of the prize','Dragged over the line'],
   brain:['Even a broken clock','Perfect lineup? Who are you?','Don’t get used to it','Blind luck in a lab coat'],
   wire:['Saved from yourself','Dumpster-dived and found gold','Found treasure in the bin','Fixing your own draft, one week at a time']},
@@ -1830,8 +1830,9 @@ const AWARD_LINES={
   steal:['Lucky pick, ya chancer.','Even a clown gets one right.','Drafted by a genius. Or by accident.'],bust:['Drafted with confidence, played like shite.','Should be refunded. So should the manager.','A wasted pick and a wasted season.'],
   ghost:['Zero after zero, and you kept starting them, ya muppet.','Started every week by a clown.','Started like a starter, scored like a ghost.']}};
 const roastHarsh=()=>{const v=S&&LS.get('roast_'+S.league.league_id);return v==='harsh'};   // Standard unless switched on in settings
-// in Standard, themed lines with swearing are skipped (the weekly themes are written Irish harsh)
-const SWEAR=/\b(shite|bollocks|bollocksed|bellend|wankers?|gobshites?|arse|arses|arseways|bastards?|piss|pissing)\b/i;
+// in Standard, themed lines with any Irish-harsh word are skipped (the weekly themes are written Irish harsh):
+// the swears and the Irish insults alike, so "ya muppet", "ya chancer" and "ah here" only show in Irish harsh
+const SWEAR=/\b(shite|bollocks(ed)?|bellends?|wankers?|gobshites?|arses?|arseways|bastards?|piss(ing|ed)?|muppets?|clowns?|chancers?|banjaxed|eejits?|feck(ing)?|ya|yer)\b|\bah here\b|\bstate of (ya|you)\b/i;
 const cleanLine=t=>roastHarsh()||!SWEAR.test(t||'');
 const roastSet=P=>roastHarsh()?P.harsh:P.std;
 const roast=(pool,...key)=>pool[hashStr(key.join('|'))%pool.length];

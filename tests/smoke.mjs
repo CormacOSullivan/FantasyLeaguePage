@@ -211,6 +211,16 @@ try {
     check((await pg.innerText('#pgSub')).includes('Weasels'), 'bare link opens the home league');
     check(await pg.locator('.myask').count() === 1 && await pg.evaluate(() => !localStorage.getItem('sll_user')), 'bare link does not pick a team for the visitor');
     check(errs.length === 0, `no page errors ${errs.slice(0, 2)}`); await ctx.close(); }
+  // 5b. Standard roasts: the review keeps the theme's clean lines and drops every Irish-harsh one; Irish harsh shows them
+  { const theme = JSON.parse(fs.readFileSync('week-themes.json', 'utf8')), T = theme[Object.keys(theme).find(k => /^\d+$/.test(k))]['13'];
+    const IRISH = /\b(shite|bollocks(ed)?|bellends?|wankers?|gobshites?|arses?|arseways|bastards?|piss(ing|ed)?|muppets?|clowns?|chancers?|banjaxed|eejits?|feck(ing)?|ya|yer)\b|\bah here\b|\bstate of (ya|you)\b/i;
+    const F = clone(F0); F[L].name = 'Weasels';
+    const r = await open(browser, F, `http://lab.test/?league=${LID}#week`, { files: { 'week-themes.json': { [LID]: { 12: T } } } });
+    await wait(800); const std = await r.pg.locator('#view').textContent();
+    check(!IRISH.test(std), `standard roasts: no Irish-harsh words on the review (${(std.match(IRISH) || [''])[0]})`);
+    await r.pg.evaluate(id => { localStorage.setItem('sll_roast_' + id, JSON.stringify('harsh')) }, LID); await r.pg.reload(); await r.pg.waitForSelector('#tabs a', { state: 'attached' }); await wait(1800);
+    check(IRISH.test(await r.pg.locator('#view').textContent()), 'Irish harsh: the Irish lines come back');
+    check(r.errs.length === 0, `no page errors ${r.errs.slice(0, 2)}`); await r.ctx.close(); }
   // 6. phones: the page scrolls inside the app so the bottom tabs never leave; your week, the team sheet, chips, swipes, places
   { const touch = async (pg, pts) => { const c = await pg.context().newCDPSession(pg);
       await c.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: pts[0][0], y: pts[0][1] }] });
