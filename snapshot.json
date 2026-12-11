@@ -1,5 +1,5 @@
 {
- "made": "2026-12-08T17:06:13.604Z",
+ "made": "2026-12-11T05:31:11.043Z",
  "season": 2026,
  "sleeperWeek": 14,
  "doneWeek": 13,
@@ -758,7 +758,7 @@
      "oppTeam": "Prison FC",
      "starters": [
       {
-       "p": "Joe Milton (QB, PHI)",
+       "p": "Bryce Young (QB, CAR)",
        "pts": 0
       },
       {
@@ -778,7 +778,7 @@
        "pts": 0
       },
       {
-       "p": "Trey McBride (TE, ARI)",
+       "p": "Darren Waller (TE, CAR)",
        "pts": 0
       },
       {
@@ -796,11 +796,11 @@
      ],
      "bench": [
       {
-       "p": "Shedeur Sanders (QB, CLE)",
+       "p": "RJ Harvey (RB, DEN)",
        "pts": 0
       },
       {
-       "p": "Sam Roush (TE, CHI)",
+       "p": "Shedeur Sanders (QB, CLE)",
        "pts": 0
       },
       {
@@ -867,7 +867,7 @@
     {
      "rid": 3,
      "team": "Cement Nixer",
-     "score": 0,
+     "score": 11,
      "opp": 2,
      "oppTeam": "Burrows Before Hoes",
      "starters": [
@@ -905,7 +905,7 @@
       },
       {
        "p": "Minnesota Vikings (DEF, MIN)",
-       "pts": 0
+       "pts": 11
       }
      ],
      "bench": [
@@ -914,11 +914,11 @@
        "pts": 0
       },
       {
-       "p": "Elic Ayomanor (WR, TEN)",
+       "p": "Pat Bryant (WR, DEN)",
        "pts": 0
       },
       {
-       "p": "Konata Mumpfield (WR, LAR)",
+       "p": "Caleb Douglas (WR, MIA)",
        "pts": 0
       }
      ]
@@ -969,15 +969,15 @@
      ],
      "bench": [
       {
-       "p": "Ryan Flournoy (WR, DAL)",
-       "pts": 0
-      },
-      {
-       "p": "Malachi Fields (WR, NYG)",
-       "pts": 0
+       "p": "Jordan Addison (WR, MIN)",
+       "pts": 10
       },
       {
        "p": "Aaron Jones Sr. (RB, MIN)",
+       "pts": 9.7
+      },
+      {
+       "p": "Ryan Flournoy (WR, DAL)",
        "pts": 0
       }
      ]
@@ -1028,15 +1028,15 @@
      ],
      "bench": [
       {
-       "p": "Jayden Daniels (QB, WAS)",
-       "pts": 0
-      },
-      {
-       "p": "Ladd McConkey (WR, LAC)",
-       "pts": 0
+       "p": "T.J. Hockenson (TE, MIN)",
+       "pts": 9.8
       },
       {
        "p": "Will Reichard (K, MIN)",
+       "pts": 6
+      },
+      {
+       "p": "Jayden Daniels (QB, WAS)",
        "pts": 0
       }
      ]
@@ -1044,17 +1044,54 @@
     {
      "rid": 6,
      "team": "Flops and Robbers",
-     "score": 0,
+     "score": 15.3,
      "opp": 8,
      "oppTeam": "Caolans CTE fun House",
-     "starters": [],
-     "bench": [
+     "starters": [
       {
-       "p": "Braelon Allen (RB, NYJ)",
+       "p": "Fernando Mendoza (QB, LV)",
+       "pts": 0
+      },
+      {
+       "p": "Kenneth Walker III (RB, KC)",
+       "pts": 0
+      },
+      {
+       "p": "Bijan Robinson (RB, ATL)",
+       "pts": 0
+      },
+      {
+       "p": "Justin Jefferson (WR, MIN)",
+       "pts": 15.3
+      },
+      {
+       "p": "Carnell Tate (WR, TEN)",
+       "pts": 0
+      },
+      {
+       "p": "Kyle Pitts Sr. (TE, ATL)",
+       "pts": 0
+      },
+      {
+       "p": "Josh Jacobs (RB, GB)",
        "pts": 0
       },
       {
        "p": "Charlie Smyth (K, NO)",
+       "pts": 0
+      },
+      {
+       "p": "San Francisco 49ers (DEF, SF)",
+       "pts": 0
+      }
+     ],
+     "bench": [
+      {
+       "p": "Jordan Mason (RB, MIN)",
+       "pts": 11
+      },
+      {
+       "p": "Braelon Allen (RB, NYJ)",
        "pts": 0
       },
       {
@@ -1109,15 +1146,15 @@
      ],
      "bench": [
       {
+       "p": "DeMario Douglas (WR, NE)",
+       "pts": 8.1
+      },
+      {
        "p": "Tre Tucker (WR, LV)",
        "pts": 0
       },
       {
        "p": "Adonai Mitchell (WR, NYJ)",
-       "pts": 0
-      },
-      {
-       "p": "Jeremiyah Love (RB, ARI)",
        "pts": 0
       }
      ]
@@ -1134,7 +1171,7 @@
        "pts": 0
       },
       {
-       "p": "Tyler Allgeier (RB, ARI)",
+       "p": "Jonathan Taylor (RB, IND)",
        "pts": 0
       },
       {
@@ -1142,7 +1179,7 @@
        "pts": 0
       },
       {
-       "p": "CeeDee Lamb (WR, DAL)",
+       "p": "Garrett Wilson (WR, NYJ)",
        "pts": 0
       },
       {
@@ -1158,7 +1195,7 @@
        "pts": 0
       },
       {
-       "p": "Brandon Aubrey (K, DAL)",
+       "p": "Matt Gay (K, LV)",
        "pts": 0
       },
       {
@@ -1168,11 +1205,11 @@
      ],
      "bench": [
       {
-       "p": "Michael Wilson (WR, ARI)",
-       "pts": 0
+       "p": "Kirk Cousins (QB, MIN)",
+       "pts": 6.54
       },
       {
-       "p": "Kirk Cousins (QB, MIN)",
+       "p": "Michael Wilson (WR, ARI)",
        "pts": 0
       },
       {
@@ -1184,7 +1221,7 @@
     {
      "rid": 9,
      "team": "white sleeveless vests",
-     "score": 0,
+     "score": 7.5,
      "opp": 7,
      "oppTeam": "bmurt",
      "starters": [
@@ -1198,7 +1235,7 @@
       },
       {
        "p": "Rhamondre Stevenson (RB, NE)",
-       "pts": 0
+       "pts": 7.5
       },
       {
        "p": "DeVonta Smith (WR, PHI)",
@@ -1302,10 +1339,10 @@
    ],
    "nfl": [
     {
-     "game": "MIN 0 at NE 0",
+     "game": "MIN 10 at NE 9",
      "start": "2026-12-11T01:15Z",
-     "final": false,
-     "status": "Scheduled"
+     "final": true,
+     "status": "Final"
     },
     {
      "game": "KC 0 at CIN 0",
@@ -1395,6 +1432,6 @@
   }
  },
  "recentFinals": [
-  "DAL 10 at SEA 36"
+  "MIN 10 at NE 9"
  ]
 }
