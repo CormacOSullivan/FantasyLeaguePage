@@ -49,7 +49,9 @@ const browser = await chromium.launch();
 let recap;
 try {
   const ctx = await browser.newContext({ viewport: { width: 1000, height: 1200 } });
-  await ctx.addInitScript(id => { try { localStorage.setItem('sll_my_' + id, '0'); } catch (e) {} }, String(home.id));
+  // cartoons.json {"adult": true}: the GIF is the 18+ cartoon (the page reads the same file; this makes it certain)
+  const adult = !!(readJSON('cartoons.json', {}) || {}).adult;
+  await ctx.addInitScript(([id, adult]) => { try { localStorage.setItem('sll_my_' + id, '0'); if (adult) localStorage.setItem('sll_c18_' + id, '"on"'); } catch (e) {} }, [String(home.id), adult]);
   await ctx.route('**/*', route => {
     const u = new URL(route.request().url());
     if (u.host === 'lab.test') {

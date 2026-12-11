@@ -134,6 +134,12 @@ late. So nothing important waits on them any more; they're only backups:
 
 ### Mascots (/mascot and the site's settings)
 
+**18+ cartoons.** Each highlight has a cruder version: flushed down the toilet (lowest score), sprayed with a
+bottle and burped at (top score), arse on fire (lost to the waiver team), gassed (biggest beating), booted up the
+arse (most left on the bench), shat on by a seagull (closest loss) and blown up (biggest upset), with swearing in
+the bubbles and captions. Anyone can switch them on for themselves in settings (Highlight cartoons: 18+). To make
+them the default for the home league, and the GIF in the Discord recap, set `cartoons.json` to `{ "adult": true }`.
+
 The cartoons' mascots are a cartoon weasel (Weasels leagues) or a cartoon football player, dressed from each
 team's name (or the manager's name if the team name says nothing): a theme gives a hat, an outfit and a
 prop, like a skier's goggles, puffer jacket and skis. Anyone can pick one of 24 themes:

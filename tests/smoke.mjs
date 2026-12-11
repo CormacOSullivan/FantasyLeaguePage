@@ -227,6 +227,11 @@ try {
     await r.pg.evaluate(id => { localStorage.setItem('sll_roast_' + id, JSON.stringify('harsh')) }, LID); await r.pg.reload(); await r.pg.waitForSelector('#tabs a', { state: 'attached' }); await wait(1800);
     check(IRISH.test(await r.pg.locator('#view').textContent()), 'Irish harsh: the Irish lines come back');
     check(r.errs.length === 0, `no page errors ${r.errs.slice(0, 2)}`); await r.ctx.close(); }
+  // 5c. 18+ cartoons: cartoons.json turns them on for the home league (so the Discord GIF too); other leagues stay clean
+  { const r = await open(browser, F0, `http://lab.test/?league=${LID}#week`, { files: { 'cartoons.json': { adult: true }, 'home-league.json': { id: LID, name: 'Test', season: '2026' } } });
+    await wait(1500); const k = await r.pg.evaluate(() => { const c = document.querySelector('canvas.scene'); return c ? sceneSpec(+c.dataset.scene).k : null });
+    check(/^(flush|spray|gas|boot|arsefire|splat|kaboom)$/.test(k || ''), `18+ cartoons: on for the home league when cartoons.json says so (${k})`);
+    check(r.errs.length === 0, `no page errors ${r.errs.slice(0, 2)}`); await r.ctx.close(); }
   // 6. phones: the page scrolls inside the app so the bottom tabs never leave; your week, the team sheet, chips, swipes, places
   { const touch = async (pg, pts) => { const c = await pg.context().newCDPSession(pg);
       await c.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: pts[0][0], y: pts[0][1] }] });
@@ -257,6 +262,13 @@ try {
       const all = ['anvil', 'top', 'roller', 'launch', 'bin', 'zap', 'upset'].every(k => { const sp = sceneSpec(w, k); return sp && [0, .8, 1.4, 2.1, 3, 4.4].every(t => drawScene(x, sp, t, 1)) });
       return { all, gif: (await window.sceneGifB64(w)).slice(0, 8), first: document.querySelector('#view>.jump [data-jump]').dataset.jump } });
     check(!!scn && scn.all && scn.gif === 'R0lGODlh' && scn.first === 's-highlight-of-the-week', `review: the highlight of the week draws every cartoon and records a GIF (${JSON.stringify(scn)})`);
+    const a18 = await r.pg.evaluate(async id => { const w = +document.querySelector('canvas.scene').dataset.scene, x = document.createElement('canvas').getContext('2d'), base = ['anvil', 'top', 'roller', 'launch', 'bin', 'zap', 'upset'];
+      const clean = base.map(k => sceneSpec(w, k).k).join(); localStorage.setItem('sll_c18_' + id, '"on"');
+      const ks = base.map(k => sceneSpec(w, k)), all = [...ks, { ...ks[2], k: 'kaboom' }], ok = all.every(sp => [0, .6, 1.2, 1.6, 2.2, 3.1, 3.6, 4.4].every(t => drawScene(x, sp, t, 1)));
+      const gif = (await window.sceneGifB64(w, 'roller')).slice(0, 8); localStorage.removeItem('sll_c18_' + id);
+      return { clean, adult: ks.map(s => s.k).join(), ok, gif, line: ks[0].line } }, LID);
+    const K18 = { anvil: 'flush', top: 'spray', bin: 'arsefire', roller: 'gas', launch: 'boot', zap: 'splat', upset: 'kaboom' };
+    check(a18.clean.startsWith('anvil,top,roller,launch,bin,zap') && a18.adult === a18.clean.split(',').map(k => K18[k]).join() && a18.ok && a18.gif === 'R0lGODlh', `18+ cartoons: every highlight has a crude version, and they all draw (${JSON.stringify(a18)})`);
     check(await r.pg.evaluate(() => sceneSpec(+document.querySelector('canvas.scene').dataset.scene).mk) === 'player', 'cartoons: a football player in other leagues');
     const h0 = await r.pg.evaluate(() => location.hash);
     await touch(r.pg, [[300, 600], [240, 602], [170, 604], [110, 606]]); await wait(700);
@@ -301,6 +313,10 @@ try {
     check(JSON.stringify(site) === JSON.stringify(worker) && JSON.stringify(site) === JSON.stringify(reg) && JSON.stringify(site) === JSON.stringify(job), `mascots: the site, the bot, Discord and the save job share one theme list (${site.length})`);
     await r.pg.click('#setBtn'); await wait(300);
     check(await r.pg.locator('#mascTheme').count() === 1 && await r.pg.locator('#mascPrev').count() === 1, 'mascots: settings has your mascot, with a preview');
+    check(await r.pg.locator('[data-c18="off"][aria-pressed="true"]').count() === 1, 'settings: highlight cartoons are clean unless you pick 18+');
+    await r.pg.click('[data-c18="on"]'); await wait(500);
+    check(await r.pg.evaluate(id => JSON.parse(localStorage.getItem('sll_c18_' + id)), LID) === 'on' && await r.pg.locator('[data-c18="on"][aria-pressed="true"]').count() === 1 && await r.pg.evaluate(() => /^(flush|spray|gas|boot|arsefire|splat|kaboom)$/.test(sceneSpec(+document.querySelector('canvas.scene').dataset.scene).k)), 'settings: 18+ cartoons switch on for this device');
+    await r.pg.click('[data-c18="off"]'); await wait(400);
     await r.pg.selectOption('#mascTheme', 'skier'); await wait(400);
     const loc = await r.pg.evaluate(() => { const c = document.querySelector('canvas.scene'), sp = c && sceneSpec(+c.dataset.scene); return { mine: msLookFor(3), names: sp ? [sp.uname, sp.ouname] : null } });
     check(loc.mine.theme === 'skier' && loc.mine.hand === 'skis', `mascots: picking a theme shows on this device at once (${JSON.stringify(loc.mine)})`);
