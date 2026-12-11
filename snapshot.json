@@ -1,5 +1,5 @@
 {
- "made": "2026-12-11T05:31:11.043Z",
+ "made": "2026-12-11T22:20:16.292Z",
  "season": 2026,
  "sleeperWeek": 14,
  "doneWeek": 13,
@@ -1069,7 +1069,7 @@
        "pts": 0
       },
       {
-       "p": "Kyle Pitts Sr. (TE, ATL)",
+       "p": "Brenton Strange (TE, JAX)",
        "pts": 0
       },
       {
@@ -1132,7 +1132,7 @@
        "pts": 0
       },
       {
-       "p": "Jaylen Waddle (WR, DEN)",
+       "p": "Tre Tucker (WR, LV)",
        "pts": 0
       },
       {
@@ -1150,11 +1150,11 @@
        "pts": 8.1
       },
       {
-       "p": "Tre Tucker (WR, LV)",
+       "p": "Adonai Mitchell (WR, NYJ)",
        "pts": 0
       },
       {
-       "p": "Adonai Mitchell (WR, NYJ)",
+       "p": "Sione Vaki (RB, DET)",
        "pts": 0
       }
      ]
@@ -1297,11 +1297,11 @@
        "pts": 0
       },
       {
-       "p": "Ja'Marr Chase (WR, CIN)",
+       "p": "DK Metcalf (WR, PIT)",
        "pts": 0
       },
       {
-       "p": "George Pickens (WR, DAL)",
+       "p": "Ja'Marr Chase (WR, CIN)",
        "pts": 0
       },
       {
@@ -1309,7 +1309,7 @@
        "pts": 0
       },
       {
-       "p": "Mike Evans (WR, SF)",
+       "p": "Travis Kelce (TE, KC)",
        "pts": 0
       },
       {
@@ -1317,17 +1317,17 @@
        "pts": 0
       },
       {
-       "p": "Washington Commanders (DEF, WAS)",
+       "p": "Baltimore Ravens (DEF, BAL)",
        "pts": 0
       }
      ],
      "bench": [
       {
-       "p": "Travis Kelce (TE, KC)",
+       "p": "Chris Boswell (K, PIT)",
        "pts": 0
       },
       {
-       "p": "Chris Boswell (K, PIT)",
+       "p": "Mike Evans (WR, SF)",
        "pts": 0
       },
       {
