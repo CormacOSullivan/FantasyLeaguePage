@@ -1379,7 +1379,7 @@
   "14": {
    "name": "Next Stop, Brazil",
    "made": "2026-12-07",
-   "title": "{top} is Brazil-bound on {topScore}. {low} is stuck on the 1-yard line",
+   "title": "{top} is Brazil-bound on {topScore}; {low} is all field goals, no end zone",
    "palette": {
     "a": "#0b4a2a",
     "b": "#116139",
@@ -1417,45 +1417,45 @@
     "prize": {
      "top": [
       "Brazil-bound. Pack the sun cream.",
-      "Sold out the Aviva on your own, ya smug bastard",
-      "Top of the group, straight to Brazil"
+      "Three-nil on aggregate and still showing off, ya smug bastard",
+      "Record crowd, record smugness"
      ],
      "low": [
-      "Not qualified. Not even close.",
-      "Stuffed at the 1-yard line, twice, ya gobshite",
-      "Watched the whole thing from the car park"
+      "Sixteen plays for one yard, and that was the good quarter",
+      "Not on the plane, not in the squad, not even in the car park, ya gobshite",
+      "Watched Brazil get booked from the cheap seats"
      ],
      "nap": [
       "The match-winners sat on the bench in their tracksuits",
-      "Left the best players warming up, ya muppet",
-      "Phone torches on, bench still off. Shite."
+      "Started the goalposts, benched the goals, ya muppet",
+      "Your best eleven watched from the stand. Shite management."
      ],
      "ghost": [
       "Nil, like Poland. Twice.",
-      "The only empty seat in a sold-out Aviva",
-      "A zero. Not even on the plane, ya bellend"
+      "The only empty seat in a record crowd at the Aviva",
+      "Sixteen plays, one yard, zero points, ya bellend"
      ],
      "close": [
-      "Through by a whisker, ya chancer",
-      "Scraped it like a 1-0 away leg",
-      "Won it with a goal-line stand, Patriots style"
+      "Won it on a carom, ya chancer",
+      "Scraped it like a 1-0 away leg in Gdańsk",
+      "Through by a whisker. Brazil can wait."
      ],
      "heart": [
-      "So close, Brazil could see you",
-      "Stuffed at the 1, twice. Josh Allen knows the feeling.",
-      "Out on the goal line, ya bellend"
+      "Kicked one from 60 and still lost. Ask the Patriots.",
+      "Fifteen yards from another go, then it bounced the wrong way. Bastard.",
+      "So close, Brazil could see you"
      ],
      "blow": [
       "Sent home before the plane even boarded",
-      "Three-nil on aggregate, and it felt like more",
-      "Hammered. Not even a phone torch for you, ya gobshite"
+      "Sacked three times, hit ten, flattened once, ya gobshite",
+      "Three-nil on aggregate, and it felt like more"
      ],
      "robbed": [
-      "Big score, no flight to Brazil",
-      "Scored plenty, still out. Life’s a bastard."
+      "Longest field goal the stadium ever saw, and still lost",
+      "Scored plenty, still not on the plane. Life’s a bastard."
      ],
      "thief": [
-      "Nicked a ticket to Brazil, ya chancer",
+      "Three turnovers and still won. Very Kirk Cousins, ya chancer.",
       "Won ugly, like a 1-0 away leg"
      ],
      "carried": [
@@ -1464,64 +1464,64 @@
       "One player did the lot, the rest did bollocks all"
      ],
      "brain": [
-      "Perfect lineup. Book the flights.",
+      "Perfect lineup. Carla Ward would pick you.",
       "Not a foot wrong all week"
      ],
      "wire": [
-      "A late call-up who made the squad",
+      "Picked up off the wire, picked off the win",
       "Found a bolter on the wire, ya chancer"
      ]
     },
     "story": {
      "top": [
       "Next stop, Brazil",
-      "Sold out and singing",
-      "Brazil-bound"
+      "Fifty thousand singing",
+      "Three-nil on aggregate"
      ],
      "low": [
-      "Stuffed at the 1-yard line",
+      "Sixteen plays for one yard",
       "Not on the plane",
-      "Watching Brazil on the telly"
+      "All field goals, no end zone"
      ],
      "close": [
-      "Decided on the goal line",
+      "Decided on a carom",
       "Through by a whisker",
-      "One sneak from glory"
+      "Very Thursday night"
      ],
      "self": [
       "The squad was good enough. The manager wasn’t.",
-      "Left the match-winners in the dressing room",
+      "Kirk Cousins turned it over three times and won. You couldn’t.",
       "The players were there. The picks were shite."
      ],
      "bench": [
       "points left in the dressing room",
-      "points warming up in tracksuits",
-      "points that never got off the bus"
+      "points watching from the stand at the Aviva",
+      "points kicking their heels on the bench, ya muppet"
      ]
     },
     "live": {
      "lead": [
       "Two up at the Aviva and cruising.",
-      "Booking the flights already.",
-      "Phone torches out, this one’s done."
+      "Comfortable. No goal-line stand needed.",
+      "Booking the flights to Brazil."
      ],
      "close": [
-      "Goal-line stand incoming.",
-      "Too close. Nobody sneak.",
-      "Level on aggregate, near enough."
+      "Too close. Somebody find a 60-yard kicker.",
+      "This one ends on a deflection.",
+      "Ten-nine territory. Nobody breathe."
      ],
      "blow": [
-      "Stuffed at the 1, again and again.",
+      "Sixteen plays for one yard, basically.",
       "Not on the plane.",
       "Arseways from kickoff."
      ],
      "boom": [
-      "Playing like a sold-out Aviva.",
-      "Brazil-bound form.",
+      "Playing like a record crowd at the Aviva.",
+      "Booming them from 60 yards.",
       "Scoring like it’s a World Cup decider."
      ],
      "bust": [
-      "Stuffed at the 1-yard line.",
+      "All field goals, no end zone.",
       "Left out of the squad.",
       "Bollocksed it on the goal line."
      ]
