@@ -1368,6 +1368,44 @@ a.btn,a.chip{text-decoration:none;display:inline-flex;align-items:center}
 body:not(.has-league) .settings .sheet-h{display:none}
 .lg-send{display:grid;gap:6px;justify-items:start}
 .sec>header>div:first-child{padding-right:0}
+/* the race as a cartoon: a lane canvas per team, a commentator, and a replay */
+.race-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 14px;margin:0 0 12px}
+.race-call{flex:1 1 220px;margin:0;min-height:2.6em;display:flex;align-items:center;gap:8px;padding:6px 12px;border:var(--bd-s);border-radius:var(--r-s);background:#141012;color:#fff;font:900 14px/1.3 var(--text);box-shadow:var(--lift-s)}
+.race-call::before{content:'🎙️';flex:none}
+.race-call.in{animation:raceIn .35s ease-out}
+@keyframes raceIn{from{opacity:0;transform:translateY(4px)}}
+:where([data-style=pixel]) .race-call{border-radius:0;font:600 14px/1.35 var(--text);background:#1D2B53}
+.race-rp{flex:none}
+.rl-t{height:60px;background:none;box-shadow:none;border-radius:0;color:var(--ink)}
+.rl-t::after{display:none}
+.rl-c{display:block;width:100%;height:60px}
+.rl{min-height:64px}
+@media (prefers-reduced-motion:reduce){.race-call.in{animation:none}}
+/* phones: the name above a full-width lane; wider screens: three columns */
+.rl{grid-template-columns:28px minmax(0,1fr);grid-template-areas:"n w" "n t";row-gap:0;align-items:center;padding:6px 10px 0 4px}
+.rl-n{grid-area:n}.rl-t{grid-area:t}
+.rl-w{grid-area:w;display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px}
+.rl-w .stp{margin:0 0 0 auto}
+@media(min-width:760px){.rl{grid-template-columns:36px minmax(0,1fr) 230px;grid-template-areas:"n t w";padding:4px 16px 4px 4px}.rl-w{display:grid;gap:1px}.rl-w .stp{margin:2px 0 0}}
+.rl-t,.rl-c{height:64px}
+/* the home race strip does its own little bits too */
+.rs-l li{position:relative}
+.rs-l li[data-m]::after{position:absolute;top:-6px;right:-2px;font-size:15px;line-height:1}
+.rs-l li[data-m=party] .mhi{animation:rsHop 1.6s ease-in-out infinite}
+.rs-l li[data-m=party]::after{content:'🎉'}
+.rs-l li[data-m=fire] .mhi{animation:rsWig .5s ease-in-out infinite}
+.rs-l li[data-m=fire]::after{content:'🔥'}
+.rs-l li[data-m=rain]::after{content:'🌧️'}
+.rs-l li[data-m=sweat] .mhi{animation:rsShake .4s ease-in-out infinite}
+.rs-l li[data-m=sweat]::after{content:'💦'}
+.rs-l li[data-m=nap] .mhi{transform:rotate(-80deg)}
+.rs-l li[data-m=nap]::after{content:'💤'}
+.rs-l li[data-m=spoon] .mhi{transform:rotate(170deg)}
+.rs-l li[data-m=spoon]::after{content:'🥄'}
+@keyframes rsHop{0%,55%,100%{transform:none}25%{transform:translateY(-7px)}}
+@keyframes rsWig{50%{transform:rotate(-6deg) translateY(-1px)}}
+@keyframes rsShake{25%{transform:translateX(-1.5px)}75%{transform:translateX(1.5px)}}
+@media (prefers-reduced-motion:reduce){.rs-l li .mhi{animation:none!important}}
 /*@RD-CSS-END*/
 </style>
 </head>
@@ -3994,6 +4032,7 @@ function vbMask(X){const {c,P,G}=X;vbP(c,P.U,0,()=>{c.moveTo(-40,G.eyeY-9);c.qua
 function vbFace(X){const {c,P,G,face,W}=X,[rx,ry]=G.er;
  for(const s of [-1,1]){const ex=s*G.ex,ey=G.eyeY;
   if(face==='dizzy'){vbE(c,ex,ey,rx,ry,'#fff',2);c.strokeStyle=VB_K;c.lineWidth=1.3;c.beginPath();for(let a=0;a<13;a+=.35){const r=a*.38*rx/5.6;c.lineTo(ex+Math.cos(a*s)*r,ey+Math.sin(a*s)*r)}c.stroke();continue}
+  if(face==='sleep'){c.strokeStyle=VB_K;c.lineWidth=2.2;c.lineCap='round';c.beginPath();c.arc(ex,ey-1.5,rx*.85,.14*Math.PI,.86*Math.PI);c.stroke();continue}
   const k=face==='shock'?1.3:1;vbE(c,ex,ey,rx*k,ry*k,'#fff',2);if(face==='char')continue;
   const pr=face==='shock'?1.9:rx*.62,px=ex+(face==='smug'?1.8:-s*.7),py=ey+(face==='worried'?-1.4:.6);
   vbE(c,px,py,pr,pr*1.12,VB_K,0);vbE(c,px+pr*.35,py-pr*.45,pr*.34,pr*.34,'#fff',0);
@@ -4749,7 +4788,7 @@ function msArms(g,pose,A,Hd){const o=MS_HR,a=s=>s.replace(/A/g,A).replace(/H/g,H
   if(pose==='reach'){msPut(g,21,o+17,'kkkkkkkkkk');msPut(g,21,o+18,a('AAAAAAAAHk'));msPut(g,21,o+19,a('AAAAAAAAHk'));msPut(g,21,o+20,'kkkkkkkkkk')}
   else{for(let y=17;y<25;y++)msPut(g,22,o+y,a('kAAk'));msPut(g,22,o+25,a('kHHk'));msPut(g,23,o+26,'kk')}}}
 function msFace(g,base,f){const o=MS_HR;if(!f||f==='open'||f==='reach'||f==='char')return;
- for(const [x,y] of MS_EYES[base]){if(f==='smug')msPut(g,x,o+y,base==='weasel'?'LL':'kk');
+ for(const [x,y] of MS_EYES[base]){if(f==='smug'||f==='sleep')msPut(g,x,o+y,base==='weasel'?'LL':'kk');
   else if(f==='shock')msRows(g,x-1,o+y-1,['WWW','WEW','WWW']);
   else if(f==='dizzy')msRows(g,x-1,o+y-1,base==='weasel'?['EFE','FEF','EFE']:['EvE','vEv','EvE'])}
  if(f==='worried')msRows(g,base==='weasel'?26:25,o+(base==='weasel'?2:4),[' B','BB','BB']);
@@ -4998,7 +5037,7 @@ function wrapHTML(){const w=S.doneAll.at(-1);if(!w)return '';
 // the race: every team in seed order, the playoff line after the last place that makes it
 function raceStrip(){
  if(!S.doneReg.length)return '';const st=standings(),rows=[...st.rows].sort((a,b)=>a.seed-b.seed),nPO=S.nPO||0,W=PO_WORD();
- const cell=x=>`<li class="${x.r===S.my?'me':''}">${mhImg(x.r)}<b>${x.seed}</b><span>${esc(x.rec)}</span></li>`;
+ const cell=x=>`<li class="${x.r===S.my?'me':''}" data-m="${raceMood(x.r,st)}">${mhImg(x.r)}<b>${x.seed}</b><span>${esc(x.rec)}</span></li>`;
  return `<div class="rs card"><a class="nu-h" href="#standings"><span class="nu-k">${S.remReg.length?'The race':'Final table'}${nPO>=2?` · top ${nPO} make the ${THEME==='weasel'?'Championship':'playoffs'}`:''}</span><span class="nu-go">Season ›</span></a>
  <ol class="rs-l">${rows.map((x,i)=>cell(x)+(nPO>=2&&i===nPO-1&&i<rows.length-1?`<li class="rs-line" aria-hidden="true"><i></i></li>`:'')).join('')}</ol></div>`}
 function vHome(){
@@ -5107,7 +5146,7 @@ function drawMascots(root){
   const q=Math.floor((cv.height-4)/MS_FEET),s=PIX()?q*42/134:(cv.height-4)/160,y=PIX()?4+MS_FEET*q:cv.height-4;
   try{scBean(c,PIX()?Math.round(cv.width/2-15.5*q)+15.5*q:cv.width/2,y,{s,mk:mhMk(),label,look,arms:cv.dataset.pose||'down',face:cv.dataset.face||'open'})}catch(e){console.warn(e)}})}
 // after every render: the mascots, the wrapped card's picture, the recap if one was asked for
-function rdPost(){if(!S)return;drawMascots();drawWraps();if(UI.recap){const w=UI.recap;UI.recap=null;openRecap(w)}}
+function rdPost(){if(!S)return;drawMascots();drawWraps();raceInit();if(UI.recap){const w=UI.recap;UI.recap=null;openRecap(w)}}
 
 /* ---------------- the week, wrapped: a swipeable recap ----------------
    Five cards: the highlight, your week, the awards, the table, and what's next. Tap the right side (or swipe,
@@ -5190,17 +5229,158 @@ VB_PROPS.trophy={d:(c,P,H,up)=>{const y=up?-2:-2;
  vbP(c,P.Y,2.4,()=>{c.moveTo(-14,y-30);c.lineTo(14,y-30);c.quadraticCurveTo(13,y-9,0,y-7);c.quadraticCurveTo(-13,y-9,-14,y-30);c.closePath()});
  vbTube(c,[[-13,y-25],[-21,y-21],[-12,y-14]],2.8,P.Y,1.6);vbTube(c,[[13,y-25],[21,y-21],[12,y-14]],2.8,P.Y,1.6);vbE(c,-6,y-21,2.4,4.6,'rgba(255,255,255,.6)',0)}};
 
-/* ---------------- the race: the table as a race to the playoff line ----------------
-   Each team runs along its own lane: the solid trail is the wins so far, the dashes how far it can still get
-   with the games left. The line marks the last place that makes it. */
+/* ---------------- the race: the table as a race to the playoff line, as a cartoon ----------------
+   Each team runs along its own lane, as far as its wins (the dashes are how far it can still get). When the
+   race comes into view the mascots run out from the start; then each one does its thing: teams that are
+   through celebrate, the ones on the bubble sweat, the eliminated have a lie down, last place falls flat on
+   its face beside the wooden spoon, hot streaks catch fire and cold streaks get a raincloud. A commentator
+   calls it, and Replay runs the whole season again, week by week. The line marks the last place that makes it. */
+const RACE_LINES={
+ std:{go:['And they’re off!','They’re under starter’s orders… and they’re off!'],
+  lead:['{a} leads the field on {w} wins.','{a} out in front on {w} wins.'],leadLeft:['{a} leads on {w} wins, with {left} to go.','{a} in front on {w} wins. {left} to go.'],
+  party:['{a} is through, and doing a little dance about it.','{a} has already booked a place, and won’t stop celebrating.'],
+  line:['{b} and {c} are neck and neck at the line.','{b} and {c} scrapping for the last place in.'],photo:['Photo finish at the line: {b} and {c} on {w} wins each.'],
+  fire:['{a} is on fire: {n} straight wins.','{a} can’t stop winning: {n} in a row.'],rain:['{a} has a raincloud for company: {n} straight losses.','{a} can’t buy a win: {n} in a row.'],
+  nap:['{a} is out of it and having a lie down.','{a} has given up and gone for a nap.'],spoon:['{a} has fallen flat on their face. Wooden spoon incoming.','{a} is face down on the track, next to the wooden spoon.'],
+  sweat:['{a} is sweating it out.','{a} looks nervous.'],
+  wk:['Week {wk}: {a} takes the lead!','Week {wk}: and {a} goes top!'],wkBig:['Week {wk}: {a} flattens {b} by {m}.','Week {wk}: {a} beats {b} by {m}.'],wkLow:['Week {wk}: {a} manages {p}. Ouch.','Week {wk}: {a} scores {p}. Oh dear.'],
+  end:['And that’s how they stand after week {wk}.']},
+ harsh:{go:['And they’re off, ya muppets!','They’re off! Try not to make a bollocks of it.'],
+  lead:['{a} leads the field on {w} wins. Smug bastard.','{a} out in front on {w} wins. Ah here.'],leadLeft:['{a} leads on {w} wins, with {left} to go. Insufferable.','{a} in front on {w} wins. {left} to go, ya chancers.'],
+  party:['{a} is through, and being a wanker about it.','{a} has booked a place and won’t shut up about it.'],
+  line:['{b} and {c} scrapping at the line like two chancers.','{b} and {c}, neck and neck. Somebody’s getting bollocksed.'],photo:['Photo finish at the line: {b} and {c} on {w} wins each. Ah here.'],
+  fire:['{a} is on fire: {n} straight. Somebody humble this clown.','{a}: {n} wins in a row. Somebody stop this bastard.'],rain:['{a}: {n} straight losses. Pure shite.','{a} can’t buy a win: {n} in a row, ya muppet.'],
+  nap:['{a} is out and asleep on the job, the gobshite.','{a} has given up. Banjaxed.'],spoon:['{a} has fallen flat on their arse. Wooden spoon incoming.','{a} is face down on the track. The state of ya.'],
+  sweat:['{a} is sweating like a chancer.','{a} is sweating buckets. Ah here.'],
+  wk:['Week {wk}: {a} takes the lead, the bastard!','Week {wk}: {a} goes top. Ah here.'],wkBig:['Week {wk}: {b} gets bollocksed by {a}, {m} in it.','Week {wk}: {a} batters {b} by {m}.'],wkLow:['Week {wk}: {a} manages {p}. Shite.','Week {wk}: {a} scores {p}. The state of ya.'],
+  end:['And that’s how they stand after week {wk}, ya muppets.']}};
 function raceHTML(){
- if(!S.doneReg.length)return '';const st=standings(),rows=[...st.rows].sort((a,b)=>a.seed-b.seed),nPO=S.nPO||0,G=S.regWeeks.length||1,left=S.remReg.length,W=PO_WORD();
- const lane=x=>{const w=x.W+(x.Tt||0)/2,a=w/G*100,b=Math.min(100,(w+left)/G*100),s=poState(x.r);
-  return `<li class="rl${x.r===S.my?' me':''}"><span class="rl-n">${x.seed}</span><div class="rl-t" role="img" aria-label="${esc(`${tname(x.r)}: ${x.rec}${left?`, can still reach ${x.W+left} wins`:''}`)}"><i class="rl-run" style="width:${a.toFixed(1)}%"></i>${left?`<i class="rl-can" style="left:${a.toFixed(1)}%;width:${(b-a).toFixed(1)}%"></i>`:''}<span class="rl-h" style="left:${a.toFixed(1)}%">${mhImg(x.r)}</span></div>
+ if(!S.doneReg.length)return '';const st=standings(),rows=[...st.rows].sort((a,b)=>a.seed-b.seed),nPO=S.nPO||0,G=S.regWeeks.length||1,left=S.remReg.length;
+ const lane=x=>{const s=poState(x.r);
+  return `<li class="rl${x.r===S.my?' me':''}"><span class="rl-n">${x.seed}</span><div class="rl-t" role="img" aria-label="${esc(`${tname(x.r)}: ${x.rec}${left?`, can still reach ${x.W+left} wins`:''}`)}"><canvas class="rl-c" data-r="${x.r}" aria-hidden="true"></canvas></div>
   <div class="rl-w"><b>${esc(tname(x.r))}${x.r===S.my?' <span class="you-tag">You</span>':''}</b><span>${esc(x.rec)} · ${fx(x.pf)}</span>${s?`<span class="stp ${s.c}">${esc(s.c==='odds'?s.l:s.t)}</span>`:''}</div></li>`};
  const lineName=THEME==='weasel'?'Championship line':'Playoff line';
- const lede=`${S.remReg.length?`After week ${S.doneReg.at(-1)}, ${left} week${left===1?'':'s'} left.`:'The regular season is done.'} Running on wins: the solid trail is the wins so far${left?', the dashes how many each team can still reach':''}.`;
- return sec('The race',lede,`<ol class="race card">${rows.map((x,i)=>lane(x)+(nPO>=2&&i===nPO-1&&i<rows.length-1?`<li class="race-line" aria-hidden="true"><span>${lineName}</span></li>`:'')).join('')}</ol>`)}
+ const lede=`${S.remReg.length?`After week ${S.doneReg.at(-1)}, ${left} week${left===1?'':'s'} left.`:'The regular season is done.'} Running on wins${left?'; the dashes are how far each team can still get':''}.`;
+ return sec('The race',lede,`<div class="race-top"><p class="race-call" id="raceCall">${esc(roastSet(RACE_LINES).go[0])}</p><button class="btn ghost race-rp" type="button" data-act="race-replay" aria-pressed="false">▶ Replay the season</button></div>
+ <ol class="race card">${rows.map((x,i)=>lane(x)+(nPO>=2&&i===nPO-1&&i<rows.length-1?`<li class="race-line" aria-hidden="true"><span>${lineName}</span></li>`:'')).join('')}</ol>`)}
+
+// the race engine: one animation loop for every lane, only while the race is on screen
+const RACE={lanes:[],raf:0,io:null,ro:null,t0:0,mode:'idle',calls:[],ci:0,callAt:0,rp:null,vis:false,seen:false};
+const RACE_RM=matchMedia('(prefers-reduced-motion: reduce)');
+function raceMood(r,st){const x=st.by[r],s=poState(r),sk=streakOf(r),N=st.rows.length;
+ if(x.seed===N&&!(s&&s.c==='in'))return 'spoon';
+ if(s&&s.c==='out')return 'nap';
+ if(s&&s.c==='in')return 'party';
+ if(sk.n>=3&&sk.k==='W')return 'fire';
+ if(sk.n>=3&&sk.k==='L')return 'rain';
+ if(s&&(s.c==='near'||(s.c==='odds'&&s.p>.1&&s.p<.9)))return 'sweat';
+ if(x.seed===1)return 'party';
+ return 'jog'}
+// what the commentator says, in a loop
+function raceCalls(st){const P=roastSet(RACE_LINES),k=S.league.league_id,w=S.doneReg.at(-1)||0,pick=(t,o,i)=>fill(roast(P[t],k,w,t,i||0),o),n=tname,out=[pick('go',{})];
+ const rows=[...st.rows].sort((a,b)=>a.seed-b.seed),left=S.remReg.length,lead=rows[0],nPO=S.nPO||0;
+ out.push(pick(left?'leadLeft':'lead',{a:n(lead.r),w:fx(lead.wv,lead.wv%1?1:0),left}));
+ const moods={};for(const x of rows)(moods[raceMood(x.r,st)]=moods[raceMood(x.r,st)]||[]).push(x);
+ if(nPO>=2&&rows[nPO]&&left){const b=rows[nPO-1],c=rows[nPO];out.push(b.wv===c.wv?pick('photo',{b:n(b.r),c:n(c.r),w:fx(b.wv,b.wv%1?1:0)}):pick('line',{b:n(b.r),c:n(c.r)}))}
+ for(const m of ['party','fire','rain','sweat','nap','spoon'])for(const x of (moods[m]||[]).slice(0,m==='party'||m==='nap'?1:2)){const sk=streakOf(x.r);out.push(pick(m,{a:n(x.r),n:sk.n},x.r))}
+ return out}
+function raceSay(t,now){const el=$('#raceCall');if(!el)return;el.classList.remove('in');void el.offsetWidth;el.textContent=t;el.classList.add('in');RACE.callAt=now}
+// cached frames of each smooth mascot (drawing one from scratch every frame would be slow)
+const RACE_IMG=new Map();
+function raceSprite(r,arms,face,run,dpr){const k=[STYLE,r,arms,face,run,dpr,JSON.stringify(msLookFor(r))].join('|');let cv=RACE_IMG.get(k);if(cv)return cv;
+ cv=document.createElement('canvas');cv.width=cv.height=Math.round(80*dpr);const c=cv.getContext('2d');c.scale(dpr,dpr);
+ vbBean(c,40,76,{s:.34,mk:mhMk(),label:S.T[r].team,look:msLookFor(r),arms,face,run:run==null?0:run?.0001:.08});
+ if(RACE_IMG.size>600)RACE_IMG.clear();RACE_IMG.set(k,cv);return cv}
+function raceInit(){
+ if(RACE.raf){cancelAnimationFrame(RACE.raf);RACE.raf=0}if(RACE.io){RACE.io.disconnect();RACE.io=null}if(RACE.ro){RACE.ro.disconnect();RACE.ro=null}
+ const box=document.querySelector('#s-the-race .race');RACE.lanes=[];if(!box)return;
+ const st=standings(),G=S.regWeeks.length||1,left=S.remReg.length,wks=S.doneReg;
+ // where everyone stood after each week, for the replay
+ const hist=wks.map((w,i)=>results((r,x)=>S.SC[r][x],wks.slice(0,i+1)));
+ RACE.hist=hist;RACE.wks=wks;RACE.calls=raceCalls(st);RACE.ci=0;RACE.mode='intro';RACE.rp=null;RACE.seen=false;
+ RACE.lanes=[...box.querySelectorAll('canvas.rl-c')].map((cv,i)=>{const r=+cv.dataset.r,x=st.by[r];return {cv,r,G,left,to:x.wv,pos:0,from:0,mood:raceMood(r,st),i,seed:x.seed,trip:-9,hop:(r*0.37)%1,spd:.9+((r*7)%5)/20}});
+ raceSize();RACE.ro=new ResizeObserver(()=>{raceSize();if(!RACE.raf)raceFrame(performance.now(),true)});RACE.ro.observe(box);
+ if(RACE_RM.matches){RACE.mode='idle';RACE.lanes.forEach(L=>L.pos=L.to);raceFrame(performance.now(),true);const el=$('#raceCall');if(el)el.textContent=RACE.calls[1]||RACE.calls[0];return}
+ raceFrame(performance.now(),true);
+ RACE.io=new IntersectionObserver(es=>{const v=es.some(e=>e.isIntersecting);RACE.vis=v;if(v&&!RACE.raf){if(!RACE.seen){RACE.seen=true;RACE.t0=performance.now();raceSay(RACE.calls[0],RACE.t0);RACE.ci=0}RACE.raf=requestAnimationFrame(raceLoop)}else if(!v&&RACE.raf){cancelAnimationFrame(RACE.raf);RACE.raf=0}},{threshold:.15});
+ RACE.io.observe(box)}
+function raceSize(){for(const L of RACE.lanes){const w=L.cv.clientWidth||200,h=L.cv.clientHeight||60,d=Math.min(2,devicePixelRatio||1);L.cw=w;L.ch=h;L.dpr=d;L.cv.width=Math.round(w*d);L.cv.height=Math.round(h*d)}}
+function raceLoop(now){if(!RACE.lanes.length||!RACE.lanes[0].cv.isConnected){RACE.raf=0;if(RACE.io)RACE.io.disconnect();return}raceFrame(now,false);RACE.raf=requestAnimationFrame(raceLoop)}
+function raceFrame(now,still){
+ const t=(now-RACE.t0)/1000;
+ if(!still){
+  if(RACE.mode==='intro'){let all=true;for(const L of RACE.lanes){const d=Math.max(0,t-.35)*L.spd*2.4;L.pos=Math.min(L.to,d);if(L.pos<L.to)all=false}
+   if(all&&t>1.2){RACE.mode='idle';RACE.idleAt=now}}
+  else if(RACE.mode==='replay'){const R=RACE.rp,step=.95,k=Math.floor(t/step),f=(t%step)/step;
+   if(k>=RACE.wks.length){RACE.mode='idle';RACE.idleAt=now;raceSay(fill(roast(roastSet(RACE_LINES).end,S.league.league_id,'end'),{wk:RACE.wks.at(-1)}),now);const b=document.querySelector('[data-act="race-replay"]');if(b){b.textContent='▶ Replay the season';b.setAttribute('aria-pressed','false')}for(const L of RACE.lanes)L.pos=L.to}
+   else{if(k!==R.k){R.k=k;raceSay(raceWeekCall(k),now);for(const L of RACE.lanes){L.from=k?RACE.hist[k-1][L.r].wv:0;L.next=RACE.hist[k][L.r].wv;if(L.next===L.from)L.trip=now}}
+    const e=f<.15?0:Math.min(1,(f-.15)/.6),ee=1-Math.pow(1-e,3);for(const L of RACE.lanes)L.pos=L.from+(L.next-L.from)*ee}}
+  // the commentator moves on every few seconds when nothing else is happening
+  if(RACE.mode==='idle'&&now-RACE.callAt>4200){RACE.ci=(RACE.ci+1)%RACE.calls.length;raceSay(RACE.calls[RACE.ci],now)}}
+ for(const L of RACE.lanes)raceLane(L,now,still)}
+function raceWeekCall(k){const P=roastSet(RACE_LINES),w=RACE.wks[k],H=RACE.hist[k],n=tname,lid=S.league.league_id;
+ const lead=[...S.rids].sort((a,b)=>H[b].wv-H[a].wv||H[b].pf-H[a].pf)[0],prev=k?[...S.rids].sort((a,b)=>RACE.hist[k-1][b].wv-RACE.hist[k-1][a].wv||RACE.hist[k-1][b].pf-RACE.hist[k-1][a].pf)[0]:null;
+ if(lead!==prev)return fill(roast(P.wk,lid,w,'wk'),{wk:w,a:n(lead)});
+ const gs=(S.SCHED[w]||[]).map(g=>({a:S.SC[g.a][w],b:S.SC[g.b][w],ra:g.a,rb:g.b})).filter(g=>g.a!=null&&g.b!=null).map(g=>g.a>=g.b?{w:g.ra,l:g.rb,m:g.a-g.b}:{w:g.rb,l:g.ra,m:g.b-g.a}).sort((a,b)=>b.m-a.m);
+ const low=[...S.rids].filter(r=>S.SC[r][w]!=null).sort((a,b)=>S.SC[a][w]-S.SC[b][w])[0];
+ if(k%2===0&&gs[0])return fill(roast(P.wkBig,lid,w,'big'),{wk:w,a:n(gs[0].w),b:n(gs[0].l),m:fx(gs[0].m,1)});
+ return fill(roast(P.wkLow,lid,w,'low'),{wk:w,a:n(low),p:fx(S.SC[low][w],1)})}
+// one lane: the track, the trail, the mascot, and whatever it's up to
+function raceLane(L,now,still){
+ const c=L.cv.getContext('2d'),W=L.cw,H=L.ch,px=PIX(),ink=getComputedStyle(L.cv).color||'#141012';
+ c.setTransform(L.dpr,0,0,L.dpr,0,0);c.clearRect(0,0,W,H);c.imageSmoothingEnabled=!px;
+ const x0=16,x1=W-14,gy=H-8,X=Math.round(x0+(x1-x0)*L.pos/L.G),R=Math.round(x0+(x1-x0)*Math.min(L.G,L.to+L.left)/L.G),t=now/1000;
+ // the track: a tick for every week, the start line and the chequered finish
+ c.globalAlpha=.16;c.fillStyle=ink;for(let i=1;i<L.G;i++){const x=Math.round(x0+(x1-x0)*i/L.G);c.fillRect(x,gy-2,1.5,4)}c.fillRect(x0,gy,x1-x0,1.5);c.globalAlpha=1;
+ c.fillStyle=ink;c.fillRect(x0-2,gy-16,2.5,18);
+ for(let y=0;y<4;y++)for(let x=0;x<2;x++){c.fillStyle=(x+y)%2?ink:'#fff';c.fillRect(x1+x*5,gy-19+y*5,5,5)}c.fillStyle=ink;c.fillRect(x1,gy-19,1.5,21);
+ // how far it's run (solid) and how far it can still get (dashes)
+ const fl=getComputedStyle(document.documentElement).getPropertyValue('--flag').trim()||'#ffc629';
+ if(px){c.fillStyle=fl;for(let x=x0;x<X-2;x+=6)c.fillRect(x,gy-2,4,3)}else{c.strokeStyle=fl;c.lineWidth=4;c.lineCap='round';c.beginPath();c.moveTo(x0,gy-1);c.lineTo(Math.max(x0,X-4),gy-1);c.stroke()}
+ if(R>X+4&&L.left){c.globalAlpha=.45;c.strokeStyle=ink;c.lineWidth=2;c.setLineDash(px?[4,4]:[5,5]);c.beginPath();c.moveTo(X+10,gy-1);c.lineTo(R,gy-1);c.stroke();c.setLineDash([]);c.globalAlpha=1}
+ // what it's doing
+ const moving=!still&&(RACE.mode==='intro'||RACE.mode==='replay')&&Math.abs(L.pos-(RACE.mode==='intro'?L.to:L.next||L.to))>.001;
+ const mood=moving?'run':(RACE.mode==='replay'?'wait':L.mood),phase=Math.floor(now/95)%2===0,trip=Math.max(0,1-(now-L.trip)/520);
+ let arms='down',face='open',run=null,rot=0,dy=0,dx=0;
+ if(mood==='run'){run=phase;dy=-Math.abs(Math.sin(now/95*Math.PI/2))*2.5;face=L.seed===1?'smug':'open'}
+ else if(mood==='party'){arms='up';face='smug';const h=((t+L.hop*2)%1.9);dy=h<.5?-Math.sin(h/.5*Math.PI)*7:0}
+ else if(mood==='fire'){run=phase;face='smug';dy=-Math.abs(Math.sin(now/95*Math.PI/2))*1.5}
+ else if(mood==='rain'){face='worried';dy=0}
+ else if(mood==='sweat'){face='worried';run=Math.floor(now/180)%2===0;dx=Math.sin(t*9)*1.2}
+ else if(mood==='nap'){face='sleep';rot=-Math.PI/2;dy=-2}
+ else if(mood==='spoon'){face='dizzy';rot=Math.PI/2*.96;dy=-1}
+ else if(mood==='wait'){face='open'}
+ else{run=Math.floor(now/260)%2===0}
+ if(trip>0&&RACE.mode==='replay'){face='shock';rot=Math.sin(trip*Math.PI)*.5}
+ if(still&&mood!=='nap'&&mood!=='spoon')run=null;
+ // behind it: flames for a hot streak, dust when running
+ if(mood==='fire'&&!still)raceFlames(c,X-14,gy,t);
+ if(mood==='run'&&!still){c.fillStyle=ink;for(let i=0;i<3;i++){const a=((now/400+i/3)%1);c.globalAlpha=.25*(1-a);c.beginPath();c.arc(X-10-a*16,gy-3-a*5,2+a*4,0,7);c.fill()}c.globalAlpha=1}
+ if(mood==='spoon')raceSpoon(c,X+18,gy);
+ // the mascot (feet at X; lying down for a nap, face down for the spoon)
+ const mx=X+dx,my=gy+dy;c.save();c.translate(mx,my);if(rot){c.translate(rot>0?8:-8,-4);c.rotate(rot)}
+ if(px){const k=1;c.imageSmoothingEnabled=false;pxBean(c,0,0,{s:k*42/134,mk:mhMk(),label:S.T[L.r].team,look:msLookFor(L.r),arms,face,run:run==null?0:run?.0001:.08})}
+ else{const img=raceSprite(L.r,arms,face,run,L.dpr);c.drawImage(img,-40,-76,80,80)}
+ c.restore();
+ // above it: confetti, a raincloud, sweat, sleeping z's or dizzy stars
+ if(still)return;
+ if(mood==='party')raceConfetti(c,X,gy,t,L.r);
+ if(mood==='rain')raceRain(c,X,gy,t,ink);
+ if(mood==='sweat')raceSweat(c,X,gy,t);
+ if(mood==='nap')raceZzz(c,X,gy,t,ink);
+ if(mood==='spoon')raceStars(c,X+30,gy-10,t)}
+function raceFlames(c,x,gy,t){for(let i=0;i<3;i++){const f=Math.sin(t*14+i*2)*2,h=16+i*-4+f,w=7-i*1.5,xx=x-i*7;c.fillStyle=['#ff6b1a','#ffb000','#ffe066'][i];c.beginPath();c.moveTo(xx-w,gy);c.quadraticCurveTo(xx-w,gy-h*.6,xx,gy-h);c.quadraticCurveTo(xx+w,gy-h*.6,xx+w,gy);c.closePath();c.fill()}}
+function raceConfetti(c,x,gy,t,r){const cols=['#ff4d6d','#ffc629','#3ec1ff','#5cbf5a','#b06cff'];for(let i=0;i<9;i++){const a=((t*.55+i/9+r*.13)%1),xx=x-22+((i*37+r*11)%44)+Math.sin(t*3+i)*3,yy=gy-62+a*58;c.globalAlpha=1-a*.6;c.fillStyle=cols[i%5];c.save();c.translate(xx,yy);c.rotate(t*4+i);c.fillRect(-2,-1,4,2.4);c.restore()}c.globalAlpha=1}
+function raceRain(c,x,gy,t,ink){const cy=gy-60;c.fillStyle='#8a94a3';for(const [dx,dy,r] of [[-9,2,7],[0,-2,9],[10,2,7],[0,4,7]]){c.beginPath();c.arc(x+dx,cy+dy,r,0,7);c.fill()}
+ c.strokeStyle='#4aa3df';c.lineWidth=1.6;for(let i=0;i<5;i++){const a=((t*1.6+i/5)%1),xx=x-12+i*6;c.globalAlpha=1-a;c.beginPath();c.moveTo(xx,cy+8+a*36);c.lineTo(xx-2,cy+13+a*36);c.stroke()}c.globalAlpha=1}
+function raceSweat(c,x,gy,t){c.fillStyle='#5cc8ff';for(let i=0;i<2;i++){const a=((t*1.3+i*.5)%1),s=i?1:-1,xx=x+s*(13+a*12),yy=gy-48+a*a*26;c.globalAlpha=1-a;c.beginPath();c.moveTo(xx,yy-4);c.quadraticCurveTo(xx+3,yy,xx,yy+2.5);c.quadraticCurveTo(xx-3,yy,xx,yy-4);c.fill()}c.globalAlpha=1}
+function raceZzz(c,x,gy,t,ink){c.fillStyle=ink;c.font=`700 11px ${PIX()?'Silkscreen,monospace':'Staatliches,Impact,sans-serif'}`;for(let i=0;i<3;i++){const a=((t*.5+i/3)%1);c.globalAlpha=1-a;c.font=`700 ${9+a*6}px ${PIX()?'Silkscreen,monospace':'Staatliches,Impact,sans-serif'}`;c.fillText('z',x+18+a*14,gy-22-a*24)}c.globalAlpha=1}
+function raceStars(c,x,y,t){for(let i=0;i<3;i++){const a=t*3+i*2.09,xx=x+Math.cos(a)*10,yy=y+Math.sin(a)*3.5;c.fillStyle='#ffd23f';c.beginPath();for(let k=0;k<10;k++){const r=k%2?1.6:3.6,b=k*Math.PI/5-Math.PI/2;c.lineTo(xx+Math.cos(b)*r,yy+Math.sin(b)*r)}c.closePath();c.fill()}}
+function raceSpoon(c,x,gy){c.save();c.translate(x,gy);c.rotate(.18);c.fillStyle='#c8955b';c.strokeStyle='#5a3a1a';c.lineWidth=1.5;c.beginPath();c.roundRect(-1.8,-30,3.6,24,1.5);c.fill();c.stroke();c.beginPath();c.ellipse(0,-34,5,7,0,0,7);c.fill();c.stroke();c.restore()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act="race-replay"]');if(!b||!S||!RACE.lanes.length)return;
+ if(RACE.mode==='replay'){RACE.mode='idle';for(const L of RACE.lanes)L.pos=L.to;b.textContent='▶ Replay the season';b.setAttribute('aria-pressed','false');return}
+ if(RACE_RM.matches)return;RACE.mode='replay';RACE.rp={k:-1};RACE.t0=performance.now();for(const L of RACE.lanes){L.pos=0;L.from=0;L.next=0}b.textContent='■ Stop';b.setAttribute('aria-pressed','true');
+ if(!RACE.raf)RACE.raf=requestAnimationFrame(raceLoop)});
 
 /* ---------------- the team card: a trading card for each team ----------------
    The front: the mascot, the record, the place and a line about the season. Flip it for the numbers. */

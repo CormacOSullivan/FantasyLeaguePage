@@ -327,7 +327,8 @@ try {
     check(await r.pg.evaluate(() => location.hash) === '#next' && h0 === '#week', 'phone: swipe left goes to the next week');
     await touch(r.pg, [[100, 600], [160, 602], [230, 604], [300, 606]]); await wait(700);
     check(await r.pg.evaluate(() => location.hash) === '#week', 'phone: swipe right goes back');
-    await r.pg.evaluate(() => { location.hash = 'standings' }); await wait(800); await r.pg.evaluate(() => { document.body.scrollTop = 1200 }); await wait(400);
+    // (the page scrolls smoothly, so give it time to get there before leaving)
+    await r.pg.evaluate(() => { location.hash = 'standings' }); await wait(800); await r.pg.evaluate(() => { document.body.scrollTop = 1200 }); await wait(1000);
     await r.pg.evaluate(() => { location.hash = 'teams' }); await wait(800); await r.pg.evaluate(() => { location.hash = 'standings' }); await wait(800);
     check(Math.abs(await r.pg.evaluate(() => document.body.scrollTop) - 1200) < 60, 'phone: a page opens where you left it');
     check(await r.pg.locator('#view .tbl .stp').count() >= 1, 'standings: settled places are labelled');
@@ -408,6 +409,13 @@ try {
     // the race and the team card
     await r.pg.evaluate(() => { location.hash = 'standings' }); await wait(900);
     check(await r.pg.locator('#s-the-race .rl').count() === 12 && await r.pg.locator('#s-the-race .race-line').count() === 1 && await r.pg.locator('#s-the-race .rl.me').count() === 1, 'standings: the race, every team in its lane, the line and you');
+    await r.pg.evaluate(() => document.querySelector('#s-the-race').scrollIntoView()); await wait(2600);
+    const lanes = await r.pg.evaluate(() => [...document.querySelectorAll('#s-the-race canvas.rl-c')].map(c => { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 16) if (d[i]) n++; return n }));
+    check(lanes.length === 12 && lanes.every(n => n > 200) && (await r.pg.innerText('#raceCall')).length > 5, `the race: every lane has its mascot running, and a commentator (${lanes.join(',')})`);
+    await r.pg.click('[data-act="race-replay"]'); await wait(1500);
+    check(/^Week \d+/.test(await r.pg.innerText('#raceCall')) && await r.pg.locator('[data-act="race-replay"][aria-pressed="true"]').count() === 1, 'the race: Replay runs the season week by week');
+    await r.pg.click('[data-act="race-replay"]'); await wait(200);
+    check(await r.pg.locator('[data-act="race-replay"][aria-pressed="false"]').count() === 1, 'the race: and stops');
     await r.pg.evaluate(() => { location.hash = 'teams' }); await wait(900);
     check(await r.pg.locator('#view .tc .tc-front canvas.mc').count() === 1 && await r.pg.locator('#view .tc-st div').count() >= 12, 'teams: the team card, front and back');
     await r.pg.click('[data-act="tc-flip"]'); await wait(200);
