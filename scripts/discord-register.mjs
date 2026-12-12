@@ -1,4 +1,4 @@
-// Registers Weasel Lab's /update, /mascot and /league commands with Discord. Run once from the Actions tab
+// Registers Weasel Lab's /update, /mascot, /league and /help commands with Discord. Run once from the Actions tab
 // ("Set up Discord command"), with the DISCORD_APP_ID and DISCORD_BOT_TOKEN repository secrets set.
 const app = process.env.DISCORD_APP_ID, token = process.env.DISCORD_BOT_TOKEN;
 if (!app || !token) { console.error('Add the DISCORD_APP_ID and DISCORD_BOT_TOKEN repository secrets first.'); process.exit(1); }
@@ -18,9 +18,10 @@ const commands = [
     { name: 'sleeper_name', description: 'Your Sleeper name', type: 3, required: true, max_length: 40 },
     { name: 'theme', description: 'Pick one', type: 3, required: false, choices: THEMES.map(([value, name]) => ({ name, value })) },
     { name: 'other', description: 'Or say what you would like (it gets drawn for you)', type: 3, required: false, max_length: 80 }] },
-  // only people who can manage the server, unless a server admin allows others (Server Settings → Integrations)
-  { name: 'league', type: 1, description: 'Change the league’s settings for everyone: the look, roasts, cartoons, news or colours', default_member_permissions: '32', contexts: [0],
-    options: Object.entries(LEAGUE).map(([name, o]) => ({ name, description: o.d, type: 3, required: false, choices: Object.entries(o.c).map(([value, n]) => ({ name: n, value })) })) }];
+  // anyone in the server can use it (a server admin can limit who in Server Settings → Integrations)
+  { name: 'league', type: 1, description: 'Change the league’s settings for everyone: the look, roasts, cartoons, news or colours', contexts: [0],
+    options: Object.entries(LEAGUE).map(([name, o]) => ({ name, description: o.d, type: 3, required: false, choices: Object.entries(o.c).map(([value, n]) => ({ name: n, value })) })) },
+  { name: 'help', type: 1, description: 'What Weasel Lab can do: the commands, and the site' }];
 const r = await fetch(`https://discord.com/api/v10/applications/${app}/commands`, { method: 'PUT', headers: { authorization: `Bot ${token}`, 'content-type': 'application/json' }, body: JSON.stringify(commands) });
 if (!r.ok) { console.error(`Discord answered ${r.status}: ${(await r.text()).slice(0, 300)}`); process.exit(1); }
-console.log('Registered /update, /mascot and /league. They can take a minute to show up in Discord.');
+console.log('Registered /update, /mascot, /league and /help. They can take a minute to show up in Discord.');

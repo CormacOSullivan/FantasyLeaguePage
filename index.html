@@ -1345,7 +1345,7 @@ body.rc-on{overflow:hidden}
  body.has-league .drawer-p{background:var(--surface)}
 }
 a.btn,a.chip{text-decoration:none;display:inline-flex;align-items:center}
-.game-h{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px;padding-right:38px}
+.game-h{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px}
 .fo-l,.fo-r a{font:800 13px var(--text);color:var(--ink);text-decoration-thickness:2px;text-underline-offset:3px}
 .fo-r{margin:10px 0 0;text-align:right}
 .scene-act{gap:10px}
@@ -1361,12 +1361,13 @@ a.btn,a.chip{text-decoration:none;display:inline-flex;align-items:center}
 .chip[data-lg][aria-pressed=true]::after,.stl[data-lg][aria-pressed=true] .stl-l::after{color:inherit}
 .linkb{background:none;border:0;padding:0;font:inherit;color:var(--ink);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px;cursor:pointer;font-weight:700}
 .wzv{display:inline-block;flex:none;width:28px;height:28px;border-radius:50%;background:var(--wzh) center bottom/cover no-repeat,color-mix(in oklab,var(--flag) 55%,var(--surface));border:var(--bd-s);box-shadow:var(--flat-s)}
-.game-h{min-height:34px}
 .rl-w .stp,.as-c .stp,.mc2 .stp{white-space:normal;line-height:1.25}
 .lk{border:var(--bd-s);border-radius:var(--r-s);box-shadow:var(--lift-s);overflow-wrap:anywhere;color:var(--ink)}
 .lk.on{background:var(--flag);color:var(--on-flag);border-color:var(--ol)}
 .lk:active{transform:translate(2px,2px);box-shadow:var(--press)}
 body:not(.has-league) .settings .sheet-h{display:none}
+.lg-send{display:grid;gap:6px;justify-items:start}
+.sec>header>div:first-child{padding-right:0}
 /*@RD-CSS-END*/
 </style>
 </head>
@@ -4612,10 +4613,10 @@ function markMine(root){
  root.querySelectorAll(`.tm[data-r="${S.my}"]`).forEach(t=>{t.classList.add('me');const c=t.closest('.game,.fix');if(c)c.classList.add('me')});
  root.querySelectorAll('.br>.nm').forEach(n=>{const t=(n.firstChild&&n.firstChild.textContent||'').replace(/^\d+\.\s*/,'').trim();if(t===me)n.parentElement.classList.add('me')})}
 const SHR_ICO='<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7.5 7.5L12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
+// a share button on your week only; team cards, the recap and the awards have their own, and the highlight saves as a GIF
 function addShare(root){
  const btn=l=>`<button type="button" class="shr" data-share aria-label="Share ${esc(l)} as a picture" title="Share as a picture">${SHR_ICO}</button>`;
- root.querySelectorAll('section.sec>header').forEach(h=>{if(h.querySelector('.shr')||h.closest('.cb'))return;const t=h.querySelector('h2');h.insertAdjacentHTML('beforeend',btn(t?t.textContent.trim():'this section'))});
- root.querySelectorAll('.game,.yw,figure.meme,.award').forEach(c=>{if(c.querySelector(':scope>.shr'))return;c.insertAdjacentHTML('beforeend',btn('this card'))})}
+ root.querySelectorAll('.yw').forEach(c=>{if(c.querySelector(':scope>.shr'))return;c.insertAdjacentHTML('beforeend',btn('your week'))})}
 let SPY=null;
 function spyJump(){
  if(SPY){SPY.disconnect();SPY=null}
@@ -5273,10 +5274,10 @@ function drawScenePx(c,sp,t,scale){
 function drawScene(c,sp,t,scale){return PIX()?drawScenePx(c,sp,t,scale):drawSceneV(c,sp,t,scale)}
 
 /* ---------------- the league's own settings ----------------
-   league-settings.json holds the home league's shared defaults, set in Discord with /league (by people who can
-   manage the server): the look, the roasts, the highlight cartoons, the weekly theme news and the colours.
-   Everyone gets them unless they pick something else for themselves in settings, which only changes their device.
-   The Discord recap uses them too. */
+   league-settings.json holds the home league's shared defaults: the look, the roasts, the highlight cartoons, the
+   weekly theme news and the colours. Anyone in the league can set them, from here (Settings › League › Save these
+   for the whole league) or with /league in Discord; the bot says who changed what in the channel. Everyone gets
+   them unless they pick something else for themselves, which only changes their device. The Discord recap uses them too. */
 const LG_OPTS={look:[['cartoon','Cartoon'],['pixel','Pixel']],roasts:[['std','Standard'],['harsh','Irish harsh']],cartoons:[['clean','Clean'],['adult','18+']],
  news:[...WK_REGIONS,['off','Off']],colours:[['auto','Auto'],['classic','Classic'],...Object.entries(THEMES).map(([k,v])=>[k,v.label])]};
 const LG_NAMES={look:'Look',roasts:'Roasts',cartoons:'Cartoons',news:'News',colours:'Colours'};
@@ -5289,13 +5290,32 @@ function lgLook(){if(!S)return false;const want=lgSet('look');LS.set('style_lg',
 // does this device override any of the league's defaults?
 function lgOverrides(){const L=lgAll();if(!L)return false;const id=S.league.league_id;
  return ['theme_','roast_','c18_','wkt_','wkr_'].some(k=>LS.get(k+id)!=null)||(lgSet('look')&&LS.get('style')&&LS.get('style')!==lgSet('look'))}
+// what this device shows now, as league settings
+function lgMine(){return {look:STYLE,roasts:roastHarsh()?'harsh':'std',cartoons:c18()?'adult':'clean',news:wktOn()?wkRegion():'off',colours:themePick()}}
+// what everyone gets now: the league's settings, or the site's own defaults where it has none
+function lgNow(){const id=S.league.league_id;return {look:lgSet('look')||'cartoon',roasts:lgSet('roasts')||'std',cartoons:lgSet('cartoons')||'clean',news:lgSet('news')||(WKT&&WKT[id]?'ie':'world'),colours:lgSet('colours')||'auto'}}
+function lgDiff(){const m=lgMine(),n=lgNow();return Object.keys(m).filter(k=>m[k]!==n[k])}
 function lgBox(){const L=lgAll(),home=HOME_ID&&S&&HOME_ID===S.league.league_id;
- if(!L){return home?`<p class="sm lg-hint">Set these for the whole league in Discord with <b>/league</b>. Your picks here only change this device.</p>`:`<p class="sm lg-hint">These only change this device.</p>`}
+ const send=home&&lgDiff().length?`<div class="lg-send"><button class="btn" type="button" data-act="lg-send">Save these for the whole league</button><span class="sm" id="lgMsg">Saves the look, roasts, cartoons, news and colours picked here for everyone (and the Discord recap). The bot says so in Discord.</span></div>`:'';
+ if(!L){return home?`<p class="sm lg-hint">Your picks here only change this device, until you save them for the whole league (here, or with <b>/league</b> in Discord).</p>${send}`:`<p class="sm lg-hint">These only change this device.</p>`}
  const parts=Object.keys(LG_NAMES).filter(k=>lgSet(k)).map(k=>`<span><b>${LG_NAMES[k]}</b> ${esc((LG_OPTS[k].find(o=>o[0]===lgSet(k))||[])[1]||'')}</span>`);
  return `<div class="lg-box"><div class="lg-h"><b>League defaults</b>${L.by?`<span class="sm">set by ${esc(L.by)}</span>`:''}</div><div class="lg-v">${parts.join('')}</div>
- <p class="sm">Everyone gets these, and the Discord recap uses them. Change them with <b>/league</b> in Discord. Your picks below only change this device; ★ marks the league’s.</p>
- ${lgOverrides()?`<button class="btn ghost" type="button" data-act="lg-reset">Use the league’s defaults</button>`:''}</div>`}
+ <p class="sm">Everyone gets these, and the Discord recap uses them. Your picks below only change this device; ★ marks the league’s.</p>
+ ${lgOverrides()?`<button class="btn ghost" type="button" data-act="lg-reset">Use the league’s defaults</button>`:''}</div>${send}`}
+// save this device's picks as the league's: through the bot (which saves them and says so in Discord), or copy the command
+async function lgSend(btn){
+ const msg=$('#lgMsg'),say=x=>{if(msg)msg.textContent=x},m=lgMine(),ch=lgDiff();
+ if(!S.my){say('Pick your team first (Settings › Me), so the league knows who changed it.');return}
+ if(!ch.length){say('The league already has these.');return}
+ const t=S.T[S.my],body={league:S.league.league_id,user:t.owner||'',name:msName(S.my)};ch.forEach(k=>body[k]=m[k]);
+ if(BOT&&BOT.url){btn.disabled=true;say('Sending…');
+  try{const r=await fetch(BOT.url.replace(/\/$/,'')+'/league',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));
+   if(r.ok&&j.ok){say('Sent. Everyone gets them in a minute or two, and the bot will say so in Discord.');toast('League settings sent');return}
+   say(j.error||'The bot didn’t answer. Try again in a minute.')}catch(e){say('Couldn’t reach the bot just now. Try again in a minute.')}finally{btn.disabled=false}return}
+ const text='/league '+ch.map(k=>`${k}:${(LG_OPTS[k].find(o=>o[0]===m[k])||[])[1]}`).join(' ');
+ try{await navigator.clipboard.writeText(text);say('Copied the /league command. Paste it in Discord to save them for everyone.');toast('Copied')}catch(e){say(text)}}
 $('#settings').addEventListener('click',e=>{
+ const sb=e.target.closest('[data-act="lg-send"]');if(sb&&S){lgSend(sb);return}
  const a=e.target.closest('[data-act="lg-reset"],[data-act="lg-look"]');if(!a||!S)return;const id=S.league.league_id;
  if(a.dataset.act==='lg-reset')['theme_','roast_','c18_','wkt_','wkr_'].forEach(k=>LS.set(k+id,null));
  LS.set('style',null);lgLook();S._sc={};S._pz={};header();render();openSettings(true)});

@@ -1,7 +1,8 @@
 name: League settings
 
 # Saves the league's shared settings (league-settings.json): the look, the roasts, the highlight cartoons, the
-# weekly theme news and the colours, and says so in the group chat. Started by discord/worker.js for /league.
+# weekly theme news and the colours, and says who changed what in the group chat. Started by discord/worker.js,
+# for /league in Discord and for "Save these for the whole league" in the site's settings.
 on:
   workflow_dispatch:
     inputs:
@@ -10,7 +11,10 @@ on:
       cartoons: { description: 'clean or adult', default: '' }
       news: { description: 'world, ie, uk, us, ca or off', default: '' }
       colours: { description: 'auto, classic or weasel', default: '' }
-      asked_by: { description: Who typed it in Discord, default: '' }
+      asked_by: { description: Who asked (their Discord name; the site's requests are named from Sleeper), default: '' }
+      via: { description: site or discord, default: '' }
+      league: { description: League id (from the site), default: '' }
+      user: { description: Sleeper user id (from the site), default: '' }
 
 permissions:
   contents: write
@@ -31,6 +35,9 @@ jobs:
       IN_NEWS: ${{ inputs.news }}
       IN_COLOURS: ${{ inputs.colours }}
       IN_BY: ${{ inputs.asked_by }}
+      IN_VIA: ${{ inputs.via }}
+      IN_LEAGUE: ${{ inputs.league }}
+      IN_USER: ${{ inputs.user }}
     steps:
       - uses: actions/checkout@v6
         with:

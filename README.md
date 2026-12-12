@@ -32,7 +32,8 @@ of the highlight cartoon). Either one works in light or dark. Every team's masco
 On a phone: swipe left and right on the week pages to change week, pull down at the top to refresh, and
 add it to the home screen (Settings → Add to home screen) to open it full screen. On a computer: the menu
 stays open on the left, your team and the race are on the right, `/` or Ctrl+K searches, and ← → change
-week. Every section and card has a share button that makes a picture of it.
+week. Your week, the team cards and the recap cards have a share button that makes a picture of them,
+the awards page shares as one picture, and the highlight cartoon saves as a GIF.
 
 ## How changes go live
 
@@ -112,6 +113,15 @@ Everything posts through the `RECAP_WEBHOOK` secret, as "Weasel Lab" with `wease
 - **/update on request**: anyone in the channel types `/update` and the same update arrives a minute or
   two later. At most one every 15 minutes; the reply to the person asking is only visible to them.
 
+The bot's commands (`/help` lists them in Discord):
+
+| Command | What it does |
+|---|---|
+| `/update` | This week's live scores, projections and win chances, posted in a minute or two (one every 15 minutes) |
+| `/mascot sleeper_name: theme:` | Pick your mascot for the weekly cartoons (`other:` asks for one that isn't on the list) |
+| `/league look: roasts: cartoons: news: colours:` | Change the league's settings for everyone, any of them at once |
+| `/help` | The list of commands, only for the person asking |
+
 Each post is recorded in the repo before it's sent (`recap-posted.json`, `updates-posted.json`), so a
 hiccup can never post the same thing twice. Delete the webhook in Discord to stop everything at once.
 
@@ -178,18 +188,21 @@ repo owner's github.io), and the job only saves mascots for the home league's ma
 ### The league's settings (/league)
 
 The look (Cartoon or Pixel), the roasts (Standard or Irish harsh), the highlight cartoons (Clean or 18+), the
-weekly theme news (World, Ireland, UK, USA, Canada or Off) and the colours can be set once for the whole league:
-`/league look:Pixel roasts:Irish harsh` and so on, any of them at once. Everyone gets those unless they pick
-their own in the site's settings (that only changes their device; Settings → League shows the league's with a ★
-and has a button to go back to them). The weekly recap and `/update` posts use them too, so the Discord GIF comes
-in the league's look.
+weekly theme news (World, Ireland, UK, USA, Canada or Off) and the colours can be set once for the whole league.
+Everyone gets those unless they pick their own in the site's settings (that only changes their device;
+Settings → League shows the league's with a ★ and has a button to go back to them). The weekly recap and
+`/update` posts use them too, so the Discord GIF comes in the league's look. Anyone in the league can change them:
 
-Only people who can manage the Discord server can use `/league` (a server admin can let others in Server
-Settings → Integrations). The site has no login, so the league's settings can't be changed from there. The
-command starts the **League settings** job (`.github/workflows/league-settings.yml`,
-`scripts/league-settings.mjs`), which writes `league-settings.json` and says what changed in the chat.
-To switch it on, after the setups above: paste the new `discord/worker.js` into the worker and Deploy, then run
-**Set up Discord command** in Actions again (it registers `/league` too).
+- **On the site:** pick them in Settings → League and Display, then *Save these for the whole league*
+  (you need your team picked). Only the home league's managers can save; the bot names who did it.
+- **In Discord:** `/league look:Pixel roasts:Irish harsh` and so on, any of them at once. A server admin can
+  limit who can use it in Server Settings → Integrations.
+
+Both start the **League settings** job (`.github/workflows/league-settings.yml`, `scripts/league-settings.mjs`),
+which writes `league-settings.json` and says who changed what in the chat. To switch it on, after the setups
+above: paste the new `discord/worker.js` into the worker and Deploy, then run **Set up Discord command** in
+Actions again (it registers `/league` too). The site's button needs the worker's URL in `bot.json`, like the
+mascot button; until then it copies the `/league` command for you to paste in Discord.
 
 ## Credits
 

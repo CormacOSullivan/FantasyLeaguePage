@@ -3,10 +3,10 @@
 //             which posts the update into the channel through the recap webhook a minute or two later.
 //   /mascot   and the "Send to the league" button in the site's settings both start the "Mascot request"
 //             job, which saves the mascot for everyone and says so in the channel.
-//   /league   starts the "League settings" job, which saves the league's shared settings (the look, roasts,
-//             highlight cartoons, weekly theme news and colours) and says so in the channel. Discord only lets
-//             people who can manage the server use it, unless a server admin allows others (Server Settings →
-//             Integrations); the site has no login, so these can't be changed from there.
+//   /league   and the "Save these for the whole league" button in the site's settings both start the "League
+//             settings" job, which saves the league's shared settings (the look, roasts, highlight cartoons,
+//             weekly theme news and colours) and says who changed what in the channel.
+//   /help     lists the commands (only the asker sees it).
 //
 // Settings (Cloudflare → the worker → Settings → Variables and Secrets):
 //   DISCORD_PUBLIC_KEY  secret: the app's Public Key from the Discord Developer Portal
@@ -39,6 +39,29 @@ const clean = (v, n) => String(v || '').replace(/[\u0000-\u001f<>@`]/g, '').trim
 const LEAGUE = { look: ['cartoon', 'pixel'], roasts: ['std', 'harsh'], cartoons: ['clean', 'adult'], news: ['world', 'ie', 'uk', 'us', 'ca', 'off'], colours: ['auto', 'classic', 'weasel'] };
 const mascotJob = (env, inputs) => gh(env, '/actions/workflows/mascot.yml/dispatches', { method: 'POST', body: JSON.stringify({ ref: 'main', inputs }) });
 
+// where the site's requests may come from, and the answers they get
+function siteCors(req, env) {
+  const origin = req.headers.get('origin') || '', allowed = (env.SITE_ORIGIN || `https://${String(env.REPO || '').split('/')[0].toLowerCase()}.github.io`).replace(/\/$/, '');
+  const cors = { 'access-control-allow-origin': allowed, 'access-control-allow-methods': 'POST, OPTIONS', 'access-control-allow-headers': 'content-type', vary: 'origin' };
+  return { ok: origin.replace(/\/$/, '') === allowed, out: (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json', ...cors } }), cors };
+}
+// the website's "Save these for the whole league" button
+async function siteLeague(req, env) {
+  const { ok, out, cors } = siteCors(req, env);
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
+  if (!ok) return out({ ok: false, error: 'Requests only come from the league site.' }, 403);
+  let b = {}; try { b = await req.json(); } catch (e) { return out({ ok: false, error: 'That request didn’t make sense.' }, 400); }
+  const league = clean(b.league, 24), user = clean(b.user, 24), name = clean(b.name, 40), inputs = { league, user, via: 'site', asked_by: name }, set = [];
+  if (!/^\d{6,24}$/.test(league) || !/^\d{3,24}$/.test(user)) return out({ ok: false, error: 'Pick your team in settings first.' }, 400);
+  for (const k of Object.keys(LEAGUE)) {
+    const v = clean(b[k], 16).toLowerCase(); if (!v) continue;
+    if (!LEAGUE[k].includes(v)) return out({ ok: false, error: `That ${k} isn’t one of the choices.` }, 400);
+    inputs[k] = v; set.push(k);
+  }
+  if (!set.length) return out({ ok: false, error: 'Nothing to change.' }, 400);
+  const r = await gh(env, '/actions/workflows/league-settings.yml/dispatches', { method: 'POST', body: JSON.stringify({ ref: 'main', inputs }) });
+  return r.ok ? out({ ok: true }) : out({ ok: false, error: 'Couldn’t save it just now. Try again in a few minutes.' }, 502);
+}
 // the website's "Send to the league" button
 async function siteMascot(req, env) {
   const origin = req.headers.get('origin') || '', allowed = (env.SITE_ORIGIN || `https://${String(env.REPO || '').split('/')[0].toLowerCase()}.github.io`).replace(/\/$/, '');
@@ -57,13 +80,24 @@ async function siteMascot(req, env) {
 
 export default {
   async fetch(req, env) {
-    if (new URL(req.url).pathname.replace(/\/$/, '') === '/mascot') return siteMascot(req, env);
+    const pth = new URL(req.url).pathname.replace(/\/$/, '');
+    if (pth === '/mascot') return siteMascot(req, env);
+    if (pth === '/league') return siteLeague(req, env);
     if (req.method !== 'POST') return new Response('Weasel Lab bot is running.');
     const sig = req.headers.get('x-signature-ed25519'), ts = req.headers.get('x-signature-timestamp'), body = await req.text();
     if (!sig || !ts || !(await verify(env.DISCORD_PUBLIC_KEY || '', sig, ts + body))) return new Response('Bad signature', { status: 401 });
     const i = JSON.parse(body);
     if (i.type === 1) return json({ type: 1 });   // Discord checking the endpoint
-    if (i.type !== 2 || !i.data || !['update', 'mascot', 'league'].includes(i.data.name)) return say('I know /update, /mascot and /league.', true);
+    if (i.type !== 2 || !i.data || !['update', 'mascot', 'league', 'help'].includes(i.data.name)) return say('I know /update, /mascot, /league and /help.', true);
+    if (i.data.name === 'help') {
+      const [owner, repo] = String(env.REPO || '').split('/'), site = (env.SITE_URL || (owner && repo ? `https://${owner.toLowerCase()}.github.io/${repo}/` : '')).replace(/\/?$/, '/');
+      return say(['**Weasel Lab commands**',
+        '`/update`: this week\'s live scores, projections and win chances, posted here in a minute or two (one every 15 minutes).',
+        '`/mascot sleeper_name: theme:`: pick your mascot for the weekly cartoons. Or `other:` to ask for one that isn\'t on the list.',
+        '`/league look: roasts: cartoons: news: colours:`: change the league\'s settings for everyone, any of them at once (Cartoon or Pixel, Standard or Irish harsh, Clean or 18+, which news, which colours). Each person can still pick their own on the site.',
+        '`/help`: this list.',
+        site !== '/' ? `The site: ${site} (Settings has the same mascot and league options).` : ''].filter(Boolean).join('\n'), true);
+    }
     const who = ((i.member && i.member.user) || i.user || {}).global_name || ((i.member && i.member.user) || i.user || {}).username || '';
     if (i.data.name === 'mascot') {
       const opt = k => ((i.data.options || []).find(o => o.name === k) || {}).value || '';
@@ -77,7 +111,7 @@ export default {
     }
     if (i.data.name === 'league') {
       const opt = k => clean(((i.data.options || []).find(o => o.name === k) || {}).value, 16).toLowerCase();
-      const inputs = { asked_by: clean(who, 32) }, set = [];
+      const inputs = { asked_by: clean(who, 32), via: 'discord' }, set = [];
       for (const k of Object.keys(LEAGUE)) {
         const v = opt(k); if (!v) continue;
         if (!LEAGUE[k].includes(v)) return say(`"${v}" isn't one of the ${k} choices.`, true);

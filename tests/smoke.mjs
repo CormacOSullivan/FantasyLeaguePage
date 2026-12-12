@@ -252,6 +252,29 @@ try {
     await wait(1200); k = await r.pg.evaluate(() => sceneSpec(+document.querySelector('canvas.scene').dataset.scene).k);
     check(await r.pg.evaluate(() => document.documentElement.dataset.style) === 'cartoon' && !/^(flush|spray|gas|boot|arsefire|splat|kaboom)$/.test(k) && await r.pg.locator('[data-roast]').count() >= 0, 'league settings: another league’s settings change nothing here');
     await r.ctx.close();
+    // saving this device's picks for the whole league, through the bot
+    r = await open(browser, F0, `http://lab.test/?league=${LID}#week`, { width: 390, height: 844, mobile: true, files: { 'league-settings.json': lg, 'home-league.json': { id: LID, name: 'Test', season: '2026' } }, init: `localStorage.setItem('sll_my_${LID}','3');window.__BOT__={url:'http://bot.test'}` });
+    let sent = null;
+    await r.ctx.route('http://bot.test/**', route => { const q = route.request(), h = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'content-type', 'access-control-allow-methods': 'POST, OPTIONS' };
+      if (q.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: h }); sent = { path: new URL(q.url()).pathname, body: q.postDataJSON() }; return route.fulfill({ status: 200, contentType: 'application/json', headers: h, body: '{"ok":true}' }); });
+    await r.pg.click('#setBtn'); await wait(300);
+    check(await r.pg.locator('[data-act="lg-send"]').count() === 0, 'league settings: nothing to save while this device matches the league');
+    await r.pg.click('[data-roast="std"]'); await wait(400);
+    await r.pg.click('[data-act="lg-send"]'); await wait(800);
+    check(!!sent && sent.path === '/league' && sent.body.league === LID && sent.body.roasts === 'std' && !('look' in sent.body) && !!sent.body.user && /Sent/.test(await r.pg.innerText('#lgMsg')), `league settings: “Save these for the whole league” sends only what changed to the bot (${JSON.stringify(sent)})`);
+    check(r.errs.length === 0, `no page errors ${r.errs.slice(0, 2)}`); await r.ctx.close();
+    // the save job: writes league-settings.json for the home league and says who changed what
+    { const os = await import('node:os'), cp = await import('node:child_process'), tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'lg-'));
+      fs.writeFileSync(path.join(tmp, 'home-league.json'), JSON.stringify({ id: LID })); fs.writeFileSync(path.join(tmp, 'league-settings.json'), '{}');
+      const run = env => cp.spawnSync(process.execPath, [path.join(ROOT, 'scripts/league-settings.mjs'), '--save'], { cwd: tmp, env: { PATH: process.env.PATH, SAY_FILE: path.join(tmp, 'say.txt'), ...env }, encoding: 'utf8' });
+      run({ IN_LOOK: 'pixel', IN_ROASTS: 'harsh', IN_NEWS: 'mars', IN_BY: 'Tester', IN_VIA: 'discord' });
+      const saved = JSON.parse(fs.readFileSync(path.join(tmp, 'league-settings.json'), 'utf8'))[LID] || {}, said = fs.readFileSync(path.join(tmp, 'say.txt'), 'utf8');
+      check(saved.look === 'pixel' && saved.roasts === 'harsh' && !saved.news && saved.by === 'Tester' && /Tester changed the league's settings: Look → Pixel, Roasts → Irish harsh/.test(said) && /Skipped/.test(said), `league settings: the save job writes the file and says who changed what (${said.trim()})`);
+      run({ IN_LOOK: 'pixel', IN_BY: 'Tester', IN_VIA: 'discord' });
+      check(/already has those settings/.test(fs.readFileSync(path.join(tmp, 'say.txt'), 'utf8')), 'league settings: saving the same again changes nothing');
+      run({ IN_LOOK: 'cartoon', IN_VIA: 'site', IN_LEAGUE: '123456789', IN_USER: '1' });
+      check((JSON.parse(fs.readFileSync(path.join(tmp, 'league-settings.json'), 'utf8'))[LID] || {}).look === 'pixel', 'league settings: the site can only save the home league’s');
+      fs.rmSync(tmp, { recursive: true, force: true }); }
     // one list of choices: the site, the bot, Discord and the save job
     const page = await open(browser, F0, `http://lab.test/?league=${LID}#week`, {});
     const site = await page.pg.evaluate(() => Object.fromEntries(Object.entries(lgOptions()).map(([k, v]) => [k, v.map(o => o[0])])));
