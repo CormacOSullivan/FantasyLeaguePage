@@ -3,6 +3,10 @@
 //             which posts the update into the channel through the recap webhook a minute or two later.
 //   /mascot   and the "Send to the league" button in the site's settings both start the "Mascot request"
 //             job, which saves the mascot for everyone and says so in the channel.
+//   /league   starts the "League settings" job, which saves the league's shared settings (the look, roasts,
+//             highlight cartoons, weekly theme news and colours) and says so in the channel. Discord only lets
+//             people who can manage the server use it, unless a server admin allows others (Server Settings →
+//             Integrations); the site has no login, so these can't be changed from there.
 //
 // Settings (Cloudflare → the worker → Settings → Variables and Secrets):
 //   DISCORD_PUBLIC_KEY  secret: the app's Public Key from the Discord Developer Portal
@@ -31,6 +35,8 @@ const gh = (env, p, init = {}) => fetch(`https://api.github.com/repos/${env.REPO
 // the mascot themes the site can draw (kept in step with MS_THEMES in index.html; the tests check)
 const THEMES = ['skier', 'golfer', 'surfer', 'astronaut', 'rockstar', 'chef', 'cowboy', 'pirate', 'wizard', 'viking', 'royal', 'ninja', 'builder', 'farmer', 'jailbird', 'robber', 'party', 'brainbox', 'angel', 'devil', 'toff', 'soldier', 'clown', 'cool'];
 const clean = (v, n) => String(v || '').replace(/[\u0000-\u001f<>@`]/g, '').trim().slice(0, n);
+// the league settings /league can change (kept in step with LG_OPTS in index.html; the tests check)
+const LEAGUE = { look: ['cartoon', 'pixel'], roasts: ['std', 'harsh'], cartoons: ['clean', 'adult'], news: ['world', 'ie', 'uk', 'us', 'ca', 'off'], colours: ['auto', 'classic', 'weasel'] };
 const mascotJob = (env, inputs) => gh(env, '/actions/workflows/mascot.yml/dispatches', { method: 'POST', body: JSON.stringify({ ref: 'main', inputs }) });
 
 // the website's "Send to the league" button
@@ -57,7 +63,7 @@ export default {
     if (!sig || !ts || !(await verify(env.DISCORD_PUBLIC_KEY || '', sig, ts + body))) return new Response('Bad signature', { status: 401 });
     const i = JSON.parse(body);
     if (i.type === 1) return json({ type: 1 });   // Discord checking the endpoint
-    if (i.type !== 2 || !i.data || !['update', 'mascot'].includes(i.data.name)) return say('I know /update and /mascot.', true);
+    if (i.type !== 2 || !i.data || !['update', 'mascot', 'league'].includes(i.data.name)) return say('I know /update, /mascot and /league.', true);
     const who = ((i.member && i.member.user) || i.user || {}).global_name || ((i.member && i.member.user) || i.user || {}).username || '';
     if (i.data.name === 'mascot') {
       const opt = k => ((i.data.options || []).find(o => o.name === k) || {}).value || '';
@@ -68,6 +74,19 @@ export default {
       const r = await mascotJob(env, { league: '', user: '', who: sleeper, theme, note, via: 'discord', asked_by: clean(who, 32) });
       if (!r.ok) return say('Couldn’t save it just now. Try again in a few minutes.', true);
       return say(`🎨 Got it. ${sleeper}'s mascot will be ${theme === 'auto' ? `"${note}" once it's drawn` : `a ${theme}`}; I'll say here when it's in.`, true);
+    }
+    if (i.data.name === 'league') {
+      const opt = k => clean(((i.data.options || []).find(o => o.name === k) || {}).value, 16).toLowerCase();
+      const inputs = { asked_by: clean(who, 32) }, set = [];
+      for (const k of Object.keys(LEAGUE)) {
+        const v = opt(k); if (!v) continue;
+        if (!LEAGUE[k].includes(v)) return say(`"${v}" isn't one of the ${k} choices.`, true);
+        inputs[k] = v; set.push(k);
+      }
+      if (!set.length) return say('Pick at least one to change: look, roasts, cartoons, news or colours.', true);
+      const r = await gh(env, '/actions/workflows/league-settings.yml/dispatches', { method: 'POST', body: JSON.stringify({ ref: 'main', inputs }) });
+      if (!r.ok) return say('Couldn’t save that just now. Try again in a few minutes.', true);
+      return say(`⚙️ Got it. Changing the league's ${set.join(', ')}; I'll say here when it's saved.`, true);
     }
     // one update every 15 minutes: look at when the job last ran
     try {

@@ -15,11 +15,24 @@ https://<your-site>/?league=123456789012345678
 ```
 
 Any page can be linked directly with a hash, such as `#standings`, `#playoffs` or `#whatif-prophecy`.
+`#vs` is your face-off this week, `#vs-14-3-9` any game (week, then both roster numbers), and `#recap-13`
+opens week 13's recap.
+
+**Home** comes first: your mascot and where you stand (with a line about it), your next game as a face-off,
+last week wrapped, and the race to the playoff line. **Face-off** puts one game side by side: the chances,
+what it decides, the tale of the tape and both lineups. **The recap** is the week in five swipeable cards:
+the highlight, your week, the awards, the table and what's next. The Season page opens on **the race**, and
+the Teams page on each team's **trading card** (tap to flip it for the numbers, or share it).
+
+**Two looks**, in Settings → Display → Style: **Cartoon** (smooth, comic-book: ink outlines, hard shadows,
+sunburst headers) and **Pixel** (an 8-bit game: pixel fonts, square boxes, pixel mascots, and a pixel version
+of the highlight cartoon). Either one works in light or dark. Every team's mascot head sits next to its name
+(Settings → Display can switch back to Sleeper's pictures).
 
 On a phone: swipe left and right on the week pages to change week, pull down at the top to refresh, and
 add it to the home screen (Settings → Add to home screen) to open it full screen. On a computer: the menu
-stays open on the left, `/` or Ctrl+K searches, and ← → change week. Every section and card has a share
-button that makes a picture of it. Settings has a light/dark switch.
+stays open on the left, your team and the race are on the right, `/` or Ctrl+K searches, and ← → change
+week. Every section and card has a share button that makes a picture of it.
 
 ## How changes go live
 
@@ -37,6 +50,7 @@ The GIF and player-list jobs only change data files, so they commit to `main` di
 - `manifest.webmanifest` and the `icon-*.png` / `favicon-48.png` files: let phones install it as an app
 - `sw.js`: lets the installed app open without a connection, showing the last scores it loaded
 - `mascots.json`: everyone's mascot pick, written by the Mascot request job; `bot.json`: the worker's URL for the site
+- `league-settings.json`: the league's shared settings (look, roasts, cartoons, news, colours), written by the League settings job for `/league`
 - `vendor/gifenc.esm.js`: the MIT-licensed GIF encoder that records the scene of the week
 - `vendor/html-to-image.js`: the MIT-licensed library behind the share buttons' pictures (loaded only when someone shares)
 - `gifs.json`: the Prize review's GIFs, written by the GitHub Action below (don't edit by hand)
@@ -59,7 +73,7 @@ The GIF and player-list jobs only change data files, so they commit to `main` di
   stored. The site plays it at the top of each week review.
 - `week-themes.json`: each week's theme (one general story and one NFL story, the look, and themed lines).
   The Weasels league has its own (Irish news); every other league picks World, Ireland, UK, USA or Canada
-  news in League & settings (World by default), from the shared `regions` themes. Written by scheduled tasks in Claude at 10:30pm Vancouver time on game nights
+  news in Settings → League (World by default), from the shared `regions` themes. Written by scheduled tasks in Claude at 10:30pm Vancouver time on game nights
   (Thursday, Saturday, Sunday and Monday), 6pm on Sundays after the afternoon games, and on Christmas Day night;
   `scripts/check-themes.mjs` checks it before anything goes live
 - `snapshot.json`: the week's scores for that task, saved by `scripts/snapshot.mjs` and
@@ -138,7 +152,7 @@ late. So nothing important waits on them any more; they're only backups:
 bottle and burped at (top score), arse on fire (lost to the waiver team), gassed (biggest beating), booted up the
 arse (most left on the bench), shat on by a seagull (closest loss) and blown up (biggest upset), with swearing in
 the bubbles and captions. Anyone can switch them on for themselves in settings (Highlight cartoons: 18+). To make
-them the default for the home league, and the GIF in the Discord recap, set `cartoons.json` to `{ "adult": true }`.
+them the default for the whole league, and the GIF in the Discord recap, use `/league cartoons:18+` (below).
 
 The cartoons' mascots are a cartoon weasel (Weasels leagues) or a cartoon football player, dressed from each
 team's name (or the manager's name if the team name says nothing): a theme gives a hat, an outfit and a
@@ -160,6 +174,22 @@ in the chat. To switch it on, after the /update setup above:
 
 The worker only takes site requests from the site's own address (`SITE_ORIGIN`, which defaults to the
 repo owner's github.io), and the job only saves mascots for the home league's managers.
+
+### The league's settings (/league)
+
+The look (Cartoon or Pixel), the roasts (Standard or Irish harsh), the highlight cartoons (Clean or 18+), the
+weekly theme news (World, Ireland, UK, USA, Canada or Off) and the colours can be set once for the whole league:
+`/league look:Pixel roasts:Irish harsh` and so on, any of them at once. Everyone gets those unless they pick
+their own in the site's settings (that only changes their device; Settings → League shows the league's with a ★
+and has a button to go back to them). The weekly recap and `/update` posts use them too, so the Discord GIF comes
+in the league's look.
+
+Only people who can manage the Discord server can use `/league` (a server admin can let others in Server
+Settings → Integrations). The site has no login, so the league's settings can't be changed from there. The
+command starts the **League settings** job (`.github/workflows/league-settings.yml`,
+`scripts/league-settings.mjs`), which writes `league-settings.json` and says what changed in the chat.
+To switch it on, after the setups above: paste the new `discord/worker.js` into the worker and Deploy, then run
+**Set up Discord command** in Actions again (it registers `/league` too).
 
 ## Credits
 

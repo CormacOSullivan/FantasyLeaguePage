@@ -49,9 +49,18 @@ const browser = await chromium.launch();
 let recap;
 try {
   const ctx = await browser.newContext({ viewport: { width: 1000, height: 1200 } });
-  // cartoons.json {"adult": true}: the GIF is the 18+ cartoon (the page reads the same file; this makes it certain)
-  const adult = !!(readJSON('cartoons.json', {}) || {}).adult;
-  await ctx.addInitScript(([id, adult]) => { try { localStorage.setItem('sll_my_' + id, '0'); if (adult) localStorage.setItem('sll_c18_' + id, '"on"'); } catch (e) {} }, [String(home.id), adult]);
+  // the league's own settings (league-settings.json, set with /league): the look of the GIF, 18+ cartoons, the
+  // roasts and the news. The page reads the same file; setting them here makes them certain before it draws.
+  const lg = (readJSON('league-settings.json', {}) || {})[String(home.id)] || {};
+  await ctx.addInitScript(([id, lg]) => { try {
+    const set = (k, v) => localStorage.setItem('sll_' + k, JSON.stringify(v));
+    set('my_' + id, 0);
+    if (lg.look) set('style', lg.look === 'pixel' ? 'pixel' : 'cartoon');
+    if (lg.cartoons) set('c18_' + id, lg.cartoons === 'adult' ? 'on' : 'off');
+    if (lg.roasts) set('roast_' + id, lg.roasts === 'harsh' ? 'harsh' : 'std');
+    if (lg.colours) set('theme_' + id, lg.colours);
+    if (lg.news === 'off') set('wkt_' + id, 'off'); else if (lg.news) { set('wkt_' + id, 'on'); set('wkr_' + id, lg.news); }
+  } catch (e) {} }, [String(home.id), lg]);
   await ctx.route('**/*', route => {
     const u = new URL(route.request().url());
     if (u.host === 'lab.test') {

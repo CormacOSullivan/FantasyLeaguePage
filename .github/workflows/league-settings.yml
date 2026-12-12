@@ -1,0 +1,57 @@
+name: League settings
+
+# Saves the league's shared settings (league-settings.json): the look, the roasts, the highlight cartoons, the
+# weekly theme news and the colours, and says so in the group chat. Started by discord/worker.js for /league.
+on:
+  workflow_dispatch:
+    inputs:
+      look: { description: 'cartoon or pixel (blank leaves it as it is)', default: '' }
+      roasts: { description: 'std or harsh', default: '' }
+      cartoons: { description: 'clean or adult', default: '' }
+      news: { description: 'world, ie, uk, us, ca or off', default: '' }
+      colours: { description: 'auto, classic or weasel', default: '' }
+      asked_by: { description: Who typed it in Discord, default: '' }
+
+permissions:
+  contents: write
+
+concurrency:
+  group: league-settings
+  cancel-in-progress: false
+
+jobs:
+  save:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      RECAP_WEBHOOK: ${{ secrets.RECAP_WEBHOOK }}
+      IN_LOOK: ${{ inputs.look }}
+      IN_ROASTS: ${{ inputs.roasts }}
+      IN_CARTOONS: ${{ inputs.cartoons }}
+      IN_NEWS: ${{ inputs.news }}
+      IN_COLOURS: ${{ inputs.colours }}
+      IN_BY: ${{ inputs.asked_by }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Save the settings
+        run: node scripts/league-settings.mjs --save
+        env:
+          SAY_FILE: ${{ runner.temp }}/league-say.txt
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add league-settings.json
+          if git diff --cached --quiet; then echo "No change"; exit 0; fi
+          git commit -m "League settings"
+          git pull --rebase -q origin main
+          git push
+      - name: Say so in the chat
+        run: node scripts/league-settings.mjs --announce
+        env:
+          SAY_FILE: ${{ runner.temp }}/league-say.txt

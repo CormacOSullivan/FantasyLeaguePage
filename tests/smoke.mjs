@@ -8,7 +8,7 @@ import path from 'node:path';
 const ROOT = process.cwd();
 const F0 = JSON.parse(fs.readFileSync('tests/fixtures.json', 'utf8'));
 const LID = '1180000000000002026', L = `/v1/league/${LID}`;
-const TABS = ['week', 'next', 'standings', 'playoffs', 'teams', 'whatif', 'moves', 'medbay', 'players', 'draft', 'history', 'awards'];
+const TABS = ['home', 'vs', 'week', 'next', 'standings', 'playoffs', 'teams', 'whatif', 'moves', 'medbay', 'players', 'draft', 'history', 'awards'];
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.webmanifest': 'application/manifest+json' };
 const clone = o => JSON.parse(JSON.stringify(o));
 let fails = 0;
@@ -71,7 +71,7 @@ try {
     await hit.click(); await wait(900);
     check(await pg.evaluate(() => location.hash) === '#teams' && !(await pg.isVisible('#drawer')), 'picking a team in the search opens its page and closes the menu');
     await pg.evaluate(() => { location.hash = 'next' }); await wait(900);
-    check(await pg.locator('#wkPill a').count() === 2 && await pg.locator('#tabs a[aria-current="page"]').innerText() === 'Week', 'week pages: the bottom Week tab is current, with the week switch up top');
+    check(await pg.locator('#wkPill a').count() === 2 && await pg.locator('#tabs a[aria-current="page"]').innerText() === 'Home', 'week pages: the bottom Home tab is current, with the week switch up top');
     await pg.evaluate(() => { location.hash = 'week' }); await wait(700);
     check(await pg.locator('#foot a[href="https://github.com/JackCronin-JC/big-news-review"]').count() === 1, 'footer credits Jack’s Big News Review');
     check(!hits.includes('/v1/players/nfl'), 'player list comes from players.json, not Sleeper');
@@ -137,7 +137,7 @@ try {
     check(await r.pg.locator('.hero-mascot .live-tag').count() === 1, 'weasels live week: reporter with the LIVE tag');
     check(r.errs.length === 0, `no page errors ${r.errs.slice(0, 2)}`); await r.ctx.close();
     r = await open(browser, clone(Object.assign(clone(F0), { [L]: { ...clone(F0[L]), name: 'Weasels' } })), `http://lab.test/?league=${LID}#next`);
-    check(await r.pg.locator('.hero-mascot svg:not(.wkt-prop)').count() === 1 && await r.pg.locator('.hero-mascot .live-tag').count() === 0, 'weasels before games: reporter without the tag');
+    check(await r.pg.locator('.hero-mascot canvas.hm-c, .hero-mascot svg:not(.wkt-prop)').count() === 1 && await r.pg.locator('.hero-mascot .live-tag').count() === 0, 'weasels before games: reporter without the tag');
     await r.ctx.close(); }
   // 3d. calibration: the site reads calibration.json, widens the spread and shows the report
   { const cal = { league: LID, season: '2026', games: 60, weeks: 10, k: 1.8, picked: 0.62, before: { logloss: 0.71, brier: 0.25, bins: [{ from: .5, to: .6, n: 20, said: .55, won: .5 }] }, after: { logloss: 0.66, brier: 0.23, bins: [{ from: .5, to: .6, n: 30, said: .55, won: .52 }] } };
@@ -227,11 +227,40 @@ try {
     await r.pg.evaluate(id => { localStorage.setItem('sll_roast_' + id, JSON.stringify('harsh')) }, LID); await r.pg.reload(); await r.pg.waitForSelector('#tabs a', { state: 'attached' }); await wait(1800);
     check(IRISH.test(await r.pg.locator('#view').textContent()), 'Irish harsh: the Irish lines come back');
     check(r.errs.length === 0, `no page errors ${r.errs.slice(0, 2)}`); await r.ctx.close(); }
-  // 5c. 18+ cartoons: cartoons.json turns them on for the home league (so the Discord GIF too); other leagues stay clean
-  { const r = await open(browser, F0, `http://lab.test/?league=${LID}#week`, { files: { 'cartoons.json': { adult: true }, 'home-league.json': { id: LID, name: 'Test', season: '2026' } } });
-    await wait(1500); const k = await r.pg.evaluate(() => { const c = document.querySelector('canvas.scene'); return c ? sceneSpec(+c.dataset.scene).k : null });
-    check(/^(flush|spray|gas|boot|arsefire|splat|kaboom)$/.test(k || ''), `18+ cartoons: on for the home league when cartoons.json says so (${k})`);
-    check(r.errs.length === 0, `no page errors ${r.errs.slice(0, 2)}`); await r.ctx.close(); }
+  // 5c. the league's own settings (league-settings.json, set with /league in Discord): everyone's defaults, the
+  //     Discord recap's too; each device can still pick its own; other leagues are untouched
+  { const IRISH = /\b(shite|bollocks(ed)?|bellends?|wankers?|gobshites?|arses?|arseways|bastards?|piss(ing|ed)?|muppets?|clowns?|chancers?|banjaxed|eejits?|feck(ing)?|ya|yer)\b|\bah here\b|\bstate of (ya|you)\b/i;
+    const lg = { [LID]: { look: 'pixel', roasts: 'harsh', cartoons: 'adult', news: 'off', by: 'Commish' } };
+    let r = await open(browser, F0, `http://lab.test/?league=${LID}#week`, { width: 390, height: 844, mobile: true, files: { 'league-settings.json': lg, 'home-league.json': { id: LID, name: 'Test', season: '2026' } } });
+    await wait(1500); let k = await r.pg.evaluate(() => { const c = document.querySelector('canvas.scene'); return c ? sceneSpec(+c.dataset.scene).k : null });
+    check(/^(flush|spray|gas|boot|arsefire|splat|kaboom)$/.test(k || ''), `league settings: 18+ cartoons for everyone when the league says so (${k})`);
+    check(await r.pg.evaluate(() => document.documentElement.dataset.style) === 'pixel' && await r.pg.locator('.hero.wkt').count() === 0, 'league settings: the league’s look, and the weekly theme off');
+    check(IRISH.test(await r.pg.locator('#view').textContent()), 'league settings: Irish harsh roasts for everyone');
+    await r.pg.click('#setBtn'); await wait(300);
+    check(await r.pg.locator('#settings .lg-box').count() === 1 && /Commish/.test(await r.pg.innerText('#settings .lg-box')) && await r.pg.locator('[data-roast="harsh"][data-lg][aria-pressed="true"]').count() === 1 && await r.pg.locator('[data-stl="pixel"][data-lg]').count() === 1, 'league settings: settings shows the league’s defaults, starred');
+    await r.pg.click('[data-roast="std"]'); await wait(400);
+    check(!IRISH.test(await r.pg.locator('#view').textContent()) && await r.pg.locator('#settings [data-act="lg-reset"]').count() === 1, 'league settings: your own pick wins on your device, with a way back');
+    await r.pg.click('#settings [data-act="lg-reset"]'); await wait(400);
+    check(await r.pg.evaluate(id => localStorage.getItem('sll_roast_' + id), LID) === 'null' && await r.pg.locator('[data-roast="harsh"][aria-pressed="true"]').count() === 1, 'league settings: back to the league’s defaults');
+    check(r.errs.length === 0, `no page errors ${r.errs.slice(0, 2)}`); await r.ctx.close();
+    // the look remembered for the first paint; a device that picked its own keeps it
+    r = await open(browser, F0, `http://lab.test/?league=${LID}#week`, { files: { 'league-settings.json': lg, 'home-league.json': { id: LID, name: 'Test', season: '2026' } }, init: `localStorage.setItem('sll_style','"cartoon"')` });
+    await wait(1200);
+    check(await r.pg.evaluate(() => document.documentElement.dataset.style) === 'cartoon', 'league settings: a device that picked its own look keeps it');
+    await r.ctx.close();
+    r = await open(browser, F0, `http://lab.test/?league=${LID}#week`, { files: { 'league-settings.json': { '999999999999': lg[LID] }, 'home-league.json': { id: '999999999999', name: 'Other', season: '2026' } } });
+    await wait(1200); k = await r.pg.evaluate(() => sceneSpec(+document.querySelector('canvas.scene').dataset.scene).k);
+    check(await r.pg.evaluate(() => document.documentElement.dataset.style) === 'cartoon' && !/^(flush|spray|gas|boot|arsefire|splat|kaboom)$/.test(k) && await r.pg.locator('[data-roast]').count() >= 0, 'league settings: another league’s settings change nothing here');
+    await r.ctx.close();
+    // one list of choices: the site, the bot, Discord and the save job
+    const page = await open(browser, F0, `http://lab.test/?league=${LID}#week`, {});
+    const site = await page.pg.evaluate(() => Object.fromEntries(Object.entries(lgOptions()).map(([k, v]) => [k, v.map(o => o[0])])));
+    await page.ctx.close();
+    const worker = Function('return ' + fs.readFileSync('discord/worker.js', 'utf8').match(/const LEAGUE = (\{[^\n]*\});/)[1])();
+    const job = Function('return ' + fs.readFileSync('scripts/league-settings.mjs', 'utf8').match(/export const OPTIONS = (\{[\s\S]*?\n\});/)[1])();
+    const reg = Function('return ' + fs.readFileSync('scripts/discord-register.mjs', 'utf8').match(/const LEAGUE = (\{[\s\S]*?\n\});/)[1])();
+    const keys = o => JSON.stringify(Object.fromEntries(Object.entries(o).map(([k, v]) => [k, Array.isArray(v) ? v : Object.keys(v.c || v)])));
+    check(keys(site) === keys(worker) && keys(site) === keys(job) && keys(site) === keys(reg), `league settings: the site, the bot, Discord and the save job share one list of choices ${keys(site)}`); }
   // 6. phones: the page scrolls inside the app so the bottom tabs never leave; your week, the team sheet, chips, swipes, places
   { const touch = async (pg, pts) => { const c = await pg.context().newCDPSession(pg);
       await c.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: pts[0][0], y: pts[0][1] }] });
@@ -290,7 +319,7 @@ try {
   // 7. computers: the side menu stays open, a right-hand column, keys, share any card, light or dark
   { const r = await open(browser, F0, `http://lab.test/?league=${LID}#week`, { width: 1500, height: 950, init: `localStorage.setItem('sll_my_${LID}','3')` });
     check(await r.pg.locator('#drawerList').isVisible() && await r.pg.locator('#tabbar').isHidden(), 'computer: the side menu stays open and the bottom tabs go');
-    check(await r.pg.locator('#aside .as-c').count() === 3, 'computer: the right-hand column has your matchup, the race and last week’s prizes');
+    check(await r.pg.locator('#aside .as-c').count() === 4 && await r.pg.locator('#aside .as-you canvas.mc').count() === 1, 'computer: the right-hand column has you, your matchup, the race and last week’s prizes');
     await r.pg.keyboard.press('ArrowRight'); await wait(700);
     check(await r.pg.evaluate(() => location.hash) === '#next', 'computer: the right arrow goes to the next week');
     await r.pg.keyboard.press('/'); await wait(100);
@@ -326,6 +355,62 @@ try {
     const r2 = await open(browser, F, `http://lab.test/?league=${LID}#week`, { width: 390, height: 844, init: `window.__MASC__=${JSON.stringify({ [LID]: { [owner]: { theme: 'chef', name: 'x' } } })}` });
     check(await r2.pg.evaluate(() => msLookFor(5).hat) === 'chef', 'mascots: the league’s shared picks dress everyone');
     check(r2.errs.length === 0, `no page errors ${r2.errs.slice(0, 2)}`); await r2.ctx.close(); }
+  // 9. the redesign: Home first, the face-off, the race, team cards, the recap, and the Cartoon or Pixel look
+  { const IRISH = /\b(shite|bollocks(ed)?|bellends?|wankers?|gobshites?|arses?|arseways|bastards?|piss(ing|ed)?|muppets?|clowns?|chancers?|banjaxed|eejits?|feck(ing)?|ya|yer)\b|\bah here\b|\bstate of (ya|you)\b/i;
+    const F = clone(F0); F[L].name = 'Weasels';
+    const r = await open(browser, F, `http://lab.test/?league=${LID}`, { width: 390, height: 844, mobile: true, init: `localStorage.setItem('sll_my_${LID}','3')` });
+    check(await r.pg.evaluate(() => location.hash === '' || location.hash === '#') && await r.pg.locator('#heroBody .you canvas.mc').count() === 1 && await r.pg.locator('#tabs a[aria-current="page"]').innerText() === 'Home', 'home: the bare page opens on you, your mascot first');
+    check(await r.pg.locator('#view .nu').count() === 1 && /Face-off/.test(await r.pg.innerText('#view .nu')) && await r.pg.locator('#view .rs-l li:not(.rs-line)').count() === 12 && await r.pg.locator('#view .rs-line').count() === 1, 'home: your next game and the race, with the playoff line');
+    check(await r.pg.evaluate(() => { const c = document.querySelector('#heroBody canvas.mc'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i]) n++; return n > 5000 }), 'home: the mascot is drawn');
+    check(await r.pg.evaluate(() => { const v = getComputedStyle(document.documentElement).getPropertyValue('--mh-3'); return /^url\("?data:image\/png/.test(v.trim()) }) && await r.pg.locator('.mhi, .av.mh').count() > 0, 'pictures: every team has a mascot head next to its name');
+    // the recap
+    await r.pg.click('#view [data-recap]'); await wait(600);
+    const rc = () => r.pg.evaluate(() => { const b = document.querySelector('#recap'); return b && !b.hidden ? { n: b.querySelectorAll('.rc-card').length, cur: [...b.querySelectorAll('.rc-card')].findIndex(c => !c.hidden), scene: !!b.querySelector('.rc-card canvas.scene') } : null });
+    let x = await rc();
+    check(!!x && x.n >= 4 && x.cur === 0 && x.scene, `recap: the week wrapped opens on the highlight (${JSON.stringify(x)})`);
+    await r.pg.click('#recap [data-act="recap-next"]'); await wait(300); x = await rc();
+    check(x && x.cur === 1 && /you (won|lost|tied|got upset|top-scored)/i.test(await r.pg.innerText('#recap .rc-card:not([hidden]) h2')), 'recap: the next card is your week');
+    await r.pg.keyboard.press('ArrowLeft'); await wait(300); x = await rc();
+    check(x && x.cur === 0, 'recap: the left arrow goes back');
+    await r.pg.keyboard.press('Escape'); await wait(300);
+    check(!(await rc()) && await r.pg.evaluate(() => !document.body.classList.contains('rc-on')), 'recap: Escape closes it');
+    // the face-off
+    await r.pg.evaluate(() => { location.hash = 'vs' }); await wait(900);
+    const vs = await r.pg.innerText('#view .vs');
+    check(await r.pg.locator('#heroBody .fo canvas.mc').count() === 2 && /\d+%/.test(vs) && await r.pg.locator('#view .mu-t').count() === 1 && await r.pg.locator('#s-tale-of-the-tape').count() === 1, 'face-off: both mascots, the chances, the tale of the tape and the lineups');
+    await r.pg.evaluate(() => { location.hash = 'next' }); await wait(900);
+    const g = await r.pg.evaluate(() => [...document.querySelectorAll('#s-the-games a.fo-l')].map(a => a.getAttribute('href').slice(1)).find(h => !/-3-|-3$/.test(h)) || null);
+    await r.pg.evaluate(h => { location.hash = h }, g); await wait(900);
+    check(!!g && await r.pg.locator('#heroBody .fo').count() === 1 && !(await r.pg.innerText('#view')).includes('hit an error'), 'face-off: any game has one');
+    // the race and the team card
+    await r.pg.evaluate(() => { location.hash = 'standings' }); await wait(900);
+    check(await r.pg.locator('#s-the-race .rl').count() === 12 && await r.pg.locator('#s-the-race .race-line').count() === 1 && await r.pg.locator('#s-the-race .rl.me').count() === 1, 'standings: the race, every team in its lane, the line and you');
+    await r.pg.evaluate(() => { location.hash = 'teams' }); await wait(900);
+    check(await r.pg.locator('#view .tc .tc-front canvas.mc').count() === 1 && await r.pg.locator('#view .tc-st div').count() >= 12, 'teams: the team card, front and back');
+    await r.pg.click('[data-act="tc-flip"]'); await wait(200);
+    check(await r.pg.evaluate(() => document.querySelector('#view .tc').classList.contains('flip')), 'teams: the card flips');
+    const t0 = await r.pg.evaluate(() => document.querySelector('#teamSel').value); await r.pg.click('[data-tstep="1"]'); await wait(500);
+    check(await r.pg.evaluate(() => document.querySelector('#teamSel').value) !== t0, 'teams: the arrows step through the teams');
+    // the standard roasts stay clean on the new pages too
+    for (const h of ['home', 'vs', 'teams']) { await r.pg.evaluate(x => { location.hash = x }, h); await wait(700); const t = await r.pg.textContent('#view') + await r.pg.textContent('#heroBody');
+      check(!IRISH.test(t), `standard roasts: nothing Irish-harsh on ${h} (${(t.match(IRISH) || [''])[0]})`) }
+    // settings: Me, League, Display; and the Pixel look
+    await r.pg.click('#setBtn'); await wait(300);
+    check(await r.pg.locator('#settings .set-g h3').allTextContents().then(a => a.map(t => t.split(/\s/)[0]).join()) === 'Me,League,Display,Switch', 'settings: Me, League and Display, then switching league');
+    await r.pg.click('[data-stl="pixel"]'); await wait(800);
+    const px = await r.pg.evaluate(async () => { const c = document.createElement('canvas'); c.width = 480; c.height = 270; const x = c.getContext('2d'), w = 12, base = ['anvil', 'top', 'roller', 'launch', 'bin', 'zap', 'upset'];
+      const all = base.every(k => { const sp = sceneSpec(w, k); return sp && [0, 1.4, 3, 4.4].every(t => drawScene(x, sp, t, 1)) });
+      const d = x.getImageData(0, 0, 480, 270).data, cols = new Set(); for (let i = 0; i < d.length; i += 64) cols.add(d[i] << 16 | d[i + 1] << 8 | d[i + 2]);
+      return { style: document.documentElement.dataset.style, saved: JSON.parse(localStorage.getItem('sll_style')), all, gif: (await window.sceneGifB64(w)).slice(0, 8), head: getComputedStyle(document.documentElement).getPropertyValue('--mh-3').length > 100 } });
+    check(px.style === 'pixel' && px.saved === 'pixel' && px.all && px.gif === 'R0lGODlh' && px.head, `pixel look: the setting sticks, the cartoons draw in pixels and still record a GIF (${JSON.stringify(px)})`);
+    await r.pg.click('[data-stl="cartoon"]'); await wait(600);
+    check(await r.pg.evaluate(() => document.documentElement.dataset.style) === 'cartoon', 'cartoon look: and back');
+    check(r.errs.length === 0, `no page errors ${r.errs.slice(0, 2)}`); await r.ctx.close(); }
+  // the Pixel look from the first paint, every page
+  { const r = await open(browser, F0, `http://lab.test/?league=${LID}#week`, { init: `localStorage.setItem('sll_style','"pixel"');localStorage.setItem('sll_my_${LID}','3')` });
+    check(await r.pg.evaluate(() => document.documentElement.dataset.style) === 'pixel', 'pixel look: on before the page draws');
+    await everyTab(r.pg, 'pixel');
+    check(r.errs.length === 0, `no page errors ${r.errs.slice(0, 2)}`); await r.ctx.close(); }
   // 5. no personal username anywhere in the site
   check(!/doncitrique/i.test(fs.readFileSync('index.html', 'utf8')), 'no personal username in index.html');
 } finally { await browser.close(); }

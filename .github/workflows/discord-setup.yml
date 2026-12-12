@@ -1,6 +1,6 @@
 name: Set up Discord command
 
-# Run once by hand after creating the Discord app: registers the /update command.
+# Run once by hand after creating the Discord app, and again after a new command: registers /update, /mascot and /league.
 # Needs the DISCORD_APP_ID and DISCORD_BOT_TOKEN repository secrets.
 on:
   workflow_dispatch:

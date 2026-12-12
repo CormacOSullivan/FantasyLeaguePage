@@ -30,7 +30,8 @@ try {
   });
   const pg = await ctx.newPage();
   await pg.goto(`http://lab.test/?league=${home.id}#standings`);
-  await pg.waitForSelector('#tabs a', { timeout: 90000 });
+  // the bottom tabs are hidden on a wide screen (the side menu takes over), so wait for them to exist, not to show
+  await pg.waitForSelector('#tabs a', { state: 'attached', timeout: 90000 });
   res = await pg.evaluate(() => calibrateWins());
 } finally { await browser.close(); }
 if (!res) { console.error('Calibration returned nothing.'); process.exit(1); }

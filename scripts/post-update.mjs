@@ -59,7 +59,15 @@ const browser = await chromium.launch();
 let st;
 try {
   const ctx = await browser.newContext({ viewport: { width: 1000, height: 1200 } });
-  await ctx.addInitScript(id => { try { localStorage.setItem('sll_my_' + id, '0'); } catch (e) {} }, String(home.id));
+  // the league's own settings (league-settings.json, set with /league): the roasts and the news behind the lines
+  const lg = (readJSON('league-settings.json', {}) || {})[String(home.id)] || {};
+  await ctx.addInitScript(([id, lg]) => { try {
+    const set = (k, v) => localStorage.setItem('sll_' + k, JSON.stringify(v));
+    set('my_' + id, 0);
+    if (lg.roasts) set('roast_' + id, lg.roasts === 'harsh' ? 'harsh' : 'std');
+    if (lg.colours) set('theme_' + id, lg.colours);
+    if (lg.news === 'off') set('wkt_' + id, 'off'); else if (lg.news) { set('wkt_' + id, 'on'); set('wkr_' + id, lg.news); }
+  } catch (e) {} }, [String(home.id), lg]);
   await ctx.route('**/*', route => {
     const u = new URL(route.request().url());
     if (u.host === 'lab.test') {
