@@ -59,9 +59,9 @@ try {
   { const { ctx, pg, errs, hits } = await open(browser, F0, `http://lab.test/?league=${LID}#week`);
     check(await pg.locator('.myask').count() === 1, 'first visit asks which team is yours');
     check(await pg.locator('.myask-list .chip').first().getAttribute('data-myset') === '0' && await pg.locator('.myask .chip.look').evaluate(e => +getComputedStyle(e).fontWeight >= 700), 'Just looking comes first, in bold');
-    await pg.click('#setBtn'); check(await pg.isVisible('#settings'), 'League & settings opens');
+    await pg.click('#setBtn'); check(await pg.isVisible('#settings'), 'Settings opens');
     await pg.evaluate(() => { location.hash = 'standings' }); await wait(700);
-    check(!(await pg.isVisible('#settings')), 'League & settings closes when another page is picked');
+    check(!(await pg.isVisible('#settings')), 'Settings closes when another page is picked');
     // the side menu: groups of pages, and a search that jumps to a team
     await pg.click('#sideBtn'); await wait(300);
     check(await pg.isVisible('#drawer') && await pg.locator('#drawerList h3').count() >= 4, 'the side menu opens with its groups of pages');

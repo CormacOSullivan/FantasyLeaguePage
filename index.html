@@ -1041,7 +1041,7 @@ details.how summary{color:var(--ink);text-decoration:underline;text-decoration-t
 .myask .chip .av{width:26px;height:26px}
 
 /* ----- settings: Me, League, Display ----- */
-.settings .wrap{display:block;padding-block:12px 20px}
+.settings .wrap:not(.sheet-h){display:block;padding-block:12px 20px}
 .set-gs{display:grid;gap:16px}
 .set-g{background:var(--surface);border:var(--bd);border-radius:var(--r);box-shadow:var(--lift);padding:14px 16px 16px;display:grid;gap:14px;margin:0}
 body:not(.has-league) .set-g{max-width:760px}
@@ -1366,6 +1366,7 @@ a.btn,a.chip{text-decoration:none;display:inline-flex;align-items:center}
 .lk{border:var(--bd-s);border-radius:var(--r-s);box-shadow:var(--lift-s);overflow-wrap:anywhere;color:var(--ink)}
 .lk.on{background:var(--flag);color:var(--on-flag);border-color:var(--ol)}
 .lk:active{transform:translate(2px,2px);box-shadow:var(--press)}
+body:not(.has-league) .settings .sheet-h{display:none}
 /*@RD-CSS-END*/
 </style>
 </head>
@@ -1375,7 +1376,7 @@ a.btn,a.chip{text-decoration:none;display:inline-flex;align-items:center}
  <div class="wrap">
   <div class="hbar">
    <a class="brand" href="#week"><svg viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="16" cy="16" rx="13" ry="8.5" transform="rotate(-35 16 16)" fill="#8C4A24" stroke="#fff" stroke-width="1.5"/><path d="M11.5 20.5l9-9M13 15.5l3 3M15 13.5l3 3M17 11.5l3 3" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>League Lab</a>
-   <button class="hbtn" id="setBtnHero" type="button" aria-expanded="false" aria-controls="settings">League &amp; settings</button>
+   <button class="hbtn" id="setBtnHero" type="button" aria-expanded="false" aria-controls="settings">Settings</button>
   </div>
   <div class="hero-body" id="heroBody"><p class="kicker">Sleeper league analyzer</p><h1>Your league, run through the numbers</h1><p class="intro">Every week reviewed, the next one previewed, and the whole season broken down. Computed from the Sleeper API, live.</p></div>
  </div>
@@ -1495,7 +1496,7 @@ async function findLeagues(auto){
   box.innerHTML=`<h3>${esc(poss(user.display_name||u))} ${esc(season)} leagues</h3>${list}`;
   openSettings(true);
   if(!S){
-   $('#heroBody').innerHTML=`<p class="kicker">${esc(season)} season · ${leagues.length} league${leagues.length===1?'':'s'}</p><h1>${esc(poss(user.display_name||u))} leagues</h1><p class="intro">Pick a league below to open it. You can switch any time from League &amp; settings.</p>`;
+   $('#heroBody').innerHTML=`<p class="kicker">${esc(season)} season · ${leagues.length} league${leagues.length===1?'':'s'}</p><h1>${esc(poss(user.display_name||u))} leagues</h1><p class="intro">Pick a league below to open it. You can switch any time from Settings.</p>`;
    $('#view').innerHTML=leagues.length?'':`<div class="load"><h2>No ${esc(season)} leagues</h2></div>`;
   }
   box.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'});
@@ -2361,7 +2362,7 @@ async function loadGifs(){
 const hashStr=t=>{let h=2166136261;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0};
 /* ---------------- roast lines ---------------- */
 /* Two sets: std (no swearing) and harsh (Irish harsh). Harsh is the default in Weasels leagues;
-   anyone can switch per league in League & settings. A line is a fixed pick, so a week always reads the same. */
+   anyone can switch per league in Settings › League. A line is a fixed pick, so a week always reads the same. */
 const PRIZE_LINES={
  std:{
   top:['Bow down, peasants','Enjoy it, it won’t last','The gloating starts now','Somebody humble this one','Insufferable, but fair play'],
@@ -2484,7 +2485,7 @@ async function loadWeekThemes(){
  else if(/^https?:$/.test(location.protocol)){try{const r=await fetch('week-themes.json',{cache:'no-cache'});if(r.ok)WKT=await r.json()}catch(e){}}
  if(WKT&&S)rerenderKeep();
 }
-// weekly themes are on for every league; League & settings picks whose news (or Off), per league on this device
+// weekly themes are on for every league; Settings › League picks whose news (or Off), per league on this device
 const WK_REGIONS=[['world','World'],['ie','Ireland'],['uk','UK'],['us','USA'],['ca','Canada']];
 const wktOn=()=>{if(!S)return true;const v=LS.get('wkt_'+S.league.league_id);return v==='off'?false:v==='on'?true:lgSet('news')!=='off'};
 const wkRegion=()=>{const v=S&&LS.get('wkr_'+S.league.league_id),g=lgSet('news');if(WK_REGIONS.some(r=>r[0]===v))return v;if(WK_REGIONS.some(r=>r[0]===g))return g;return WKT&&S&&WKT[S.league.league_id]?'ie':'world'};
