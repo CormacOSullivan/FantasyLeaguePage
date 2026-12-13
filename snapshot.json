@@ -1,5 +1,5 @@
 {
- "made": "2026-12-11T22:20:16.292Z",
+ "made": "2026-12-13T05:31:21.583Z",
  "season": 2026,
  "sleeperWeek": 14,
  "doneWeek": 13,
@@ -994,7 +994,7 @@
        "pts": 0
       },
       {
-       "p": "D'Andre Swift (RB, CHI)",
+       "p": "Saquon Barkley (RB, PHI)",
        "pts": 0
       },
       {
@@ -1014,7 +1014,7 @@
        "pts": 0
       },
       {
-       "p": "Saquon Barkley (RB, PHI)",
+       "p": "D'Andre Swift (RB, CHI)",
        "pts": 0
       },
       {
@@ -1116,7 +1116,7 @@
        "pts": 0
       },
       {
-       "p": "Samaje Perine (RB, CIN)",
+       "p": "Sione Vaki (RB, DET)",
        "pts": 0
       },
       {
@@ -1154,7 +1154,7 @@
        "pts": 0
       },
       {
-       "p": "Sione Vaki (RB, DET)",
+       "p": "Jeremiyah Love (RB, ARI)",
        "pts": 0
       }
      ]
@@ -1339,12 +1339,6 @@
    ],
    "nfl": [
     {
-     "game": "MIN 10 at NE 9",
-     "start": "2026-12-11T01:15Z",
-     "final": true,
-     "status": "Final"
-    },
-    {
      "game": "KC 0 at CIN 0",
      "start": "2026-12-13T18:00Z",
      "final": false,
@@ -1423,6 +1417,12 @@
      "status": "Scheduled"
     },
     {
+     "game": "MIN 10 at NE 9",
+     "start": "2026-12-11T01:15Z",
+     "final": true,
+     "status": "Final"
+    },
+    {
      "game": "PIT 0 at JAX 0",
      "start": "2026-12-15T01:15Z",
      "final": false,
@@ -1431,7 +1431,5 @@
    ]
   }
  },
- "recentFinals": [
-  "MIN 10 at NE 9"
- ]
+ "recentFinals": []
 }
