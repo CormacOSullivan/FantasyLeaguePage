@@ -1379,7 +1379,7 @@
   "14": {
    "name": "Next Stop, Brazil",
    "made": "2026-12-07",
-   "title": "{top} is Brazil-bound on {topScore}; {low} is all field goals, no end zone",
+   "title": "{top} tops the group of death on {topScore}; {low} is nil at home, Eagles style",
    "palette": {
     "a": "#0b4a2a",
     "b": "#116139",
@@ -1416,114 +1416,114 @@
    "lines": {
     "prize": {
      "top": [
-      "Brazil-bound. Pack the sun cream.",
-      "Three-nil on aggregate and still showing off, ya smug bastard",
-      "Record crowd, record smugness"
+      "Drew the group of death and topped it anyway",
+      "Fears nobody, respects nobody, ya smug bastard",
+      "Scoring like Carolina against the Saints. Franchise numbers."
      ],
      "low": [
-      "Sixteen plays for one yard, and that was the good quarter",
-      "Not on the plane, not in the squad, not even in the car park, ya gobshite",
-      "Watched Brazil get booked from the cheap seats"
+      "Nil at home, like the Eagles, and the crowd gone by the third",
+      "Drawn in the group of death and dead on arrival, ya gobshite",
+      "Bottom of Group H before a ball was kicked"
      ],
      "nap": [
-      "The match-winners sat on the bench in their tracksuits",
-      "Started the goalposts, benched the goals, ya muppet",
-      "Your best eleven watched from the stand. Shite management."
+      "The bench could beat the USA. The starters couldn’t beat Sweden.",
+      "Picked the squad blindfolded at the draw in Rio, ya muppet",
+      "Best players in the tracksuits again. Shite management."
      ],
      "ghost": [
-      "Nil, like Poland. Twice.",
-      "The only empty seat in a record crowd at the Aviva",
-      "Sixteen plays, one yard, zero points, ya bellend"
+      "A nil to rival Philadelphia. The fans left early too.",
+      "Started a name still sitting in the draw pot, ya bellend",
+      "Nil. Even the draw pot did more."
      ],
      "close": [
-      "Won it on a carom, ya chancer",
-      "Scraped it like a 1-0 away leg in Gdańsk",
-      "Through by a whisker. Brazil can wait."
+      "Won it on the last play, fingertips in the corner, ya chancer",
+      "Scraped through like a third-placed team on goal difference",
+      "Through by a whisker. Pack light."
      ],
      "heart": [
-      "Kicked one from 60 and still lost. Ask the Patriots.",
-      "Fifteen yards from another go, then it bounced the wrong way. Bastard.",
-      "So close, Brazil could see you"
+      "Led until the last snap. Ask Baltimore how that feels.",
+      "So close to Brazil you could smell the sun cream, ya bellend",
+      "Out on goal difference. Bastard of a group."
      ],
      "blow": [
-      "Sent home before the plane even boarded",
-      "Sacked three times, hit ten, flattened once, ya gobshite",
-      "Three-nil on aggregate, and it felt like more"
+      "Drew the USA on the Fourth of July and got the fireworks",
+      "Flattened like the Giants in Seattle, ya gobshite",
+      "The group of death claimed its first victim"
      ],
      "robbed": [
-      "Longest field goal the stadium ever saw, and still lost",
-      "Scored plenty, still not on the plane. Life’s a bastard."
+      "Played well enough for Brazil, drawn into the group of death",
+      "Scored plenty and still drew the USA. Life’s a bastard."
      ],
      "thief": [
-      "Three turnovers and still won. Very Kirk Cousins, ya chancer.",
-      "Won ugly, like a 1-0 away leg"
+      "Won ugly, like a 1-0 away leg in Gdańsk",
+      "Three turnovers and still won. Very Thursday night, ya chancer."
      ],
      "carried": [
       "Carried like a captain to Brazil",
-      "One star, ten passengers on the plane",
+      "One hat-trick, ten passengers. Very Seattle.",
       "One player did the lot, the rest did bollocks all"
      ],
      "brain": [
       "Perfect lineup. Carla Ward would pick you.",
-      "Not a foot wrong all week"
+      "Called the draw before Rio did"
      ],
      "wire": [
-      "Picked up off the wire, picked off the win",
+      "Plucked off the wire like a lucky draw in Rio",
       "Found a bolter on the wire, ya chancer"
      ]
     },
     "story": {
      "top": [
-      "Next stop, Brazil",
-      "Fifty thousand singing",
-      "Three-nil on aggregate"
+      "Top of Group H",
+      "Fireworks on the Fourth of July",
+      "Panthers numbers"
      ],
      "low": [
-      "Sixteen plays for one yard",
-      "Not on the plane",
-      "All field goals, no end zone"
+      "Philadelphia would boo it",
+      "Dead in the group of death",
+      "Not on the plane"
      ],
      "close": [
-      "Decided on a carom",
-      "Through by a whisker",
-      "Very Thursday night"
+      "Decided in the back corner",
+      "Fingertips and a replay",
+      "Through on goal difference"
      ],
      "self": [
-      "The squad was good enough. The manager wasn’t.",
-      "Kirk Cousins turned it over three times and won. You couldn’t.",
-      "The players were there. The picks were shite."
+      "The squad was good enough for Brazil. The manager wasn’t.",
+      "Lost to their own bench. Philadelphia would boo.",
+      "The match-winners were in the tracksuits. Shite management."
      ],
      "bench": [
-      "points left in the dressing room",
-      "points watching from the stand at the Aviva",
+      "points left in the draw pot",
+      "points watching the Fourth of July from the bench",
       "points kicking their heels on the bench, ya muppet"
      ]
     },
     "live": {
      "lead": [
-      "Two up at the Aviva and cruising.",
-      "Comfortable. No goal-line stand needed.",
-      "Booking the flights to Brazil."
+      "Top of Group H and cruising.",
+      "Comfortable. The other lot’s fans are heading for the exits.",
+      "Fireworks booked for the Fourth of July."
      ],
      "close": [
-      "Too close. Somebody find a 60-yard kicker.",
-      "This one ends on a deflection.",
-      "Ten-nine territory. Nobody breathe."
+      "This ends on fourth-and-goal with seven seconds left.",
+      "Going to replay review, near enough.",
+      "Goal difference territory. Nobody breathe."
      ],
      "blow": [
-      "Sixteen plays for one yard, basically.",
-      "Not on the plane.",
+      "Nil at home and the boos have started.",
+      "Drew the USA on the Fourth of July.",
       "Arseways from kickoff."
      ],
      "boom": [
-      "Playing like a record crowd at the Aviva.",
-      "Booming them from 60 yards.",
-      "Scoring like it’s a World Cup decider."
+      "Five touchdowns on eighteen throws, basically.",
+      "Hat-trick in the second half.",
+      "Scoring like Carolina against the Saints."
      ],
      "bust": [
-      "All field goals, no end zone.",
-      "Left out of the squad.",
-      "Bollocksed it on the goal line."
+      "Playing like the Eagles’ offence on Sunday.",
+      "Still sitting in the draw pot.",
+      "Bollocksed it in the group of death."
      ]
     }
    }
