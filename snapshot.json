@@ -1,5 +1,5 @@
 {
- "made": "2026-12-14T01:14:41.075Z",
+ "made": "2026-12-14T05:31:15.809Z",
  "season": 2026,
  "sleeperWeek": 14,
  "doneWeek": 13,
@@ -753,7 +753,7 @@
     {
      "rid": 1,
      "team": "General Booty Dicker",
-     "score": 111.18,
+     "score": 137.88,
      "opp": 5,
      "oppTeam": "Prison FC",
      "starters": [
@@ -767,7 +767,7 @@
       },
       {
        "p": "James Cook III (RB, BUF)",
-       "pts": 0
+       "pts": 26.7
       },
       {
        "p": "Stefon Diggs (WR, WAS)",
@@ -812,7 +812,7 @@
     {
      "rid": 2,
      "team": "Burrows Before Hoes",
-     "score": 115.32,
+     "score": 116.32,
      "opp": 3,
      "oppTeam": "Cement Nixer",
      "starters": [
@@ -850,10 +850,14 @@
       },
       {
        "p": "Green Bay Packers (DEF, GB)",
-       "pts": 0
+       "pts": 1
       }
      ],
      "bench": [
+      {
+       "p": "Khalil Shakir (WR, BUF)",
+       "pts": 21.3
+      },
       {
        "p": "Derrick Henry (RB, BAL)",
        "pts": 8.6
@@ -861,17 +865,13 @@
       {
        "p": "Matthew Stafford (QB, LAR)",
        "pts": 7.04
-      },
-      {
-       "p": "Tyler Warren (TE, IND)",
-       "pts": 6.4
       }
      ]
     },
     {
      "rid": 3,
      "team": "Cement Nixer",
-     "score": 127.18,
+     "score": 129.18,
      "opp": 2,
      "oppTeam": "Burrows Before Hoes",
      "starters": [
@@ -905,7 +905,7 @@
       },
       {
        "p": "Tyler Bass (K, BUF)",
-       "pts": 0
+       "pts": 2
       },
       {
        "p": "Minnesota Vikings (DEF, MIN)",
@@ -930,7 +930,7 @@
     {
      "rid": 4,
      "team": "Purple Gatorade 5:1",
-     "score": 106.28,
+     "score": 114.98,
      "opp": 10,
      "oppTeam": "Aaron Hernandez",
      "starters": [
@@ -956,7 +956,7 @@
       },
       {
        "p": "Tucker Kraft (TE, GB)",
-       "pts": 0
+       "pts": 8.7
       },
       {
        "p": "Chris Rodriguez Jr. (RB, JAX)",
@@ -973,16 +973,16 @@
      ],
      "bench": [
       {
+       "p": "Jordan Love (QB, GB)",
+       "pts": 29.28
+      },
+      {
        "p": "Zay Flowers (WR, BAL)",
        "pts": 18.8
       },
       {
        "p": "Jordan Addison (WR, MIN)",
        "pts": 10
-      },
-      {
-       "p": "Aaron Jones Sr. (RB, MIN)",
-       "pts": 9.7
       }
      ]
     },
@@ -1048,7 +1048,7 @@
     {
      "rid": 6,
      "team": "Flops and Robbers",
-     "score": 90.74,
+     "score": 108.84,
      "opp": 8,
      "oppTeam": "Caolans CTE fun House",
      "starters": [
@@ -1078,7 +1078,7 @@
       },
       {
        "p": "Josh Jacobs (RB, GB)",
-       "pts": 0
+       "pts": 18.1
       },
       {
        "p": "Charlie Smyth (K, NO)",
@@ -1107,7 +1107,7 @@
     {
      "rid": 7,
      "team": "bmurt",
-     "score": 95.28,
+     "score": 128.48,
      "opp": 9,
      "oppTeam": "white sleeveless vests",
      "starters": [
@@ -1129,11 +1129,11 @@
       },
       {
        "p": "Matthew Golden (WR, GB)",
-       "pts": 0
+       "pts": 25.4
       },
       {
        "p": "Dalton Kincaid (TE, BUF)",
-       "pts": 0
+       "pts": 7.8
       },
       {
        "p": "Tre Tucker (WR, LV)",
@@ -1225,7 +1225,7 @@
     {
      "rid": 9,
      "team": "white sleeveless vests",
-     "score": 50.16,
+     "score": 66.96,
      "opp": 7,
      "oppTeam": "bmurt",
      "starters": [
@@ -1247,7 +1247,7 @@
       },
       {
        "p": "Christian Watson (WR, GB)",
-       "pts": 0
+       "pts": 16.8
       },
       {
        "p": "Brock Bowers (TE, LV)",
@@ -1272,25 +1272,25 @@
        "pts": 21.54
       },
       {
-       "p": "Jalen Coker (WR, CAR)",
-       "pts": 17
+       "p": "DJ Moore (WR, BUF)",
+       "pts": 20
       },
       {
-       "p": "Jacory Croskey-Merritt (RB, WAS)",
-       "pts": 14.4
+       "p": "Jalen Coker (WR, CAR)",
+       "pts": 17
       }
      ]
     },
     {
      "rid": 10,
      "team": "Aaron Hernandez",
-     "score": 122.4,
+     "score": 158.54,
      "opp": 4,
      "oppTeam": "Purple Gatorade 5:1",
      "starters": [
       {
        "p": "Josh Allen (QB, BUF)",
-       "pts": 0
+       "pts": 36.14
       },
       {
        "p": "Travis Etienne Jr. (RB, NO)",
@@ -1342,6 +1342,18 @@
     }
    ],
    "nfl": [
+    {
+     "game": "PIT 0 at JAX 0",
+     "start": "2026-12-15T01:15Z",
+     "final": false,
+     "status": "Scheduled"
+    },
+    {
+     "game": "MIN 10 at NE 9",
+     "start": "2026-12-11T01:15Z",
+     "final": true,
+     "status": "Final"
+    },
     {
      "game": "KC 20 at CIN 30",
      "start": "2026-12-13T18:00Z",
@@ -1415,22 +1427,10 @@
      "status": "Final"
     },
     {
-     "game": "BUF 0 at GB 0",
+     "game": "BUF 40 at GB 37",
      "start": "2026-12-14T01:20Z",
-     "final": false,
-     "status": "Scheduled"
-    },
-    {
-     "game": "MIN 10 at NE 9",
-     "start": "2026-12-11T01:15Z",
      "final": true,
      "status": "Final"
-    },
-    {
-     "game": "PIT 0 at JAX 0",
-     "start": "2026-12-15T01:15Z",
-     "final": false,
-     "status": "Scheduled"
     }
    ]
   }
@@ -1447,6 +1447,7 @@
   "TB 33 at BAL 32",
   "LAC 41 at LV 18",
   "LAR 12 at SF 27",
-  "NYG 10 at SEA 38"
+  "NYG 10 at SEA 38",
+  "BUF 40 at GB 37"
  ]
 }
