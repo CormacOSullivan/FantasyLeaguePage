@@ -1379,7 +1379,7 @@
   "14": {
    "name": "Next Stop, Brazil",
    "made": "2026-12-07",
-   "title": "{top} tops the group of death on {topScore}; {low} is nil at home, Eagles style",
+   "title": "{top} is Brazil-bound on {topScore}; {low} fell short like a 59-yarder at Lambeau",
    "palette": {
     "a": "#0b4a2a",
     "b": "#116139",
@@ -1416,112 +1416,114 @@
    "lines": {
     "prize": {
      "top": [
-      "Drew the group of death and topped it anyway",
-      "Fears nobody, respects nobody, ya smug bastard",
-      "Scoring like Carolina against the Saints. Franchise numbers."
+      "Group of death? Topped it without breaking a sweat.",
+      "Five straight touchdown drives, Buffalo style",
+      "Already packing the sun cream for Brazil, ya smug bastard"
      ],
      "low": [
-      "Nil at home, like the Eagles, and the crowd gone by the third",
-      "Drawn in the group of death and dead on arrival, ya gobshite",
-      "Bottom of Group H before a ball was kicked"
+      "Not on the plane to Brazil. Not even on the bus to the airport.",
+      "Shut out at home like Philadelphia, ya gobshite",
+      "Dead in the group of death before the anthems finished"
      ],
      "nap": [
-      "The bench could beat the USA. The starters couldn’t beat Sweden.",
-      "Picked the squad blindfolded at the draw in Rio, ya muppet",
-      "Best players in the tracksuits again. Shite management."
+      "Left the match-winners in tracksuits again, ya muppet",
+      "Slept through the draw in Rio and slept through the lineup",
+      "The bench had Brazil form. The starters had bollocks all."
      ],
      "ghost": [
-      "A nil to rival Philadelphia. The fans left early too.",
-      "Started a name still sitting in the draw pot, ya bellend",
-      "Nil. Even the draw pot did more."
+      "Started a name still sitting in the draw pot",
+      "A starter who never left the team hotel, ya bellend",
+      "Nil. Nobody came out of the tunnel."
      ],
      "close": [
-      "Won it on the last play, fingertips in the corner, ya chancer",
-      "Scraped through like a third-placed team on goal difference",
-      "Through by a whisker. Pack light."
+      "A tush-push in the final minute, and away with it",
+      "Through on goal difference with the bags already packed",
+      "Scraped it like a chancer at the back post"
      ],
      "heart": [
-      "Led until the last snap. Ask Baltimore how that feels.",
+      "Lost on the final snap. Ask Baltimore how that feels.",
       "So close to Brazil you could smell the sun cream, ya bellend",
-      "Out on goal difference. Bastard of a group."
+      "Out on goal difference. Brutal old group."
      ],
      "blow": [
-      "Drew the USA on the Fourth of July and got the fireworks",
+      "Drawn against the USA and given the full treatment",
       "Flattened like the Giants in Seattle, ya gobshite",
       "The group of death claimed its first victim"
      ],
      "robbed": [
-      "Played well enough for Brazil, drawn into the group of death",
+      "Good enough for Brazil, drawn in the group of death anyway",
       "Scored plenty and still drew the USA. Life’s a bastard."
      ],
      "thief": [
-      "Won ugly, like a 1-0 away leg in Gdańsk",
-      "Three turnovers and still won. Very Thursday night, ya chancer."
+      "Won ugly, Thursday-night style",
+      "Through to Brazil on a technicality",
+      "Fraud alert at the Aviva, ya chancer"
      ],
      "carried": [
-      "Carried like a captain to Brazil",
-      "One hat-trick, ten passengers. Very Seattle.",
-      "One player did the lot, the rest did bollocks all"
+      "One player did the lot, like Allen at Lambeau",
+      "Carried to Brazil on one set of shoulders",
+      "One hero, eight passengers doing bollocks all"
      ],
      "brain": [
       "Perfect lineup. Carla Ward would pick you.",
-      "Called the draw before Rio did"
+      "Called the draw before Rio did",
+      "Knew when to punt. Smarter than Green Bay."
      ],
      "wire": [
-      "Plucked off the wire like a lucky draw in Rio",
+      "Plucked off the wire like a lucky ball in the Rio draw",
       "Found a bolter on the wire, ya chancer"
      ]
     },
     "story": {
      "top": [
       "Top of Group H",
-      "Fireworks on the Fourth of July",
-      "Panthers numbers"
+      "Five straight touchdown drives",
+      "Brazil-bound"
      ],
      "low": [
-      "Philadelphia would boo it",
-      "Dead in the group of death",
-      "Not on the plane"
+      "Not on the plane",
+      "Short like a 59-yarder at Lambeau",
+      "Dead in the group of death"
      ],
      "close": [
-      "Decided in the back corner",
-      "Fingertips and a replay",
-      "Through on goal difference"
+      "Decided by a tush-push in the final minute",
+      "Through on goal difference",
+      "Settled on the last play"
      ],
      "self": [
       "The squad was good enough for Brazil. The manager wasn’t.",
-      "Lost to their own bench. Philadelphia would boo.",
-      "The match-winners were in the tracksuits. Shite management."
+      "Lost to their own bench. The subs never got off the coach.",
+      "The match-winners were in tracksuits. Shite management."
      ],
      "bench": [
       "points left in the draw pot",
-      "points watching the Fourth of July from the bench",
-      "points kicking their heels on the bench, ya muppet"
+      "points still in the team hotel in Rio",
+      "points warming the bench, ya muppet"
      ]
     },
     "live": {
      "lead": [
       "Top of Group H and cruising.",
-      "Comfortable. The other lot’s fans are heading for the exits.",
-      "Fireworks booked for the Fourth of July."
+      "Up big. Green Bay were up big too, mind.",
+      "Comfortable. The other lot’s fans are heading for the exits."
      ],
      "close": [
-      "This ends on fourth-and-goal with seven seconds left.",
-      "Going to replay review, near enough.",
-      "Goal difference territory. Nobody breathe."
+      "This ends on a tush-push in the final minute.",
+      "Goal difference territory. Nobody breathe.",
+      "Down to the last game in Jacksonville."
      ],
      "blow": [
-      "Nil at home and the boos have started.",
-      "Drew the USA on the Fourth of July.",
+      "Drawn against the USA and getting the full treatment.",
+      "Shut out at home and the boos have started.",
       "Arseways from kickoff."
      ],
      "boom": [
-      "Five touchdowns on eighteen throws, basically.",
+      "Five touchdowns at Lambeau, basically.",
       "Hat-trick in the second half.",
-      "Scoring like Carolina against the Saints."
+      "Going off like Carolina against the Saints."
      ],
      "bust": [
-      "Playing like the Eagles’ offence on Sunday.",
+      "Short like a 59-yarder at Lambeau.",
       "Still sitting in the draw pot.",
       "Bollocksed it in the group of death."
      ]
