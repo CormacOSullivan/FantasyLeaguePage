@@ -1379,7 +1379,8 @@
   "14": {
    "name": "Next Stop, Brazil",
    "made": "2026-12-07",
-   "title": "{top} is Brazil-bound on {topScore}; {low} fell short like a 59-yarder at Lambeau",
+   "final": true,
+   "title": "{top} books Brazil on {topScore}; {low} gets {lowScore} and goes home with the Eagles",
    "palette": {
     "a": "#0b4a2a",
     "b": "#116139",
@@ -1416,58 +1417,56 @@
    "lines": {
     "prize": {
      "top": [
-      "Group of death? Topped it without breaking a sweat.",
-      "Five straight touchdown drives, Buffalo style",
-      "Already packing the sun cream for Brazil, ya smug bastard"
+      "Chuba ran for three and Allen came back from 17 down. Brazil-bound.",
+      "Two of the week’s monsters in one lineup, ya smug bastard",
+      "Top of Group H without breaking a sweat"
      ],
      "low": [
-      "Not on the plane to Brazil. Not even on the bus to the airport.",
-      "Shut out at home like Philadelphia, ya gobshite",
+      "DeVonta Smith got shut out with the rest of Philadelphia",
+      "Cam Ward and DJ Moore benched, a zero started. Not on the plane, ya gobshite",
       "Dead in the group of death before the anthems finished"
      ],
      "nap": [
-      "Left the match-winners in tracksuits again, ya muppet",
-      "Slept through the draw in Rio and slept through the lineup",
+      "Left a whole World Cup squad in tracksuits",
+      "The match-winners watched from the bench, ya muppet",
       "The bench had Brazil form. The starters had bollocks all."
      ],
      "ghost": [
-      "Started a name still sitting in the draw pot",
+      "Four lineups started a zero. Group of death indeed.",
       "A starter who never left the team hotel, ya bellend",
       "Nil. Nobody came out of the tunnel."
      ],
      "close": [
-      "A tush-push in the final minute, and away with it",
-      "Through on goal difference with the bags already packed",
-      "Scraped it like a chancer at the back post"
+      "Benched Darnold’s five touchdowns and somehow still got through",
+      "Started the QB sacked five times in Vegas and survived, ya chancer",
+      "Through on goal difference with the bags already packed"
      ],
      "heart": [
-      "Lost on the final snap. Ask Baltimore how that feels.",
-      "So close to Brazil you could smell the sun cream, ya bellend",
-      "Out on goal difference. Brutal old group."
+      "Beaten by a team that benched five touchdown passes",
+      "Monday night in Jacksonville couldn’t save it. Ah here.",
+      "So close to Brazil you could smell the sun cream, ya bellend"
      ],
      "blow": [
-      "Drawn against the USA and given the full treatment",
-      "Flattened like the Giants in Seattle, ya gobshite",
-      "The group of death claimed its first victim"
+      "Jordan Love went off on the bench while Burrow started",
+      "Flattened by Chuba, Allen and the whole lot, ya gobshite",
+      "Drawn against the USA and given the full treatment"
      ],
      "robbed": [
-      "Good enough for Brazil, drawn in the group of death anyway",
-      "Scored plenty and still drew the USA. Life’s a bastard."
+      "Shakir went off on the bench and Mahomes threw two picks. Life’s a bastard.",
+      "Good enough for Brazil, drawn in the group of death anyway"
      ],
      "thief": [
-      "Won ugly, Thursday-night style",
+      "Darnold threw five touchdowns on the bench and it still came good",
       "Through to Brazil on a technicality",
       "Fraud alert at the Aviva, ya chancer"
      ],
      "carried": [
-      "One player did the lot, like Allen at Lambeau",
-      "Carried to Brazil on one set of shoulders",
+      "Jaxon Smith-Njigba scored three and dragged the rest to Brazil",
       "One hero, eight passengers doing bollocks all"
      ],
      "brain": [
       "Perfect lineup. Carla Ward would pick you.",
-      "Called the draw before Rio did",
-      "Knew when to punt. Smarter than Green Bay."
+      "Called the draw before Rio did"
      ],
      "wire": [
       "Plucked off the wire like a lucky ball in the Rio draw",
@@ -1476,19 +1475,19 @@
     },
     "story": {
      "top": [
+      "Chuba ran for three, Allen came back from 17 down",
       "Top of Group H",
-      "Five straight touchdown drives",
-      "Brazil-bound"
+      "Brazil-bound with the sun cream packed"
      ],
      "low": [
+      "DeVonta Smith got the Philly shutout",
       "Not on the plane",
-      "Short like a 59-yarder at Lambeau",
-      "Dead in the group of death"
+      "Cam Ward and DJ Moore watched from the bench"
      ],
      "close": [
-      "Decided by a tush-push in the final minute",
-      "Through on goal difference",
-      "Settled on the last play"
+      "Decided with five Darnold touchdowns on the bench",
+      "Monday night in Jacksonville couldn’t save it",
+      "Through on goal difference"
      ],
      "self": [
       "The squad was good enough for Brazil. The manager wasn’t.",
@@ -1526,6 +1525,159 @@
       "Short like a 59-yarder at Lambeau.",
       "Still sitting in the draw pot.",
       "Bollocksed it in the group of death."
+     ]
+    }
+   }
+  },
+  "15": {
+   "name": "And the Nominees Are",
+   "made": "2026-12-14",
+   "title": "{top} takes the Globe with {topScore}; {low} wasn’t even nominated on {lowScore}",
+   "palette": {
+    "a": "#5a0f1e",
+    "b": "#7a1528",
+    "accent": "#f2c14e"
+   },
+   "motifs": [
+    "trophy",
+    "star",
+    "mic"
+   ],
+   "bg": [
+    "stars"
+   ],
+   "prop": "trophy",
+   "jersey": {
+    "N": "#22202e",
+    "n": "#3d3a52",
+    "d": "#121019",
+    "O": "#f2c14e",
+    "o": "#c9962a"
+   },
+   "news": [
+    {
+     "kind": "general",
+     "line": "Andrew Scott, Colin Farrell and Martin McDonagh landed Golden Globe nominations, which is more than anyone in this league will be nominated for.",
+     "url": "https://www.irishtimes.com/culture/film/2026/12/07/golden-globes-nominations-2027-live-updates/"
+    },
+    {
+     "kind": "nfl",
+     "line": "The Bears and Bills are both 11-2 for Saturday night in Buffalo, where Chicago arrive with the longest win streak in the league at eight games.",
+     "url": "https://sports.yahoo.com/nfl/articles/bears-vs-bills-bold-predictions-034659078.html"
+    }
+   ],
+   "lines": {
+    "prize": {
+     "top": [
+      "Best performance in a leading role. Take a bow.",
+      "Cleaned up like the Irish hope to on Globes night",
+      "Acceptance speech already written, ya smug bastard"
+     ],
+     "low": [
+      "Not nominated. Not even in the room.",
+      "Snubbed by the Globes and by your own starters, ya gobshite",
+      "Worst picture, worst direction, worst everything"
+     ],
+     "nap": [
+      "Best supporting cast, all left on the bench",
+      "The award winners were sat in the audience, ya muppet",
+      "Benched the leading role and started the extras. Shite casting."
+     ],
+     "ghost": [
+      "Nominated a no-show. Empty seat at the table.",
+      "Started an extra who never got a line, ya bellend",
+      "Zero. Not even a mention in the credits."
+     ],
+     "close": [
+      "Won it on the very last envelope",
+      "Tight as the Bears and Bills, both 11-2",
+      "Scraped it, ya chancer. Thank the academy."
+     ],
+     "heart": [
+      "So close to the Globe you could touch the gold",
+      "Lost on the final envelope. Ah here.",
+      "Runner-up. Nobody remembers the runner-up."
+     ],
+     "blow": [
+      "Panned by every critic in the building",
+      "Booed off the red carpet, ya gobshite",
+      "Straight to streaming. One star."
+     ],
+     "robbed": [
+      "A Globe-worthy score and no Globe. Life’s a bastard.",
+      "Best performance of the night, wrong category"
+     ],
+     "thief": [
+      "Won with a straight-to-DVD score, ya chancer",
+      "Somebody bought the votes",
+      "Fraud alert on the red carpet"
+     ],
+     "carried": [
+      "One name above the title, the rest in the small print",
+      "One player scoring every week, James Cook style",
+      "One leading role, eight extras doing bollocks all"
+     ],
+     "brain": [
+      "Directed this one perfectly. McDonagh would approve.",
+      "Perfect casting, perfect lineup"
+     ],
+     "wire": [
+      "Discovered on the wire like an unknown at a festival",
+      "Plucked an extra off the street and won an award, ya chancer"
+     ]
+    },
+    "story": {
+     "top": [
+      "Best performance in a leading role",
+      "Globe in the bag",
+      "Speech written, tux ironed"
+     ],
+     "low": [
+      "Not even nominated",
+      "Snubbed by the academy",
+      "Straight to streaming, one star"
+     ],
+     "close": [
+      "Decided by the last envelope",
+      "Bears-and-Bills levels of tight",
+      "Too close for the judges"
+     ],
+     "self": [
+      "The award winners were on the bench. Shite casting.",
+      "Lost to their own bench. Fire the casting director.",
+      "The best performance was in the audience."
+     ],
+     "bench": [
+      "points sitting in the audience",
+      "points of best supporting bench",
+      "points left off the red carpet, ya muppet"
+     ]
+    },
+    "live": {
+     "lead": [
+      "Already practising the acceptance speech.",
+      "Up big, like a team on an eight-game streak.",
+      "Cruising to the Globe. Don’t bollocks it."
+     ],
+     "close": [
+      "Down to the last envelope.",
+      "Tight as 11-2 against 11-2.",
+      "Nobody open the envelope yet."
+     ],
+     "blow": [
+      "Booed off the red carpet.",
+      "Panned by every critic.",
+      "Arseways from the opening credits."
+     ],
+     "boom": [
+      "Best performance in a leading role.",
+      "Scene-stealer of the night.",
+      "Scoring again, James Cook style."
+     ],
+     "bust": [
+      "Snubbed. Not even nominated.",
+      "Wooden acting, ya muppet.",
+      "Left on the cutting room floor."
      ]
     }
    }
@@ -1814,6 +1966,148 @@
         "Dark matter. Invisible.",
         "A dim, dead star.",
         "Space junk, ya muppet."
+       ]
+      }
+     }
+    },
+    "15": {
+     "name": "Game of the Year",
+     "made": "2026-12-14",
+     "title": "{top} sweeps Game of the Year with {topScore}; {low} is still loading on {lowScore}",
+     "palette": {
+      "a": "#083d4a",
+      "b": "#0c5566",
+      "accent": "#ff8fd0"
+     },
+     "motifs": [
+      "coin",
+      "bolt",
+      "firework"
+     ],
+     "prop": "coin",
+     "news": [
+      {
+       "kind": "general",
+       "line": "GTA VI won Game of the Year at The Game Awards in Los Angeles, taking eight of its nine nominations, a better hit rate than most lineups.",
+       "url": "https://www.videogameschronicle.com/news/the-game-awards-2026-complete-list-of-winners-as-gta-6-wins-game-of-the-year-and-7-more-awards/"
+      },
+      {
+       "kind": "nfl",
+       "line": "The Bears and Bills are both 11-2 for Saturday night in Buffalo, where Chicago arrive with the longest win streak in the league at eight games.",
+       "url": "https://sports.yahoo.com/nfl/articles/bears-vs-bills-bold-predictions-034659078.html"
+      }
+     ],
+     "lines": {
+      "prize": {
+       "top": [
+        "Game of the Year. Eight trophies and counting.",
+        "Swept the lot, ya smug bastard",
+        "Worth every year of the wait"
+       ],
+       "low": [
+        "Still on the loading screen",
+        "Crashed to desktop, ya gobshite",
+        "Not nominated for anything"
+       ],
+       "nap": [
+        "The best players were still in the pre-order queue",
+        "Left the cheat codes on the bench, ya muppet",
+        "Benched the main character. Shite."
+       ],
+       "ghost": [
+        "Started a player who never loaded in",
+        "A background extra in the lineup, ya bellend",
+        "Logged off before kickoff"
+       ],
+       "close": [
+        "Saved the game one second before the crash",
+        "Tight as the Bears and Bills, both 11-2",
+        "Scraped it on the last life, ya chancer"
+       ],
+       "heart": [
+        "Game over on the final level",
+        "Lost at the last checkpoint. Ah here.",
+        "One button press short"
+       ],
+       "blow": [
+        "Game over before the tutorial ended",
+        "Rage-quit material, ya gobshite",
+        "Flattened on the easy setting"
+       ],
+       "robbed": [
+        "High score, no trophy. Life’s a bastard.",
+        "Best run of the night and still lost"
+       ],
+       "thief": [
+        "Won on a glitch, ya chancer",
+        "Speedrun exploit. Not pretty, still counts."
+       ],
+       "carried": [
+        "One main character and a lobby full of bots",
+        "One player scoring every week, James Cook style",
+        "One player doing the lot, the rest doing bollocks all"
+       ],
+       "brain": [
+        "Perfect run. Not a point left on the bench.",
+        "Read the patch notes before anyone else"
+       ],
+       "wire": [
+        "Found a hidden item on the wire",
+        "Free pickup, top-tier loot, ya chancer"
+       ]
+      },
+      "story": {
+       "top": [
+        "Game of the Year",
+        "Eight trophies on the shelf",
+        "Worth every year of the wait"
+       ],
+       "low": [
+        "Still on the loading screen",
+        "Crashed to desktop",
+        "Game over in the tutorial"
+       ],
+       "close": [
+        "Saved one second before the crash",
+        "Decided on the final level",
+        "Bears-and-Bills levels of tight"
+       ],
+       "self": [
+        "Lost to their own bench. Read the controls.",
+        "The winning team was in the inventory the whole time.",
+        "The bench was the final boss. Shite gaming."
+       ],
+       "bench": [
+        "points left in the inventory",
+        "points still in the pre-order queue",
+        "points benched by a button-masher, ya clown"
+       ]
+      },
+      "live": {
+       "lead": [
+        "Speedrunning this one.",
+        "Up big. Victory screen loading.",
+        "Cruising. Don’t rage-quit now."
+       ],
+       "close": [
+        "Final boss, one life left.",
+        "Down to the last save point.",
+        "Tight as 11-2 against 11-2."
+       ],
+       "blow": [
+        "Game over. Insert coin.",
+        "Crashed to desktop.",
+        "Arseways from the title screen."
+       ],
+       "boom": [
+        "Achievement unlocked.",
+        "Going off like launch day.",
+        "Max level and climbing."
+       ],
+       "bust": [
+        "Stuck on the loading screen.",
+        "Lagging, ya muppet.",
+        "Bugged out. Patch needed."
        ]
       }
      }
@@ -2113,6 +2407,152 @@
        ]
       }
      }
+    },
+    "15": {
+     "name": "And the Nominees Are",
+     "made": "2026-12-14",
+     "title": "{top} takes the Globe with {topScore}; {low} wasn’t even nominated on {lowScore}",
+     "palette": {
+      "a": "#5a0f1e",
+      "b": "#7a1528",
+      "accent": "#f2c14e"
+     },
+     "motifs": [
+      "trophy",
+      "star",
+      "mic"
+     ],
+     "bg": [
+      "stars"
+     ],
+     "prop": "trophy",
+     "news": [
+      {
+       "kind": "general",
+       "line": "Andrew Scott, Colin Farrell and Martin McDonagh landed Golden Globe nominations, which is more than anyone in this league will be nominated for.",
+       "url": "https://www.irishtimes.com/culture/film/2026/12/07/golden-globes-nominations-2027-live-updates/"
+      },
+      {
+       "kind": "nfl",
+       "line": "The Bears and Bills are both 11-2 for Saturday night in Buffalo, where Chicago arrive with the longest win streak in the league at eight games.",
+       "url": "https://sports.yahoo.com/nfl/articles/bears-vs-bills-bold-predictions-034659078.html"
+      }
+     ],
+     "lines": {
+      "prize": {
+       "top": [
+        "Best performance in a leading role. Take a bow.",
+        "Cleaned up like the Irish hope to on Globes night",
+        "Acceptance speech already written, ya smug bastard"
+       ],
+       "low": [
+        "Not nominated. Not even in the room.",
+        "Snubbed by the Globes and by your own starters, ya gobshite",
+        "Worst picture, worst direction, worst everything"
+       ],
+       "nap": [
+        "Best supporting cast, all left on the bench",
+        "The award winners were sat in the audience, ya muppet",
+        "Benched the leading role and started the extras. Shite casting."
+       ],
+       "ghost": [
+        "Nominated a no-show. Empty seat at the table.",
+        "Started an extra who never got a line, ya bellend",
+        "Zero. Not even a mention in the credits."
+       ],
+       "close": [
+        "Won it on the very last envelope",
+        "Tight as the Bears and Bills, both 11-2",
+        "Scraped it, ya chancer. Thank the academy."
+       ],
+       "heart": [
+        "So close to the Globe you could touch the gold",
+        "Lost on the final envelope. Ah here.",
+        "Runner-up. Nobody remembers the runner-up."
+       ],
+       "blow": [
+        "Panned by every critic in the building",
+        "Booed off the red carpet, ya gobshite",
+        "Straight to streaming. One star."
+       ],
+       "robbed": [
+        "A Globe-worthy score and no Globe. Life’s a bastard.",
+        "Best performance of the night, wrong category"
+       ],
+       "thief": [
+        "Won with a straight-to-DVD score, ya chancer",
+        "Somebody bought the votes",
+        "Fraud alert on the red carpet"
+       ],
+       "carried": [
+        "One name above the title, the rest in the small print",
+        "One player scoring every week, James Cook style",
+        "One leading role, eight extras doing bollocks all"
+       ],
+       "brain": [
+        "Directed this one perfectly. McDonagh would approve.",
+        "Perfect casting, perfect lineup"
+       ],
+       "wire": [
+        "Discovered on the wire like an unknown at a festival",
+        "Plucked an extra off the street and won an award, ya chancer"
+       ]
+      },
+      "story": {
+       "top": [
+        "Best performance in a leading role",
+        "Globe in the bag",
+        "Speech written, tux ironed"
+       ],
+       "low": [
+        "Not even nominated",
+        "Snubbed by the academy",
+        "Straight to streaming, one star"
+       ],
+       "close": [
+        "Decided by the last envelope",
+        "Bears-and-Bills levels of tight",
+        "Too close for the judges"
+       ],
+       "self": [
+        "The award winners were on the bench. Shite casting.",
+        "Lost to their own bench. Fire the casting director.",
+        "The best performance was in the audience."
+       ],
+       "bench": [
+        "points sitting in the audience",
+        "points of best supporting bench",
+        "points left off the red carpet, ya muppet"
+       ]
+      },
+      "live": {
+       "lead": [
+        "Already practising the acceptance speech.",
+        "Up big, like a team on an eight-game streak.",
+        "Cruising to the Globe. Don’t bollocks it."
+       ],
+       "close": [
+        "Down to the last envelope.",
+        "Tight as 11-2 against 11-2.",
+        "Nobody open the envelope yet."
+       ],
+       "blow": [
+        "Booed off the red carpet.",
+        "Panned by every critic.",
+        "Arseways from the opening credits."
+       ],
+       "boom": [
+        "Best performance in a leading role.",
+        "Scene-stealer of the night.",
+        "Scoring again, James Cook style."
+       ],
+       "bust": [
+        "Snubbed. Not even nominated.",
+        "Wooden acting, ya muppet.",
+        "Left on the cutting room floor."
+       ]
+      }
+     }
     }
    },
    "uk": {
@@ -2394,6 +2834,151 @@
        ]
       }
      }
+    },
+    "15": {
+     "name": "Race for Christmas Number One",
+     "made": "2026-12-14",
+     "title": "{top} storms to Christmas number one with {topScore}; {low} peaks at {lowScore}",
+     "palette": {
+      "a": "#142152",
+      "b": "#1d2e6e",
+      "accent": "#a8e0ff"
+     },
+     "motifs": [
+      "note",
+      "bell",
+      "tree"
+     ],
+     "bg": [
+      "snow"
+     ],
+     "prop": "note",
+     "news": [
+      {
+       "kind": "general",
+       "line": "Wham! are odds-on for Christmas number one again, with the Hawkstone Farmers Choir from Jeremy Clarkson’s beer ads giving chase.",
+       "url": "https://www.scotsman.com/lifestyle/christmas/who-will-be-christmas-number-one-2026-here-are-the-13-acts-tipped-to-top-the-festive-charts-and-full-odds-hawkstone-farmers-choir-odds-slashed-9500809"
+      },
+      {
+       "kind": "nfl",
+       "line": "The Bears and Bills are both 11-2 for Saturday night in Buffalo, where Chicago arrive with the longest win streak in the league at eight games.",
+       "url": "https://sports.yahoo.com/nfl/articles/bears-vs-bills-bold-predictions-034659078.html"
+      }
+     ],
+     "lines": {
+      "prize": {
+       "top": [
+        "Christmas number one. Book the festive special.",
+        "Topped the charts, ya smug bastard",
+        "Outsold Wham! this week"
+       ],
+       "low": [
+        "Peaked at number 100",
+        "Outsold by a farmers’ choir, ya gobshite",
+        "Dropped out of the charts before Christmas"
+       ],
+       "nap": [
+        "The hit single was on the B-side",
+        "Left the Christmas classic in the attic, ya muppet",
+        "Benched the chorus, started the kazoo. Shite."
+       ],
+       "ghost": [
+        "Released a song nobody streamed",
+        "A silent night in the lineup, ya bellend",
+        "Zero streams. Not even a bot."
+       ],
+       "close": [
+        "Number one by a handful of streams",
+        "Tight as the Bears and Bills, both 11-2",
+        "Pipped the choir on the last day of sales, ya chancer"
+       ],
+       "heart": [
+        "Number two at Christmas. Nobody remembers number two.",
+        "Pipped on the final day of sales. Ah here.",
+        "One stream short of the top spot"
+       ],
+       "blow": [
+        "Bottom of the charts and still falling",
+        "Flattened like a cracker joke, ya gobshite",
+        "Booed off the Christmas special"
+       ],
+       "robbed": [
+        "Sold enough to top any other week. Life’s a bastard.",
+        "Released the same week as Wham! again"
+       ],
+       "thief": [
+        "Number one on a novelty record, ya chancer",
+        "Charted on three downloads and a prayer"
+       ],
+       "carried": [
+        "One hit single and an album of filler",
+        "One player scoring every week, James Cook style",
+        "One voice, eight people miming, ya muppet"
+       ],
+       "brain": [
+        "Timed the release perfectly",
+        "Perfect lineup, perfect harmony"
+       ],
+       "wire": [
+        "Signed off the wire like a talent show winner",
+        "Unsigned act, instant hit, ya chancer"
+       ]
+      },
+      "story": {
+       "top": [
+        "Christmas number one",
+        "Top of the charts",
+        "Outsold Wham!"
+       ],
+       "low": [
+        "Peaked at number 100",
+        "Outsold by a farmers’ choir",
+        "Dropped off the charts"
+       ],
+       "close": [
+        "Settled on the final day of sales",
+        "Pipped by a handful of streams",
+        "Bears-and-Bills levels of tight"
+       ],
+       "self": [
+        "Lost to their own B-sides. Shite tracklisting.",
+        "The hit was on the bench all along.",
+        "Lost to their own bench. Wrong single released."
+       ],
+       "bench": [
+        "points left on the B-side",
+        "points still in the Christmas attic",
+        "points benched by a clown"
+       ]
+      },
+      "live": {
+       "lead": [
+        "Racing up the charts.",
+        "Number one on the midweeks.",
+        "Comfortable. Don’t bollocks the final week."
+       ],
+       "close": [
+        "Neck and neck on the midweeks.",
+        "Down to the final day of sales.",
+        "Tight as 11-2 against 11-2."
+       ],
+       "blow": [
+        "Plummeting down the charts.",
+        "A silent night on the scoreboard.",
+        "Arseways from the first verse."
+       ],
+       "boom": [
+        "Straight in at number one.",
+        "Streaming like a Christmas classic.",
+        "Festive special material."
+       ],
+       "bust": [
+        "Out of the top 100.",
+        "Flat as a carol singer in the rain.",
+        "Shite from the first chord."
+       ]
+      }
+     }
     }
    },
    "us": {
@@ -2670,6 +3255,148 @@
         "Left out of the bracket.",
         "Ranked 13th of 12.",
         "Shite résumé, ya muppet."
+       ]
+      }
+     }
+    },
+    "15": {
+     "name": "Back in the Office",
+     "made": "2026-12-14",
+     "title": "{top} is employee of the month on {topScore}; {low} clocks off at {lowScore}",
+     "palette": {
+      "a": "#2e1660",
+      "b": "#3e2180",
+      "accent": "#ffb36b"
+     },
+     "motifs": [
+      "clock",
+      "mic",
+      "heart"
+     ],
+     "prop": "clock",
+     "news": [
+      {
+       "kind": "general",
+       "line": "The Office cast reunited onstage at NBC’s 100th birthday show in Los Angeles, the first time in 13 years the cast had been together on that scale.",
+       "url": "https://www.nbcnewyork.com/entertainment/entertainment-news/the-office-cast-reunion-nbc-100/"
+      },
+      {
+       "kind": "nfl",
+       "line": "The Bears and Bills are both 11-2 for Saturday night in Buffalo, where Chicago arrive with the longest win streak in the league at eight games.",
+       "url": "https://sports.yahoo.com/nfl/articles/bears-vs-bills-bold-predictions-034659078.html"
+      }
+     ],
+     "lines": {
+      "prize": {
+       "top": [
+        "Employee of the month, framed on the wall",
+        "Promoted on the spot, ya smug bastard",
+        "Best sales figures in the building"
+       ],
+       "low": [
+        "Called into HR on a Monday",
+        "Put through the shredder, ya gobshite",
+        "Thirteen years to reunite, one week to fall apart"
+       ],
+       "nap": [
+        "The best workers spent the day at the water cooler",
+        "Benched the top sellers, ya muppet",
+        "Left the whole sales team on lunch. Shite management."
+       ],
+       "ghost": [
+        "Started someone who never clocked in",
+        "A desk with nobody at it, ya bellend",
+        "Zero. Out of office."
+       ],
+       "close": [
+        "Closed the sale at five to five",
+        "Tight as the Bears and Bills, both 11-2",
+        "Scraped it before the Friday cut-off, ya chancer"
+       ],
+       "heart": [
+        "Missed the deadline by a minute",
+        "Lost the sale on the last call. Ah here.",
+        "So close to employee of the month"
+       ],
+       "blow": [
+        "Shredded with the rest of the paperwork",
+        "Flattened in the quarterly review, ya gobshite",
+        "Worst quarter in company history"
+       ],
+       "robbed": [
+        "Top sales of the quarter and still passed over. Life’s a bastard.",
+        "Did all the work, someone else got the credit"
+       ],
+       "thief": [
+        "Closed a sale they had no business closing, ya chancer",
+        "Took the credit for the team’s work"
+       ],
+       "carried": [
+        "One top seller and a floor full of nappers",
+        "One player scoring every week, James Cook style",
+        "One worker doing the lot, the rest doing bollocks all"
+       ],
+       "brain": [
+        "Ran the office like a well-oiled machine",
+        "Perfect lineup. Spreadsheet energy."
+       ],
+       "wire": [
+        "Hired off the street and outsold the whole floor",
+        "Temp worker, permanent hero, ya chancer"
+       ]
+      },
+      "story": {
+       "top": [
+        "Employee of the month",
+        "Best sales of the quarter",
+        "Promoted on the spot"
+       ],
+       "low": [
+        "Called into HR",
+        "Put through the shredder",
+        "Clocked off early"
+       ],
+       "close": [
+        "Closed at five to five",
+        "Settled at the Friday deadline",
+        "Bears-and-Bills levels of tight"
+       ],
+       "self": [
+        "Lost to their own bench. Terrible management.",
+        "The best workers were on lunch break.",
+        "Lost to their own bench. Shite management."
+       ],
+       "bench": [
+        "points left at the water cooler",
+        "points on an extended lunch break",
+        "points benched by a clown"
+       ]
+      },
+      "live": {
+       "lead": [
+        "Employee of the month already.",
+        "Up big. Clock-watching till the end.",
+        "Cruising. Don’t bollocks the Friday."
+       ],
+       "close": [
+        "Down to the Friday deadline.",
+        "Tight as 11-2 against 11-2.",
+        "Nobody leave the office yet."
+       ],
+       "blow": [
+        "Put through the shredder.",
+        "Paperwork everywhere.",
+        "Arseways since the Monday meeting."
+       ],
+       "boom": [
+        "Sales record.",
+        "Closing deals all day.",
+        "Top seller on the floor."
+       ],
+       "bust": [
+        "Out of office.",
+        "Never clocked in.",
+        "Shite shift, ya muppet."
        ]
       }
      }
@@ -2954,6 +3681,150 @@
         "Rained out before kickoff.",
         "A soggy no-show.",
         "A soggy, shite showing."
+       ]
+      }
+     }
+    },
+    "15": {
+     "name": "Trade Deal in Ottawa",
+     "made": "2026-12-14",
+     "title": "{top} signs the deal of the week with {topScore}; {low} gets tariffed at {lowScore}",
+     "palette": {
+      "a": "#0e3b2c",
+      "b": "#145440",
+      "accent": "#ffa64d"
+     },
+     "motifs": [
+      "clipboard",
+      "tick",
+      "snowflake"
+     ],
+     "bg": [
+      "snow"
+     ],
+     "prop": "clipboard",
+     "news": [
+      {
+       "kind": "general",
+       "line": "Canada and India concluded free trade talks in Ottawa on Saturday as Narendra Modi visited Mark Carney on Parliament Hill.",
+       "url": "https://www.ctvnews.ca/politics/article/pm-carney-announces-conclusion-of-canada-india-trade-negotiations/"
+      },
+      {
+       "kind": "nfl",
+       "line": "The Bears and Bills are both 11-2 for Saturday night in Buffalo, where Chicago arrive with the longest win streak in the league at eight games.",
+       "url": "https://sports.yahoo.com/nfl/articles/bears-vs-bills-bold-predictions-034659078.html"
+      }
+     ],
+     "lines": {
+      "prize": {
+       "top": [
+        "Best deal on Parliament Hill",
+        "Negotiated a monster, ya smug bastard",
+        "Tariffs slashed, points through the roof"
+       ],
+       "low": [
+        "Talks collapsed before the opening statement",
+        "Tariffed into oblivion, ya gobshite",
+        "Nothing to trade but a bench full of regret"
+       ],
+       "nap": [
+        "Left the best goods in the warehouse",
+        "The exports were sat on the bench, ya muppet",
+        "Benched the trade deal, started the paperwork. Shite."
+       ],
+       "ghost": [
+        "Started a delegate who never showed up",
+        "An empty chair at the table, ya bellend",
+        "Zero. Nothing crossed the border."
+       ],
+       "close": [
+        "Deal done at the last minute",
+        "Tight as the Bears and Bills, both 11-2",
+        "Scraped it in overtime talks, ya chancer"
+       ],
+       "heart": [
+        "One clause short of a deal",
+        "Talks fell apart at the signing. Ah here."
+       ],
+       "blow": [
+        "Frozen out like Ottawa in December",
+        "Tariffed off the map, ya gobshite",
+        "Flattened like a snowbank under a plough"
+       ],
+       "robbed": [
+        "Brought the best offer and still got no deal. Life’s a bastard.",
+        "A great offer, wrong summit"
+       ],
+       "thief": [
+        "Won the talks with nothing on the table, ya chancer",
+        "Signed a deal nobody read"
+       ],
+       "carried": [
+        "One negotiator did all the talking",
+        "One player scoring every week, James Cook style",
+        "One player doing the lot, the rest doing bollocks all"
+       ],
+       "brain": [
+        "Read every clause. Perfect lineup.",
+        "Negotiated like a pro"
+       ],
+       "wire": [
+        "Imported a gem off the wire",
+        "Duty-free pickup off the wire, ya chancer"
+       ]
+      },
+      "story": {
+       "top": [
+        "Deal done",
+        "Best deal on Parliament Hill",
+        "Tariffs slashed, points up"
+       ],
+       "low": [
+        "Talks collapsed",
+        "Frozen out like Ottawa in December",
+        "Tariffed into oblivion"
+       ],
+       "close": [
+        "Deal done at the last minute",
+        "Settled in overtime talks",
+        "Bears-and-Bills levels of tight"
+       ],
+       "self": [
+        "Lost to their own bench. Read the fine print.",
+        "The winning offer was in the drawer.",
+        "Lost to their own bench. Shite negotiating."
+       ],
+       "bench": [
+        "points left in the warehouse",
+        "points stuck at customs",
+        "points benched by a clown"
+       ]
+      },
+      "live": {
+       "lead": [
+        "Deal all but signed.",
+        "Up big. Pens out.",
+        "Cruising. Don’t bollocks the signing."
+       ],
+       "close": [
+        "Talks going into overtime.",
+        "Tight as 11-2 against 11-2.",
+        "Down to the last clause."
+       ],
+       "blow": [
+        "Talks collapsing.",
+        "Frozen out.",
+        "Arseways at the table."
+       ],
+       "boom": [
+        "Exporting points like mad.",
+        "Trade surplus.",
+        "Going off like a market rally."
+       ],
+       "bust": [
+        "Stuck at customs.",
+        "Zero exports, ya muppet.",
+        "Shite negotiating."
        ]
       }
      }
