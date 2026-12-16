@@ -1,5 +1,5 @@
 {
- "made": "2026-12-15T05:31:10.815Z",
+ "made": "2026-12-16T01:29:18.906Z",
  "season": 2026,
  "sleeperWeek": 15,
  "doneWeek": 14,
@@ -780,7 +780,7 @@
        "pts": 0
       },
       {
-       "p": "Stefon Diggs (WR, WAS)",
+       "p": "Rashee Rice (WR, KC)",
        "pts": 0
       },
       {
@@ -788,11 +788,11 @@
        "pts": 0
       },
       {
-       "p": "Cade Otton (TE, TB)",
+       "p": "Trey McBride (TE, ARI)",
        "pts": 0
       },
       {
-       "p": "Rashee Rice (WR, KC)",
+       "p": "Chase Brown (RB, CIN)",
        "pts": 0
       },
       {
@@ -910,7 +910,7 @@
        "pts": 0
       },
       {
-       "p": "Pat Bryant (WR, DEN)",
+       "p": "Jaylen Warren (RB, PIT)",
        "pts": 0
       },
       {
@@ -924,15 +924,15 @@
      ],
      "bench": [
       {
+       "p": "Pat Bryant (WR, DEN)",
+       "pts": 0
+      },
+      {
        "p": "Omarion Hampton (RB, LAC)",
        "pts": 0
       },
       {
        "p": "Caleb Douglas (WR, MIA)",
-       "pts": 0
-      },
-      {
-       "p": "Harrison Wallace III (WR, ARI)",
        "pts": 0
       }
      ]
@@ -1452,19 +1452,6 @@
   }
  },
  "recentFinals": [
-  "KC 20 at CIN 30",
-  "ATL 13 at CLE 27",
-  "TEN 24 at DET 31",
-  "CHI 29 at MIA 23",
-  "DEN 24 at NYJ 22",
-  "IND 27 at PHI 0",
-  "HOU 19 at WSH 22",
-  "NO 35 at CAR 52",
-  "TB 33 at BAL 32",
-  "LAC 41 at LV 18",
-  "LAR 12 at SF 27",
-  "NYG 10 at SEA 38",
-  "BUF 40 at GB 37",
   "PIT 9 at JAX 27"
  ]
 }
