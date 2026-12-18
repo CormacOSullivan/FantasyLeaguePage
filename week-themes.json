@@ -1532,7 +1532,7 @@
   "15": {
    "name": "And the Nominees Are",
    "made": "2026-12-14",
-   "title": "{top} takes the Globe with {topScore}; {low} wasn’t even nominated on {lowScore}",
+   "title": "{top} is odds-on for a Globe at {topScore}; {low} joins the No. 1 pick race on {lowScore}",
    "palette": {
     "a": "#5a0f1e",
     "b": "#7a1528",
@@ -1569,39 +1569,39 @@
    "lines": {
     "prize": {
      "top": [
-      "Best performance in a leading role. Take a bow.",
-      "Cleaned up like the Irish hope to on Globes night",
-      "Acceptance speech already written, ya smug bastard"
+      "Best Picture, Musical or Comedy. Comedy for the rest of the league.",
+      "Odds-on, like Purdy for MVP. Start writing the speech.",
+      "Tux ironed, speech written, ya smug bastard"
      ],
      "low": [
-      "Not nominated. Not even in the room.",
-      "Snubbed by the Globes and by your own starters, ya gobshite",
-      "Worst picture, worst direction, worst everything"
+      "Not nominated. Not even in the building.",
+      "Two-and-twelve energy. In the race for the top pick, ya gobshite",
+      "Worst picture, worst director, worst screenplay"
      ],
      "nap": [
-      "Best supporting cast, all left on the bench",
-      "The award winners were sat in the audience, ya muppet",
-      "Benched the leading role and started the extras. Shite casting."
+      "The best supporting cast never left the green room",
+      "Benched the stars and started the extras. Shite casting.",
+      "Left the scene-stealers on the bench, ya muppet"
      ],
      "ghost": [
-      "Nominated a no-show. Empty seat at the table.",
+      "A no-show at the Globes. Empty seat, name card and all.",
       "Started an extra who never got a line, ya bellend",
       "Zero. Not even a mention in the credits."
      ],
      "close": [
       "Won it on the very last envelope",
-      "Tight as the Bears and Bills, both 11-2",
-      "Scraped it, ya chancer. Thank the academy."
+      "Nearly coughed it up like a red-zone fumble. Scraped it, ya chancer.",
+      "Too close for the judges. Recount the votes."
      ],
      "heart": [
-      "So close to the Globe you could touch the gold",
       "Lost on the final envelope. Ah here.",
-      "Runner-up. Nobody remembers the runner-up."
+      "Two missed kicks away from a Globe",
+      "Dressed up, nominated, clapped politely for the winner"
      ],
      "blow": [
       "Panned by every critic in the building",
       "Booed off the red carpet, ya gobshite",
-      "Straight to streaming. One star."
+      "Chargers form. Straight to streaming, one star."
      ],
      "robbed": [
       "A Globe-worthy score and no Globe. Life’s a bastard.",
@@ -1614,12 +1614,12 @@
      ],
      "carried": [
       "One name above the title, the rest in the small print",
-      "One player scoring every week, James Cook style",
+      "One player went the full McCaffrey and caught the whole film",
       "One leading role, eight extras doing bollocks all"
      ],
      "brain": [
       "Directed this one perfectly. McDonagh would approve.",
-      "Perfect casting, perfect lineup"
+      "Perfect casting, perfect lineup, perfect screenplay"
      ],
      "wire": [
       "Discovered on the wire like an unknown at a festival",
@@ -1628,35 +1628,35 @@
     },
     "story": {
      "top": [
-      "Best performance in a leading role",
-      "Globe in the bag",
+      "Best Picture, Musical or Comedy",
+      "Odds-on, like Purdy for MVP",
       "Speech written, tux ironed"
      ],
      "low": [
       "Not even nominated",
-      "Snubbed by the academy",
+      "In the race for the No. 1 pick",
       "Straight to streaming, one star"
      ],
      "close": [
       "Decided by the last envelope",
-      "Bears-and-Bills levels of tight",
-      "Too close for the judges"
+      "Too close for the judges",
+      "Bears-and-Bills levels of tight"
      ],
      "self": [
       "The award winners were on the bench. Shite casting.",
-      "Lost to their own bench. Fire the casting director.",
+      "Lost with the scene-stealers in the green room. Fire the casting director.",
       "The best performance was in the audience."
      ],
      "bench": [
       "points sitting in the audience",
-      "points of best supporting bench",
-      "points left off the red carpet, ya muppet"
+      "points left in the green room",
+      "points of best supporting bench, ya muppet"
      ]
     },
     "live": {
      "lead": [
+      "Odds-on, like Purdy for MVP.",
       "Already practising the acceptance speech.",
-      "Up big, like a team on an eight-game streak.",
       "Cruising to the Globe. Don’t bollocks it."
      ],
      "close": [
@@ -1666,13 +1666,13 @@
      ],
      "blow": [
       "Booed off the red carpet.",
-      "Panned by every critic.",
+      "Chargers form. Eyeing the top pick.",
       "Arseways from the opening credits."
      ],
      "boom": [
-      "Best performance in a leading role.",
+      "A 50-yard catch-and-run of a performance.",
       "Scene-stealer of the night.",
-      "Scoring again, James Cook style."
+      "Three-touchdown Purdy energy."
      ],
      "bust": [
       "Snubbed. Not even nominated.",
