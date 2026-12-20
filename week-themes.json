@@ -1532,7 +1532,7 @@
   "15": {
    "name": "And the Nominees Are",
    "made": "2026-12-14",
-   "title": "{top} is odds-on for a Globe at {topScore}; {low} joins the No. 1 pick race on {lowScore}",
+   "title": "Bills clinch the East, {top} leads the Globes on {topScore}; {low} snubbed on {lowScore}",
    "palette": {
     "a": "#5a0f1e",
     "b": "#7a1528",
@@ -1570,18 +1570,18 @@
     "prize": {
      "top": [
       "Best Picture, Musical or Comedy. Comedy for the rest of the league.",
-      "Odds-on, like Purdy for MVP. Start writing the speech.",
+      "Four-touchdown Allen energy. Clear a shelf for the Globe.",
       "Tux ironed, speech written, ya smug bastard"
      ],
      "low": [
       "Not nominated. Not even in the building.",
-      "Two-and-twelve energy. In the race for the top pick, ya gobshite",
+      "Snubbed so hard the academy forgot the name, ya gobshite",
       "Worst picture, worst director, worst screenplay"
      ],
      "nap": [
       "The best supporting cast never left the green room",
       "Benched the stars and started the extras. Shite casting.",
-      "Left the scene-stealers on the bench, ya muppet"
+      "Best performance of the weekend, watched from the green room, ya muppet"
      ],
      "ghost": [
       "A no-show at the Globes. Empty seat, name card and all.",
@@ -1590,21 +1590,22 @@
      ],
      "close": [
       "Won it on the very last envelope",
-      "Nearly coughed it up like a red-zone fumble. Scraped it, ya chancer.",
-      "Too close for the judges. Recount the votes."
+      "Too close for the judges. Recount the votes.",
+      "Opened the envelope with shaking hands. Scraped it, ya chancer."
      ],
      "heart": [
       "Lost on the final envelope. Ah here.",
-      "Two missed kicks away from a Globe",
+      "Eight-game streak, one bad night. Bears-level heartbreak.",
       "Dressed up, nominated, clapped politely for the winner"
      ],
      "blow": [
       "Panned by every critic in the building",
       "Booed off the red carpet, ya gobshite",
-      "Chargers form. Straight to streaming, one star."
+      "Walked out before the second act. One star."
      ],
      "robbed": [
       "A Globe-worthy score and no Globe. Life’s a bastard.",
+      "Career-high night, still lost. Ask Caleb Williams.",
       "Best performance of the night, wrong category"
      ],
      "thief": [
@@ -1614,7 +1615,7 @@
      ],
      "carried": [
       "One name above the title, the rest in the small print",
-      "One player went the full McCaffrey and caught the whole film",
+      "One star carried the whole film while the cast just stood there",
       "One leading role, eight extras doing bollocks all"
      ],
      "brain": [
@@ -1629,7 +1630,7 @@
     "story": {
      "top": [
       "Best Picture, Musical or Comedy",
-      "Odds-on, like Purdy for MVP",
+      "Four-touchdown Allen energy",
       "Speech written, tux ironed"
      ],
      "low": [
@@ -1640,39 +1641,39 @@
      "close": [
       "Decided by the last envelope",
       "Too close for the judges",
-      "Bears-and-Bills levels of tight"
+      "Bills-Bears levels of nervy"
      ],
      "self": [
       "The award winners were on the bench. Shite casting.",
-      "Lost with the scene-stealers in the green room. Fire the casting director.",
+      "Left a Saturday showstopper in the green room. Fire the casting director.",
       "The best performance was in the audience."
      ],
      "bench": [
       "points sitting in the audience",
       "points left in the green room",
-      "points of best supporting bench, ya muppet"
+      "points clapping politely from the bench, ya muppet"
      ]
     },
     "live": {
      "lead": [
-      "Odds-on, like Purdy for MVP.",
       "Already practising the acceptance speech.",
+      "Twenty-four unanswered, Bills style.",
       "Cruising to the Globe. Don’t bollocks it."
      ],
      "close": [
       "Down to the last envelope.",
-      "Tight as 11-2 against 11-2.",
+      "Within three twice, Bills-Bears style.",
       "Nobody open the envelope yet."
      ],
      "blow": [
       "Booed off the red carpet.",
-      "Chargers form. Eyeing the top pick.",
+      "Walked out before the second act.",
       "Arseways from the opening credits."
      ],
      "boom": [
-      "A 50-yard catch-and-run of a performance.",
+      "A career-high Caleb night, minus the losing.",
       "Scene-stealer of the night.",
-      "Three-touchdown Purdy energy."
+      "Haunting the old club, DJ Moore style."
      ],
      "bust": [
       "Snubbed. Not even nominated.",
