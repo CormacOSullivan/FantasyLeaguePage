@@ -1,5 +1,5 @@
 {
- "made": "2026-12-18T11:34:52.663Z",
+ "made": "2026-12-20T05:31:30.048Z",
  "season": 2026,
  "sleeperWeek": 15,
  "doneWeek": 14,
@@ -763,7 +763,7 @@
     {
      "rid": 1,
      "team": "General Booty Dicker",
-     "score": 0,
+     "score": 34.4,
      "opp": 6,
      "oppTeam": "Flops and Robbers",
      "starters": [
@@ -773,11 +773,11 @@
       },
       {
        "p": "Zach Charbonnet (RB, SEA)",
-       "pts": 0
+       "pts": 7.7
       },
       {
        "p": "James Cook III (RB, BUF)",
-       "pts": 0
+       "pts": 11.5
       },
       {
        "p": "Rashee Rice (WR, KC)",
@@ -785,7 +785,7 @@
       },
       {
        "p": "Rome Odunze (WR, CHI)",
-       "pts": 0
+       "pts": 15.2
       },
       {
        "p": "Trey McBride (TE, ARI)",
@@ -865,15 +865,15 @@
      ],
      "bench": [
       {
+       "p": "Khalil Shakir (WR, BUF)",
+       "pts": 25
+      },
+      {
        "p": "Bucky Irving (RB, TB)",
        "pts": 0
       },
       {
        "p": "Tyler Warren (TE, IND)",
-       "pts": 0
-      },
-      {
-       "p": "Jadarian Price (RB, SEA)",
        "pts": 0
       }
      ]
@@ -881,16 +881,16 @@
     {
      "rid": 3,
      "team": "Cement Nixer",
-     "score": 0,
+     "score": 58.04,
      "opp": 5,
      "oppTeam": "Prison FC",
      "starters": [
       {
        "p": "Caleb Williams (QB, CHI)",
-       "pts": 0
+       "pts": 32.54
       },
       {
-       "p": "Cam Skattebo (RB, NYG)",
+       "p": "Jaylen Warren (RB, PIT)",
        "pts": 0
       },
       {
@@ -899,7 +899,7 @@
       },
       {
        "p": "Jaxon Smith-Njigba (WR, SEA)",
-       "pts": 0
+       "pts": 17.5
       },
       {
        "p": "Drake London (WR, ATL)",
@@ -915,7 +915,7 @@
       },
       {
        "p": "Tyler Bass (K, BUF)",
-       "pts": 0
+       "pts": 8
       },
       {
        "p": "Minnesota Vikings (DEF, MIN)",
@@ -932,7 +932,7 @@
        "pts": 8.6
       },
       {
-       "p": "Caleb Douglas (WR, MIA)",
+       "p": "Cam Skattebo (RB, NYG)",
        "pts": 0
       }
      ]
@@ -940,7 +940,7 @@
     {
      "rid": 4,
      "team": "Purple Gatorade 5:1",
-     "score": 28.2,
+     "score": 35.2,
      "opp": 7,
      "oppTeam": "bmurt",
      "starters": [
@@ -978,7 +978,7 @@
       },
       {
        "p": "Seattle Seahawks (DEF, SEA)",
-       "pts": 0
+       "pts": 7
       }
      ],
      "bench": [
@@ -999,7 +999,7 @@
     {
      "rid": 5,
      "team": "Prison FC",
-     "score": 4.3,
+     "score": 20.8,
      "opp": 3,
      "oppTeam": "Cement Nixer",
      "starters": [
@@ -1009,7 +1009,7 @@
       },
       {
        "p": "D'Andre Swift (RB, CHI)",
-       "pts": 0
+       "pts": 16.5
       },
       {
        "p": "Ashton Jeanty (RB, LV)",
@@ -1042,15 +1042,15 @@
      ],
      "bench": [
       {
+       "p": "Saquon Barkley (RB, PHI)",
+       "pts": 7.6
+      },
+      {
        "p": "Will Reichard (K, MIN)",
        "pts": 0
       },
       {
        "p": "Emmett Johnson (RB, KC)",
-       "pts": 0
-      },
-      {
-       "p": "Jared Goff (QB, DET)",
        "pts": 0
       }
      ]
@@ -1063,7 +1063,7 @@
      "oppTeam": "General Booty Dicker",
      "starters": [
       {
-       "p": "Sam Darnold (QB, SEA)",
+       "p": "Baker Mayfield (QB, TB)",
        "pts": 0
       },
       {
@@ -1101,11 +1101,11 @@
      ],
      "bench": [
       {
-       "p": "Colston Loveland (TE, CHI)",
-       "pts": 0
+       "p": "Luther Burden III (WR, CHI)",
+       "pts": 21.2
       },
       {
-       "p": "Luther Burden III (WR, CHI)",
+       "p": "Colston Loveland (TE, CHI)",
        "pts": 0
       },
       {
@@ -1117,7 +1117,7 @@
     {
      "rid": 7,
      "team": "bmurt",
-     "score": 23.58,
+     "score": 25.18,
      "opp": 4,
      "oppTeam": "Purple Gatorade 5:1",
      "starters": [
@@ -1143,7 +1143,7 @@
       },
       {
        "p": "Dalton Kincaid (TE, BUF)",
-       "pts": 0
+       "pts": 1.6
       },
       {
        "p": "Jaylen Waddle (WR, DEN)",
@@ -1181,7 +1181,7 @@
      "oppTeam": "Burrows Before Hoes",
      "starters": [
       {
-       "p": "Trevor Lawrence (QB, JAX)",
+       "p": "Kirk Cousins (QB, MIN)",
        "pts": 0
       },
       {
@@ -1223,11 +1223,11 @@
        "pts": 0
       },
       {
-       "p": "Kirk Cousins (QB, MIN)",
+       "p": "Ollie Gordon II (RB, MIA)",
        "pts": 0
       },
       {
-       "p": "Ollie Gordon II (RB, MIA)",
+       "p": "Emeka Egbuka (WR, TB)",
        "pts": 0
       }
      ]
@@ -1238,51 +1238,18 @@
      "score": 0,
      "opp": null,
      "oppTeam": null,
-     "starters": [
+     "starters": [],
+     "bench": [
       {
-       "p": "C.J. Stroud (QB, HOU)",
-       "pts": 0
-      },
-      {
-       "p": "Rhamondre Stevenson (RB, NE)",
-       "pts": 0
+       "p": "DJ Moore (WR, BUF)",
+       "pts": 29.3
       },
       {
        "p": "DeVonta Smith (WR, PHI)",
-       "pts": 0
-      },
-      {
-       "p": "Christian Watson (WR, GB)",
-       "pts": 0
+       "pts": 19.9
       },
       {
        "p": "Brock Bowers (TE, LV)",
-       "pts": 0
-      },
-      {
-       "p": "Josh Downs (WR, KC)",
-       "pts": 0
-      },
-      {
-       "p": "Cam Little (K, JAX)",
-       "pts": 0
-      },
-      {
-       "p": "Pittsburgh Steelers (DEF, PIT)",
-       "pts": 0
-      }
-     ],
-     "bench": [
-      {
-       "p": "Jalen Coker (WR, CAR)",
-       "pts": 0
-      },
-      {
-       "p": "Bhayshul Tuten (RB, JAX)",
-       "pts": 0
-      },
-      {
-       "p": "Quinshon Judkins (RB, CLE)",
        "pts": 0
       }
      ]
@@ -1290,13 +1257,13 @@
     {
      "rid": 10,
      "team": "Aaron Hernandez",
-     "score": 13.8,
+     "score": 47.34,
      "opp": null,
      "oppTeam": null,
      "starters": [
       {
        "p": "Josh Allen (QB, BUF)",
-       "pts": 0
+       "pts": 33.54
       },
       {
        "p": "Travis Etienne Jr. (RB, NO)",
@@ -1348,24 +1315,6 @@
     }
    ],
    "nfl": [
-    {
-     "game": "SF 31 at LAC 21",
-     "start": "2026-12-18T01:15Z",
-     "final": true,
-     "status": "Final"
-    },
-    {
-     "game": "SEA 0 at PHI 0",
-     "start": "2026-12-19T22:00Z",
-     "final": false,
-     "status": "Scheduled"
-    },
-    {
-     "game": "CHI 0 at BUF 0",
-     "start": "2026-12-20T01:20Z",
-     "final": false,
-     "status": "Scheduled"
-    },
     {
      "game": "MIA 0 at GB 0",
      "start": "2026-12-20T18:00Z",
@@ -1439,6 +1388,24 @@
      "status": "Scheduled"
     },
     {
+     "game": "SF 31 at LAC 21",
+     "start": "2026-12-18T01:15Z",
+     "final": true,
+     "status": "Final"
+    },
+    {
+     "game": "SEA 25 at PHI 17",
+     "start": "2026-12-19T22:00Z",
+     "final": true,
+     "status": "Final"
+    },
+    {
+     "game": "CHI 28 at BUF 34",
+     "start": "2026-12-20T01:20Z",
+     "final": true,
+     "status": "Final"
+    },
+    {
      "game": "NE 0 at KC 0",
      "start": "2026-12-22T01:15Z",
      "final": false,
@@ -1448,6 +1415,7 @@
   }
  },
  "recentFinals": [
-  "SF 31 at LAC 21"
+  "SEA 25 at PHI 17",
+  "CHI 28 at BUF 34"
  ]
 }
