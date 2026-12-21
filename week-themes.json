@@ -1532,7 +1532,7 @@
   "15": {
    "name": "And the Nominees Are",
    "made": "2026-12-14",
-   "title": "Bills clinch the East, {top} leads the Globes on {topScore}; {low} snubbed on {lowScore}",
+   "title": "Steelers tie, Panthers crowned; {top} tops the Globes, {low} snubbed on {lowScore}",
    "palette": {
     "a": "#5a0f1e",
     "b": "#7a1528",
@@ -1570,18 +1570,18 @@
     "prize": {
      "top": [
       "Best Picture, Musical or Comedy. Comedy for the rest of the league.",
-      "Four-touchdown Allen energy. Clear a shelf for the Globe.",
+      "Four touchdowns and MVP chants. A Bryce Young Sunday, Globe in hand.",
       "Tux ironed, speech written, ya smug bastard"
      ],
      "low": [
       "Not nominated. Not even in the building.",
-      "Snubbed so hard the academy forgot the name, ya gobshite",
+      "Nought from thirteen on third down, Ravens style. Snubbed, ya gobshite",
       "Worst picture, worst director, worst screenplay"
      ],
      "nap": [
       "The best supporting cast never left the green room",
       "Benched the stars and started the extras. Shite casting.",
-      "Best performance of the weekend, watched from the green room, ya muppet"
+      "The showstopper of the weekend performed to an empty green room, ya muppet"
      ],
      "ghost": [
       "A no-show at the Globes. Empty seat, name card and all.",
@@ -1590,17 +1590,17 @@
      ],
      "close": [
       "Won it on the very last envelope",
-      "Too close for the judges. Recount the votes.",
+      "Fourth down, last seconds, two-point try. Won it the Falcons way.",
       "Opened the envelope with shaking hands. Scraped it, ya chancer."
      ],
      "heart": [
       "Lost on the final envelope. Ah here.",
-      "Eight-game streak, one bad night. Bears-level heartbreak.",
+      "Led until the final minute, then lost it. Ask the Raiders.",
       "Dressed up, nominated, clapped politely for the winner"
      ],
      "blow": [
       "Panned by every critic in the building",
-      "Booed off the red carpet, ya gobshite",
+      "Battered like the Bengals in Charlotte, ya gobshite",
       "Walked out before the second act. One star."
      ],
      "robbed": [
@@ -1609,7 +1609,7 @@
       "Best performance of the night, wrong category"
      ],
      "thief": [
-      "Won with a straight-to-DVD score, ya chancer",
+      "Uglier than Ravens-Steelers and somehow a win, ya chancer",
       "Somebody bought the votes",
       "Fraud alert on the red carpet"
      ],
@@ -1630,22 +1630,22 @@
     "story": {
      "top": [
       "Best Picture, Musical or Comedy",
-      "Four-touchdown Allen energy",
+      "Four touchdowns and MVP chants",
       "Speech written, tux ironed"
      ],
      "low": [
       "Not even nominated",
-      "In the race for the No. 1 pick",
+      "Nought from thirteen, Ravens style",
       "Straight to streaming, one star"
      ],
      "close": [
       "Decided by the last envelope",
-      "Too close for the judges",
-      "Bills-Bears levels of nervy"
+      "Forty seconds left, Broncos style",
+      "Too close for the judges"
      ],
      "self": [
       "The award winners were on the bench. Shite casting.",
-      "Left a Saturday showstopper in the green room. Fire the casting director.",
+      "The Sunday showstopper played to an empty green room. Fire the casting director.",
       "The best performance was in the audience."
      ],
      "bench": [
@@ -1657,23 +1657,23 @@
     "live": {
      "lead": [
       "Already practising the acceptance speech.",
-      "Twenty-four unanswered, Bills style.",
+      "Five scores in six drives, Panthers style.",
       "Cruising to the Globe. Don’t bollocks it."
      ],
      "close": [
       "Down to the last envelope.",
-      "Within three twice, Bills-Bears style.",
+      "Heading for a Ravens-Steelers draw.",
       "Nobody open the envelope yet."
      ],
      "blow": [
       "Booed off the red carpet.",
-      "Walked out before the second act.",
+      "Getting the Bengals-in-Charlotte treatment.",
       "Arseways from the opening credits."
      ],
      "boom": [
-      "A career-high Caleb night, minus the losing.",
+      "Four touchdowns and MVP chants.",
       "Scene-stealer of the night.",
-      "Haunting the old club, DJ Moore style."
+      "A fifty-six-yard scramble of a performance."
      ],
      "bust": [
       "Snubbed. Not even nominated.",
