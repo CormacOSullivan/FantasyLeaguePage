@@ -1532,7 +1532,7 @@
   "15": {
    "name": "And the Nominees Are",
    "made": "2026-12-14",
-   "title": "Steelers tie, Panthers crowned; {top} tops the Globes, {low} snubbed on {lowScore}",
+   "title": "Gibbs makes Lions history, Chiefs still to come; {top} tops the Globes, {low} snubbed",
    "palette": {
     "a": "#5a0f1e",
     "b": "#7a1528",
@@ -1570,7 +1570,7 @@
     "prize": {
      "top": [
       "Best Picture, Musical or Comedy. Comedy for the rest of the league.",
-      "Four touchdowns and MVP chants. A Bryce Young Sunday, Globe in hand.",
+      "A franchise-record night, Gibbs style. Clear a shelf for the Globe.",
       "Tux ironed, speech written, ya smug bastard"
      ],
      "low": [
@@ -1590,12 +1590,12 @@
      ],
      "close": [
       "Won it on the very last envelope",
-      "Fourth down, last seconds, two-point try. Won it the Falcons way.",
+      "Hung on like the Lions in Minneapolis: a late pick, then relief.",
       "Opened the envelope with shaking hands. Scraped it, ya chancer."
      ],
      "heart": [
       "Lost on the final envelope. Ah here.",
-      "Led until the final minute, then lost it. Ask the Raiders.",
+      "Got it back to three, then the last throw got picked. Vikings heartbreak.",
       "Dressed up, nominated, clapped politely for the winner"
      ],
      "blow": [
@@ -1605,7 +1605,7 @@
      ],
      "robbed": [
       "A Globe-worthy score and no Globe. Life’s a bastard.",
-      "Career-high night, still lost. Ask Caleb Williams.",
+      "Three touchdown passes and still lost. Ask Kirk Cousins.",
       "Best performance of the night, wrong category"
      ],
      "thief": [
@@ -1630,7 +1630,7 @@
     "story": {
      "top": [
       "Best Picture, Musical or Comedy",
-      "Four touchdowns and MVP chants",
+      "A franchise record, Gibbs style",
       "Speech written, tux ironed"
      ],
      "low": [
@@ -1640,12 +1640,12 @@
      ],
      "close": [
       "Decided by the last envelope",
-      "Forty seconds left, Broncos style",
+      "Settled by a late pick, Lions style",
       "Too close for the judges"
      ],
      "self": [
       "The award winners were on the bench. Shite casting.",
-      "The Sunday showstopper played to an empty green room. Fire the casting director.",
+      "Five turnovers, Bucs style, and every one of them made on the lineup screen.",
       "The best performance was in the audience."
      ],
      "bench": [
@@ -1657,12 +1657,12 @@
     "live": {
      "lead": [
       "Already practising the acceptance speech.",
-      "Five scores in six drives, Panthers style.",
+      "Running away with it like Gibbs in Minneapolis.",
       "Cruising to the Globe. Don’t bollocks it."
      ],
      "close": [
       "Down to the last envelope.",
-      "Heading for a Ravens-Steelers draw.",
+      "Monday night in Kansas City decides it.",
       "Nobody open the envelope yet."
      ],
      "blow": [
@@ -1671,13 +1671,13 @@
       "Arseways from the opening credits."
      ],
      "boom": [
-      "Four touchdowns and MVP chants.",
+      "Two touchdowns and a Lions record, Gibbs style.",
       "Scene-stealer of the night.",
-      "A fifty-six-yard scramble of a performance."
+      "Four touchdowns, Bryce Young style."
      ],
      "bust": [
       "Snubbed. Not even nominated.",
-      "Wooden acting, ya muppet.",
+      "Three second-half turnovers, Baker style.",
       "Left on the cutting room floor."
      ]
     }
