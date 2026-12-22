@@ -1532,7 +1532,7 @@
   "15": {
    "name": "And the Nominees Are",
    "made": "2026-12-14",
-   "title": "Gibbs makes Lions history, Chiefs still to come; {top} tops the Globes, {low} snubbed",
+   "title": "{top} tops the Globes on a bye; {low} no-shows and {closeL} goes out by {margin}",
    "palette": {
     "a": "#5a0f1e",
     "b": "#7a1528",
@@ -1569,54 +1569,54 @@
    "lines": {
     "prize": {
      "top": [
-      "Best Picture, Musical or Comedy. Comedy for the rest of the league.",
-      "A franchise-record night, Gibbs style. Clear a shelf for the Globe.",
-      "Tux ironed, speech written, ya smug bastard"
+      "Best Picture of the week, and it came on a bye. Nobody left to beat.",
+      "Allen beat the Bears, Chase and Chuba went off, and no opponent. Ah here.",
+      "A Globe-winning lineup with nobody to thank in the speech, ya smug bastard"
      ],
      "low": [
-      "Not nominated. Not even in the building.",
-      "Nought from thirteen on third down, Ravens style. Snubbed, ya gobshite",
-      "Worst picture, worst director, worst screenplay"
+      "Skipped the ceremony entirely. Not one name on the lineup card.",
+      "Gibbs, DJ Moore and Bowers all went off in the green room, ya gobshite",
+      "A bye week is still no excuse for a blank ballot"
      ],
      "nap": [
-      "The best supporting cast never left the green room",
-      "Benched the stars and started the extras. Shite casting.",
-      "The showstopper of the weekend performed to an empty green room, ya muppet"
+      "The whole cast stayed in the green room. Gibbs, DJ Moore, Bowers, the lot.",
+      "Bye week or not, that’s every point left on the bench, ya muppet",
+      "Nobody walked the red carpet. Shite casting."
      ],
      "ghost": [
-      "A no-show at the Globes. Empty seat, name card and all.",
-      "Started an extra who never got a line, ya bellend",
-      "Zero. Not even a mention in the credits."
+      "Empty chairs at the Globes, name cards and all",
+      "Started zeros like they were saving seats for someone, ya bellend",
+      "Nil. Not even a mention in the credits."
      ],
      "close": [
-      "Won it on the very last envelope",
-      "Hung on like the Lions in Minneapolis: a late pick, then relief.",
-      "Opened the envelope with shaking hands. Scraped it, ya chancer."
+      "Into the semis because the other side benched Shakir. Thank them in the speech.",
+      "Won on the last envelope with CeeDee Lamb doing bollocks all",
+      "Blake Corum carried the speech and the rest mumbled along"
      ],
      "heart": [
-      "Lost on the final envelope. Ah here.",
-      "Got it back to three, then the last throw got picked. Vikings heartbreak.",
-      "Dressed up, nominated, clapped politely for the winner"
+      "Mahomes threw for barely over a hundred yards and the season went with it",
+      "A zero at tight end and Shakir on the bench. Out by a whisker, ya bellend",
+      "Dressed up, nominated, and home before the after-party. Ah here."
      ],
      "blow": [
-      "Panned by every critic in the building",
-      "Battered like the Bengals in Charlotte, ya gobshite",
-      "Walked out before the second act. One star."
+      "Drake London’s zero and a one-point defence. Booed off the red carpet.",
+      "Skattebo and Harrison Wallace went off on the bench, ya gobshite",
+      "Panned by every critic and out of the playoffs"
      ],
      "robbed": [
-      "A Globe-worthy score and no Globe. Life’s a bastard.",
-      "Three touchdown passes and still lost. Ask Kirk Cousins.",
-      "Best performance of the night, wrong category"
+      "Caleb lit up Buffalo and still went home early. Life’s a bastard.",
+      "A Globe-worthy turn from Caleb, and the voters looked the other way",
+      "Caleb threw it all over the Bills and got a pat on the head"
      ],
      "thief": [
-      "Uglier than Ravens-Steelers and somehow a win, ya chancer",
+      "Two zeros in the lineup, Jordan Love on the bench, and a win anyway, ya chancer",
       "Somebody bought the votes",
       "Fraud alert on the red carpet"
      ],
      "carried": [
-      "One name above the title, the rest in the small print",
-      "One star carried the whole film while the cast just stood there",
-      "One leading role, eight extras doing bollocks all"
+      "Starred in the Panthers’ rout of Cincinnati and still went home early",
+      "One leading role, a zero at tight end and Mahomes mumbling the lines",
+      "Dragged the whole cast to the exit door, ya muppet"
      ],
      "brain": [
       "Directed this one perfectly. McDonagh would approve.",
@@ -1629,28 +1629,28 @@
     },
     "story": {
      "top": [
-      "Best Picture, Musical or Comedy",
-      "A franchise record, Gibbs style",
-      "Speech written, tux ironed"
+      "And it came on a bye",
+      "Allen beat the Bears, and nobody was there to lose to it",
+      "Best Picture, no rivals, ya smug bastard"
      ],
      "low": [
-      "Not even nominated",
-      "Nought from thirteen, Ravens style",
-      "Straight to streaming, one star"
+      "No lineup, no speech, no show",
+      "Skipped the ceremony, bye or no bye",
+      "Not even nominated, ya gobshite"
      ],
      "close": [
       "Decided by the last envelope",
-      "Settled by a late pick, Lions style",
-      "Too close for the judges"
+      "Tighter than DeVito’s last-gasp drive in Kansas City",
+      "{closeL} benched Shakir and paid for it"
      ],
      "self": [
-      "The award winners were on the bench. Shite casting.",
-      "Five turnovers, Bucs style, and every one of them made on the lineup screen.",
-      "The best performance was in the audience."
+      "The winning lineups were sitting on the benches. Shite casting.",
+      "Sean Tucker, Skattebo and Harrison Wallace all went off in the green room.",
+      "Better lineups were right there, unopened like a Globes envelope."
      ],
      "bench": [
-      "points sitting in the audience",
       "points left in the green room",
+      "points sitting in the audience",
       "points clapping politely from the bench, ya muppet"
      ]
     },
@@ -1679,6 +1679,161 @@
       "Snubbed. Not even nominated.",
       "Three second-half turnovers, Baker style.",
       "Left on the cutting room floor."
+     ]
+    }
+   },
+   "final": true
+  },
+  "16": {
+   "name": "Cacace Keeps the Belt",
+   "made": "2026-12-21",
+   "title": "{top} keeps the belt on {topScore}; {low} throws in the towel at {lowScore}",
+   "palette": {
+    "a": "#0d3d26",
+    "b": "#14532f",
+    "accent": "#ff8a80"
+   },
+   "motifs": [
+    "glove",
+    "bell",
+    "shamrock"
+   ],
+   "bg": [
+    "snow"
+   ],
+   "prop": "glove",
+   "jersey": {
+    "N": "#1f7a45",
+    "n": "#43a868",
+    "d": "#11512c",
+    "O": "#ff8a80",
+    "o": "#d9615a"
+   },
+   "news": [
+    {
+     "kind": "general",
+     "line": "Anthony Cacace beat Nick Ball on points at the O2 in Belfast on Saturday to keep the WBA world title, a better title defence than most lineups will manage.",
+     "url": "https://www.irishtimes.com/sport/boxing/2026/12/19/anthony-cacace-wins-unanimous-decision-over-nick-ball-to-retain-world-title-in-belfast/"
+    },
+    {
+     "kind": "nfl",
+     "line": "The 12-2 Bills visit the 11-3 Broncos on Christmas Day with the AFC top seed likely on the line, and Denver have won a record 18 straight one-score games.",
+     "url": "https://gazette.com/2026/12/21/broncos-primed-for-big-game-vs-bills-likely-to-decide-top-afc-seed/"
+    }
+   ],
+   "lines": {
+    "prize": {
+     "top": [
+      "Twelve rounds, unanimous decision, belt stays home",
+      "Points win in Belfast, ya smug bastard. Hold the belt up for the cameras.",
+      "Wrapped the title up before Christmas dinner"
+     ],
+     "low": [
+      "Out cold in the first round",
+      "Threw in the towel before the bell, ya gobshite",
+      "Not even on the undercard"
+     ],
+     "nap": [
+      "The knockout punch never left the corner",
+      "Left the heavy hitters on the stool, ya muppet",
+      "Best fighters on the bench, a sparring partner in the ring. Shite."
+     ],
+     "ghost": [
+      "Sent a fighter out who never threw a punch",
+      "An empty corner when the bell rang, ya bellend",
+      "Zero punches landed. Zero."
+     ],
+     "close": [
+      "Won it on a split decision, scraped and bleeding",
+      "One judge away from disaster, ya chancer",
+      "Survived like Denver in another one-score game"
+     ],
+     "heart": [
+      "Went the distance and lost on points",
+      "Lost on the scorecards by a single round. Ah here.",
+      "Dropped the last round and the whole fight with it"
+     ],
+     "blow": [
+      "Stopped in the first, towel in the ring",
+      "Battered from bell to bell, ya gobshite",
+      "Taken apart like a Christmas Day blowout on Netflix"
+     ],
+     "robbed": [
+      "Landed more punches and still lost. Life’s a bastard.",
+      "Did enough to win any other fight on the card",
+      "Big performance, wrong judges"
+     ],
+     "thief": [
+      "Hometown judges, ya chancer",
+      "Nicked it on points without landing a clean shot",
+      "Got the decision and the boos"
+     ],
+     "carried": [
+      "One fighter in the ring, eight cornermen watching",
+      "One heavyweight doing the lot, the rest doing bollocks all",
+      "Carried like a belt over the shoulder"
+     ],
+     "brain": [
+      "Perfect game plan, perfect corner, perfect lineup",
+      "Boxed clever from the opening bell"
+     ],
+     "wire": [
+      "Signed a late replacement who won the title",
+      "Picked up off the wire and put on the main event, ya chancer"
+     ]
+    },
+    "story": {
+     "top": [
+      "Belt retained",
+      "Unanimous decision",
+      "Twelve rounds, no contest"
+     ],
+     "low": [
+      "Out on the stool",
+      "Towel thrown in early",
+      "Flattened, ya gobshite"
+     ],
+     "close": [
+      "Down to the judges’ scorecards",
+      "Another one-score game, Denver style",
+      "Won by a round, ya chancer"
+     ],
+     "self": [
+      "The knockout punches were on the bench. Shite corner work.",
+      "Better fighters sat in the corner the whole fight.",
+      "Threw the fight from the lineup screen."
+     ],
+     "bench": [
+      "points left on the stool",
+      "points still in the dressing room",
+      "points watching from ringside, ya muppet"
+     ]
+    },
+    "live": {
+     "lead": [
+      "Ahead on all three cards.",
+      "Cruising to a unanimous decision.",
+      "Miles ahead on the cards. Don’t bollocks it."
+     ],
+     "close": [
+      "Going to the scorecards.",
+      "One-score game, Broncos style.",
+      "Too close to call, judges sweating."
+     ],
+     "blow": [
+      "Taking a standing count.",
+      "Getting battered round after round.",
+      "Arseways from the opening bell."
+     ],
+     "boom": [
+      "Landed the knockout punch.",
+      "Haymaker after haymaker.",
+      "Main-event performance."
+     ],
+     "bust": [
+      "Out cold on the canvas.",
+      "Swinging at fresh air.",
+      "Hasn’t thrown a punch, ya bellend."
      ]
     }
    }
@@ -2109,6 +2264,145 @@
         "Stuck on the loading screen.",
         "Lagging, ya muppet.",
         "Bugged out. Patch needed."
+       ]
+      }
+     }
+    },
+    "16": {
+     "name": "The Biggest Weekend Ever",
+     "made": "2026-12-21",
+     "title": "{top} breaks the box office on {topScore}; {low} goes straight to streaming on {lowScore}",
+     "palette": {
+      "a": "#5e0c1c",
+      "b": "#7d1427",
+      "accent": "#ffcc73"
+     },
+     "motifs": [
+      "star",
+      "moon"
+     ],
+     "prop": "star",
+     "news": [
+      {
+       "kind": "general",
+       "line": "Avengers: Doomsday and Dune: Part Three made ‘Dunesday’ the biggest box office weekend ever, with Doomsday alone taking $975 million worldwide.",
+       "url": "https://www.thewrap.com/culture-lifestyle/culture/avengers-doomsday-975-million-global-opening/"
+      },
+      {
+       "kind": "nfl",
+       "line": "The 12-2 Bills visit the 11-3 Broncos on Christmas Day with the AFC top seed likely on the line, and Denver have won a record 18 straight one-score games.",
+       "url": "https://gazette.com/2026/12/21/broncos-primed-for-big-game-vs-bills-likely-to-decide-top-afc-seed/"
+      }
+     ],
+     "lines": {
+      "prize": {
+       "top": [
+        "Record opening weekend, sold out everywhere",
+        "Biggest opening ever, ya smug bastard",
+        "Box office record, sequel already greenlit"
+       ],
+       "low": [
+        "Straight to streaming, no premiere",
+        "Empty cinema on opening night, ya gobshite",
+        "Pulled from cinemas after the first showing"
+       ],
+       "nap": [
+        "The blockbusters stayed in the projection booth",
+        "Benched the stars and started the extras, ya muppet",
+        "The big names never left the trailer"
+       ],
+       "ghost": [
+        "A cameo that never made the final cut",
+        "An empty seat in the front row, ya bellend",
+        "Zero. Not even in the credits."
+       ],
+       "close": [
+        "Edged the weekend by a single ticket",
+        "Won it on the late showings, ya chancer",
+        "Tighter than another Denver one-score game"
+       ],
+       "heart": [
+        "Second at the box office by a handful of tickets",
+        "Lost the weekend on the last showing. Ah here."
+       ],
+       "blow": [
+        "Crushed at the box office",
+        "Doomsday for the whole lineup, ya gobshite",
+        "Flattened like a Christmas Day blowout"
+       ],
+       "robbed": [
+        "Huge numbers, opened against the biggest film ever. Life’s a bastard.",
+        "A hit in any other week"
+       ],
+       "thief": [
+        "Won the weekend with a half-empty cinema, ya chancer",
+        "Opened on a quiet weekend and called it a hit"
+       ],
+       "carried": [
+        "One star carried the whole franchise",
+        "One big name above the title, the rest doing bollocks all"
+       ],
+       "brain": [
+        "Perfect casting, perfect release date",
+        "Read the market perfectly"
+       ],
+       "wire": [
+        "An unknown off the wire stole the show",
+        "Cast off the street and opened big, ya chancer"
+       ]
+      },
+      "story": {
+       "top": [
+        "Biggest opening ever",
+        "Sold out everywhere",
+        "Record weekend, sequel greenlit"
+       ],
+       "low": [
+        "Straight to streaming",
+        "Empty cinema, opening night",
+        "Pulled after one showing, ya muppet"
+       ],
+       "close": [
+        "Decided on the late showings",
+        "One ticket in it",
+        "Another one-score game, Denver style"
+       ],
+       "self": [
+        "The blockbusters stayed in the projection booth.",
+        "The stars were on the bench and the extras got the lines.",
+        "Shite casting from the lineup screen."
+       ],
+       "bench": [
+        "points left in the projection booth",
+        "points stuck in the trailer",
+        "points watching from the cheap seats, ya muppet"
+       ]
+      },
+      "live": {
+       "lead": [
+        "Record opening on the way.",
+        "Sold out and cruising.",
+        "Way up. Don’t bollocks the second weekend."
+       ],
+       "close": [
+        "Neck and neck at the box office.",
+        "Down to the late showings.",
+        "Too close to call. Wait for the Sunday estimates."
+       ],
+       "blow": [
+        "Emptying the cinema.",
+        "Doomsday at the box office.",
+        "Arseways from the opening credits."
+       ],
+       "boom": [
+        "Blockbuster numbers.",
+        "Record-breaking opening.",
+        "Stealing every scene."
+       ],
+       "bust": [
+        "Straight to streaming.",
+        "Walked out of the cinema.",
+        "Left on the cutting room floor."
        ]
       }
      }
@@ -2554,6 +2848,153 @@
        ]
       }
      }
+    },
+    "16": {
+     "name": "Cacace Keeps the Belt",
+     "made": "2026-12-21",
+     "title": "{top} keeps the belt on {topScore}; {low} throws in the towel at {lowScore}",
+     "palette": {
+      "a": "#0d3d26",
+      "b": "#14532f",
+      "accent": "#ff8a80"
+     },
+     "motifs": [
+      "glove",
+      "bell",
+      "shamrock"
+     ],
+     "bg": [
+      "snow"
+     ],
+     "prop": "glove",
+     "news": [
+      {
+       "kind": "general",
+       "line": "Anthony Cacace beat Nick Ball on points at the O2 in Belfast on Saturday to keep the WBA world title, a better title defence than most lineups will manage.",
+       "url": "https://www.irishtimes.com/sport/boxing/2026/12/19/anthony-cacace-wins-unanimous-decision-over-nick-ball-to-retain-world-title-in-belfast/"
+      },
+      {
+       "kind": "nfl",
+       "line": "The 12-2 Bills visit the 11-3 Broncos on Christmas Day with the AFC top seed likely on the line, and Denver have won a record 18 straight one-score games.",
+       "url": "https://gazette.com/2026/12/21/broncos-primed-for-big-game-vs-bills-likely-to-decide-top-afc-seed/"
+      }
+     ],
+     "lines": {
+      "prize": {
+       "top": [
+        "Twelve rounds, unanimous decision, belt stays home",
+        "Points win in Belfast, ya smug bastard. Hold the belt up for the cameras.",
+        "Wrapped the title up before Christmas dinner"
+       ],
+       "low": [
+        "Out cold in the first round",
+        "Threw in the towel before the bell, ya gobshite",
+        "Not even on the undercard"
+       ],
+       "nap": [
+        "The knockout punch never left the corner",
+        "Left the heavy hitters on the stool, ya muppet",
+        "Best fighters on the bench, a sparring partner in the ring. Shite."
+       ],
+       "ghost": [
+        "Sent a fighter out who never threw a punch",
+        "An empty corner when the bell rang, ya bellend",
+        "Zero punches landed. Zero."
+       ],
+       "close": [
+        "Won it on a split decision, scraped and bleeding",
+        "One judge away from disaster, ya chancer",
+        "Survived like Denver in another one-score game"
+       ],
+       "heart": [
+        "Went the distance and lost on points",
+        "Lost on the scorecards by a single round. Ah here.",
+        "Dropped the last round and the whole fight with it"
+       ],
+       "blow": [
+        "Stopped in the first, towel in the ring",
+        "Battered from bell to bell, ya gobshite",
+        "Taken apart like a Christmas Day blowout on Netflix"
+       ],
+       "robbed": [
+        "Landed more punches and still lost. Life’s a bastard.",
+        "Did enough to win any other fight on the card",
+        "Big performance, wrong judges"
+       ],
+       "thief": [
+        "Hometown judges, ya chancer",
+        "Nicked it on points without landing a clean shot",
+        "Got the decision and the boos"
+       ],
+       "carried": [
+        "One fighter in the ring, eight cornermen watching",
+        "One heavyweight doing the lot, the rest doing bollocks all",
+        "Carried like a belt over the shoulder"
+       ],
+       "brain": [
+        "Perfect game plan, perfect corner, perfect lineup",
+        "Boxed clever from the opening bell"
+       ],
+       "wire": [
+        "Signed a late replacement who won the title",
+        "Picked up off the wire and put on the main event, ya chancer"
+       ]
+      },
+      "story": {
+       "top": [
+        "Belt retained",
+        "Unanimous decision",
+        "Twelve rounds, no contest"
+       ],
+       "low": [
+        "Out on the stool",
+        "Towel thrown in early",
+        "Flattened, ya gobshite"
+       ],
+       "close": [
+        "Down to the judges’ scorecards",
+        "Another one-score game, Denver style",
+        "Won by a round, ya chancer"
+       ],
+       "self": [
+        "The knockout punches were on the bench. Shite corner work.",
+        "Better fighters sat in the corner the whole fight.",
+        "Threw the fight from the lineup screen."
+       ],
+       "bench": [
+        "points left on the stool",
+        "points still in the dressing room",
+        "points watching from ringside, ya muppet"
+       ]
+      },
+      "live": {
+       "lead": [
+        "Ahead on all three cards.",
+        "Cruising to a unanimous decision.",
+        "Miles ahead on the cards. Don’t bollocks it."
+       ],
+       "close": [
+        "Going to the scorecards.",
+        "One-score game, Broncos style.",
+        "Too close to call, judges sweating."
+       ],
+       "blow": [
+        "Taking a standing count.",
+        "Getting battered round after round.",
+        "Arseways from the opening bell."
+       ],
+       "boom": [
+        "Landed the knockout punch.",
+        "Haymaker after haymaker.",
+        "Main-event performance."
+       ],
+       "bust": [
+        "Out cold on the canvas.",
+        "Swinging at fresh air.",
+        "Hasn’t thrown a punch, ya bellend."
+       ]
+      }
+     }
     }
    },
    "uk": {
@@ -2980,6 +3421,149 @@
        ]
       }
      }
+    },
+    "16": {
+     "name": "Three-Way Tie for the Glitterball",
+     "made": "2026-12-21",
+     "title": "{top} lifts the Glitterball on {topScore}; {low} loses the dance-off on {lowScore}",
+     "palette": {
+      "a": "#2f1160",
+      "b": "#43197f",
+      "accent": "#ffa3e3"
+     },
+     "motifs": [
+      "bauble",
+      "ballot",
+      "snowflake"
+     ],
+     "bg": [
+      "stars"
+     ],
+     "prop": "bauble",
+     "news": [
+      {
+       "kind": "general",
+       "line": "Olympic skeleton racer Tabby Stoecker won Strictly on Saturday after all three couples in the final tied on 118 out of 120, leaving the public vote to settle it.",
+       "url": "https://www.thepinknews.com/2026/12/19/tabby-stoecker-strictly-2026/"
+      },
+      {
+       "kind": "nfl",
+       "line": "The 12-2 Bills visit the 11-3 Broncos on Christmas Day with the AFC top seed likely on the line, and Denver have won a record 18 straight one-score games.",
+       "url": "https://gazette.com/2026/12/21/broncos-primed-for-big-game-vs-bills-likely-to-decide-top-afc-seed/"
+      }
+     ],
+     "lines": {
+      "prize": {
+       "top": [
+        "Lifted the Glitterball, tens across the board",
+        "Tens across the board, ya smug bastard",
+        "Slid to the title like an Olympic skeleton run"
+       ],
+       "low": [
+        "First couple out of the ballroom",
+        "Two left feet and no rhythm, ya gobshite",
+        "Not even through to Blackpool"
+       ],
+       "nap": [
+        "The best dancers sat out the final",
+        "Left the Glitterball contenders in the wings, ya muppet",
+        "Benched the pros, danced with the extras"
+       ],
+       "ghost": [
+        "Didn’t turn up for the dance-off",
+        "Started a dancer who never left the dressing room, ya bellend",
+        "Zero. Not even a paddle raised."
+       ],
+       "close": [
+        "Through on the public vote with the scores level",
+        "Saved by the phone lines, ya chancer",
+        "Survived like Denver in another one-score game"
+       ],
+       "heart": [
+        "Level on the scores and lost the vote. Ah here.",
+        "One judge’s paddle away"
+       ],
+       "blow": [
+        "Waltzed off the floor in pieces",
+        "Battered in the dance-off, ya gobshite",
+        "Flattened like a Christmas Day blowout"
+       ],
+       "robbed": [
+        "A perfect paso doble and still voted off. Life’s a bastard.",
+        "Danced well enough to win any other week"
+       ],
+       "thief": [
+        "Saved by the public vote, ya chancer",
+        "Danced like a fridge and still went through"
+       ],
+       "carried": [
+        "One pro doing all the lifts",
+        "One dancer doing the lot, the rest doing bollocks all"
+       ],
+       "brain": [
+        "Perfect routine, perfect lineup",
+        "Choreographed to the last step"
+       ],
+       "wire": [
+        "A late call-up who danced off with it",
+        "Picked off the wire and topped the leaderboard, ya chancer"
+       ]
+      },
+      "story": {
+       "top": [
+        "Glitterball lifted",
+        "Tens across the board",
+        "Slid to the title"
+       ],
+       "low": [
+        "First out of the ballroom",
+        "Two left feet",
+        "Lost the dance-off, ya muppet"
+       ],
+       "close": [
+        "Down to the public vote",
+        "Settled by the phone lines",
+        "Another one-score game, Denver style"
+       ],
+       "self": [
+        "The best dancers sat out the final.",
+        "Danced with the extras while the pros watched.",
+        "Shite choreography on the lineup screen."
+       ],
+       "bench": [
+        "points left in the wings",
+        "points sitting in the studio audience",
+        "points stuck in the dressing room, ya muppet"
+       ]
+      },
+      "live": {
+       "lead": [
+        "Tens across the board so far.",
+        "Waltzing to the Glitterball.",
+        "Way up. Don’t bollocks the showdance."
+       ],
+       "close": [
+        "Level on the scores.",
+        "Down to the phone vote.",
+        "Too close for the judges."
+       ],
+       "blow": [
+        "In the dance-off already.",
+        "Getting fours from the panel.",
+        "Arseways from the first step."
+       ],
+       "boom": [
+        "A perfect forty.",
+        "Showstopper of the night.",
+        "Tens from every paddle."
+       ],
+       "bust": [
+        "Two left feet.",
+        "Fell over in the cha-cha.",
+        "Voted off already."
+       ]
+      }
+     }
     }
    },
    "us": {
@@ -3398,6 +3982,146 @@
         "Out of office.",
         "Never clocked in.",
         "Shite shift, ya muppet."
+       ]
+      }
+     }
+    },
+    "16": {
+     "name": "Miami Survives Double Overtime",
+     "made": "2026-12-21",
+     "title": "{top} books a bowl game on {topScore}; {low} is one-and-done on {lowScore}",
+     "palette": {
+      "a": "#06404a",
+      "b": "#0a5865",
+      "accent": "#ffa04d"
+     },
+     "motifs": [
+      "football",
+      "megaphone",
+      "bolt"
+     ],
+     "prop": "football",
+     "news": [
+      {
+       "kind": "general",
+       "line": "Miami beat Texas Tech 35-33 in double overtime to finish the College Football Playoff’s first round on Saturday, and now face Utah in the Fiesta Bowl.",
+       "url": "https://sports.yahoo.com/college-football/live/college-football-playoff-scores-results-miami-holds-off-texas-tech-in-wild-double-overtime-win-to-wrap-up-first-round-051106181.html"
+      },
+      {
+       "kind": "nfl",
+       "line": "The 12-2 Bills visit the 11-3 Broncos on Christmas Day with the AFC top seed likely on the line, and Denver have won a record 18 straight one-score games.",
+       "url": "https://gazette.com/2026/12/21/broncos-primed-for-big-game-vs-bills-likely-to-decide-top-afc-seed/"
+      }
+     ],
+     "lines": {
+      "prize": {
+       "top": [
+        "Into the quarter-finals, bowl tickets booked",
+        "Survived two overtimes, ya smug bastard",
+        "Best seed in the bracket"
+       ],
+       "low": [
+        "One-and-done in the first round",
+        "Bracket busted before kickoff, ya gobshite",
+        "Season over before the bowl games"
+       ],
+       "nap": [
+        "The starters watched from the sideline",
+        "The playmakers sat on the bench, ya muppet",
+        "Left the Heisman candidates in the locker room"
+       ],
+       "ghost": [
+        "Started a walk-on who never got on the field",
+        "An empty helmet on the field, ya bellend",
+        "Zero. Never left the tunnel."
+       ],
+       "close": [
+        "Won it in double overtime",
+        "Survived a two-point try, ya chancer",
+        "Another one-score win, Denver style"
+       ],
+       "heart": [
+        "Lost on a two-point try in double overtime. Ah here.",
+        "Two overtimes and nothing to show for it"
+       ],
+       "blow": [
+        "Blown out in the first round",
+        "Run off the field, ya gobshite",
+        "Flattened like a Christmas Day blowout"
+       ],
+       "robbed": [
+        "Did enough to win and lost on review. Life’s a bastard.",
+        "Ruled down by contact on the play that mattered"
+       ],
+       "thief": [
+        "Won on a disputed call, ya chancer",
+        "Got the call from the replay booth"
+       ],
+       "carried": [
+        "One star dragging the whole roster",
+        "One player doing the lot, the rest doing bollocks all"
+       ],
+       "brain": [
+        "Called every play right",
+        "Perfect game plan, perfect lineup"
+       ],
+       "wire": [
+        "A walk-on off the wire who won the game",
+        "Transfer portal steal, ya chancer"
+       ]
+      },
+      "story": {
+       "top": [
+        "Into the quarter-finals",
+        "Bowl tickets booked",
+        "Survived two overtimes"
+       ],
+       "low": [
+        "One-and-done",
+        "Bracket busted",
+        "Season over, ya muppet"
+       ],
+       "close": [
+        "Settled in double overtime",
+        "Down to a two-point try",
+        "Another one-score game, Denver style"
+       ],
+       "self": [
+        "The playmakers watched from the sideline.",
+        "Called the wrong play from the lineup screen.",
+        "Shite play-calling, start to finish."
+       ],
+       "bench": [
+        "points left on the sideline",
+        "points still in the locker room",
+        "points in the cheap seats, ya muppet"
+       ]
+      },
+      "live": {
+       "lead": [
+        "Bowl tickets all but booked.",
+        "Up big, running out the clock.",
+        "Way up. Don’t bollocks it in overtime."
+       ],
+       "close": [
+        "Heading to overtime.",
+        "Down to a two-point try.",
+        "One-score game, Broncos style."
+       ],
+       "blow": [
+        "Getting run off the field.",
+        "One-and-done territory.",
+        "Arseways from the opening kickoff."
+       ],
+       "boom": [
+        "Heisman moment.",
+        "Playoff hero stuff.",
+        "Highlight-reel night."
+       ],
+       "bust": [
+        "Fumbled it away.",
+        "Ruled down by contact.",
+        "Benched at halftime, surely."
        ]
       }
      }
@@ -3826,6 +4550,149 @@
         "Stuck at customs.",
         "Zero exports, ya muppet.",
         "Shite negotiating."
+       ]
+      }
+     }
+    },
+    "16": {
+     "name": "First Cup for the ’Caps",
+     "made": "2026-12-21",
+     "title": "{top} parades the cup on {topScore}; {low} gets rained off at {lowScore}",
+     "palette": {
+      "a": "#0a1f40",
+      "b": "#12305c",
+      "accent": "#9ad7ff"
+     },
+     "motifs": [
+      "trophy",
+      "soccer",
+      "firework"
+     ],
+     "bg": [
+      "confetti"
+     ],
+     "prop": "trophy",
+     "news": [
+      {
+       "kind": "general",
+       "line": "The Whitecaps beat New England 1-0 at a packed BC Place on Friday for their first MLS Cup, then paraded it along Pacific Boulevard on Saturday.",
+       "url": "https://www.cp24.com/news/sports/2026/12/20/whitecaps-celebrate-mls-cup-win-with-parade-amid-uncertainty-over-teams-future/"
+      },
+      {
+       "kind": "nfl",
+       "line": "The 12-2 Bills visit the 11-3 Broncos on Christmas Day with the AFC top seed likely on the line, and Denver have won a record 18 straight one-score games.",
+       "url": "https://gazette.com/2026/12/21/broncos-primed-for-big-game-vs-bills-likely-to-decide-top-afc-seed/"
+      }
+     ],
+     "lines": {
+      "prize": {
+       "top": [
+        "First cup in franchise history, parade booked",
+        "Open-top bus, ya smug bastard",
+        "Champions in front of a packed BC Place"
+       ],
+       "low": [
+        "Rained off before kickoff",
+        "Left standing in the rain, ya gobshite",
+        "Missed the parade and the bus"
+       ],
+       "nap": [
+        "The match-winners watched from the bench",
+        "Left the goal scorers in the dugout, ya muppet",
+        "Stars in tracksuits while the subs started"
+       ],
+       "ghost": [
+        "Started a sub who never left the dugout",
+        "An empty shirt on the pitch, ya bellend",
+        "Zero. Not even a shot on target."
+       ],
+       "close": [
+        "Won it one-nil and held on for dear life",
+        "Parked the bus and got away with it, ya chancer",
+        "Another one-score win, Denver style"
+       ],
+       "heart": [
+        "Lost one-nil in the final. Ah here.",
+        "Hit the post in the last minute"
+       ],
+       "blow": [
+        "Hammered like a Vancouver downpour",
+        "Battered from the first whistle, ya gobshite",
+        "Flattened like a Christmas Day blowout"
+       ],
+       "robbed": [
+        "Dominated the ball and lost one-nil. Life’s a bastard.",
+        "Good enough to win any other final"
+       ],
+       "thief": [
+        "One shot, one goal, one win, ya chancer",
+        "Parked the bus and called it tactics"
+       ],
+       "carried": [
+        "One striker carried the whole squad",
+        "One player doing the lot, the rest doing bollocks all"
+       ],
+       "brain": [
+        "Perfect tactics, perfect lineup",
+        "Coached it like a cup final"
+       ],
+       "wire": [
+        "A free transfer who won the cup",
+        "Signed off the wire and lifted a trophy, ya chancer"
+       ]
+      },
+      "story": {
+       "top": [
+        "Cup lifted, parade booked",
+        "Champions at last",
+        "Open-top bus ready"
+       ],
+       "low": [
+        "Rained off",
+        "Missed the parade",
+        "Left standing in the rain, ya muppet"
+       ],
+       "close": [
+        "One-nil and hanging on",
+        "Held on in stoppage time",
+        "Another one-score game, Denver style"
+       ],
+       "self": [
+        "The match-winners watched from the dugout.",
+        "Parked the best players on the bench.",
+        "Shite tactics from the lineup screen."
+       ],
+       "bench": [
+        "points left in the dugout",
+        "points stuck on the team bus",
+        "points watching in the rain, ya muppet"
+       ]
+      },
+      "live": {
+       "lead": [
+        "Cup all but won.",
+        "Up big. Planning the parade route.",
+        "Way up. Don’t bollocks it in stoppage time."
+       ],
+       "close": [
+        "One-nil and hanging on.",
+        "Into stoppage time.",
+        "One-score game, Broncos style."
+       ],
+       "blow": [
+        "Rained off.",
+        "Getting hammered.",
+        "Arseways from kickoff."
+       ],
+       "boom": [
+        "Cup final hero.",
+        "Scoring for fun.",
+        "Parade-worthy."
+       ],
+       "bust": [
+        "Missed the bus.",
+        "Hit the post.",
+        "Not even on the team sheet."
        ]
       }
      }
