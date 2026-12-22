@@ -1,5 +1,5 @@
 {
- "made": "2026-12-22T05:31:48.184Z",
+ "made": "2026-12-22T12:56:12.700Z",
  "season": 2026,
  "sleeperWeek": 16,
  "doneWeek": 15,
@@ -741,7 +741,7 @@
        "pts": 0
       },
       {
-       "p": "Zach Charbonnet (RB, SEA)",
+       "p": "Sean Tucker (RB, TB)",
        "pts": 0
       },
       {
@@ -1045,10 +1045,6 @@
       },
       {
        "p": "Justin Jefferson (WR, MIN)",
-       "pts": 0
-      },
-      {
-       "p": "Carnell Tate (WR, TEN)",
        "pts": 0
       },
       {
@@ -1421,17 +1417,6 @@
   }
  },
  "recentFinals": [
-  "MIA 7 at GB 28",
-  "IND 14 at TEN 20",
-  "CLE 13 at NYG 21",
-  "BAL 13 at PIT 13",
-  "NO 32 at TB 20",
-  "ATL 22 at WSH 21",
-  "CIN 20 at CAR 45",
-  "JAX 16 at HOU 10",
-  "NYJ 35 at ARI 14",
-  "DEN 31 at LV 30",
-  "DAL 23 at LAR 30",
   "DET 27 at MIN 24",
   "NE 23 at KC 20"
  ]
