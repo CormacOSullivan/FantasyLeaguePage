@@ -1,5 +1,5 @@
 {
- "made": "2026-12-22T12:56:12.700Z",
+ "made": "2026-12-25T05:31:32.404Z",
  "season": 2026,
  "sleeperWeek": 16,
  "doneWeek": 15,
@@ -732,9 +732,9 @@
     {
      "rid": 1,
      "team": "General Booty Dicker",
-     "score": 0,
-     "opp": null,
-     "oppTeam": null,
+     "score": 4,
+     "opp": 7,
+     "oppTeam": "bmurt",
      "starters": [
       {
        "p": "Bryce Young (QB, CAR)",
@@ -766,7 +766,7 @@
       },
       {
        "p": "Ka'imi Fairbairn (K, HOU)",
-       "pts": 0
+       "pts": 4
       },
       {
        "p": "Kansas City Chiefs (DEF, KC)",
@@ -775,15 +775,15 @@
      ],
      "bench": [
       {
+       "p": "Emanuel Wilson (RB, SEA)",
+       "pts": 0
+      },
+      {
        "p": "RJ Harvey (RB, DEN)",
        "pts": 0
       },
       {
-       "p": "Shedeur Sanders (QB, CLE)",
-       "pts": 0
-      },
-      {
-       "p": "Davante Adams (WR, LAR)",
+       "p": "Gunnar Helm (TE, TEN)",
        "pts": 0
       }
      ]
@@ -792,8 +792,8 @@
      "rid": 2,
      "team": "Burrows Before Hoes",
      "score": 0,
-     "opp": null,
-     "oppTeam": null,
+     "opp": 3,
+     "oppTeam": "Cement Nixer",
      "starters": [
       {
        "p": "Patrick Mahomes (QB, KC)",
@@ -851,8 +851,8 @@
      "rid": 3,
      "team": "Cement Nixer",
      "score": 0,
-     "opp": null,
-     "oppTeam": null,
+     "opp": 2,
+     "oppTeam": "Burrows Before Hoes",
      "starters": [
       {
        "p": "Caleb Williams (QB, CHI)",
@@ -893,15 +893,15 @@
      ],
      "bench": [
       {
+       "p": "Dallas Goedert (TE, PHI)",
+       "pts": 6.9
+      },
+      {
        "p": "Cam Skattebo (RB, NYG)",
        "pts": 0
       },
       {
        "p": "Omarion Hampton (RB, LAC)",
-       "pts": 0
-      },
-      {
-       "p": "Caleb Douglas (WR, MIA)",
        "pts": 0
       }
      ]
@@ -909,9 +909,9 @@
     {
      "rid": 4,
      "team": "Purple Gatorade 5:1",
-     "score": 0,
-     "opp": null,
-     "oppTeam": null,
+     "score": 4.3,
+     "opp": 6,
+     "oppTeam": "Flops and Robbers",
      "starters": [
       {
        "p": "Joe Burrow (QB, CIN)",
@@ -931,10 +931,10 @@
       },
       {
        "p": "Nico Collins (WR, HOU)",
-       "pts": 0
+       "pts": 4.3
       },
       {
-       "p": "Tucker Kraft (TE, GB)",
+       "p": "Hunter Henry (TE, NE)",
        "pts": 0
       },
       {
@@ -942,7 +942,7 @@
        "pts": 0
       },
       {
-       "p": "Dominic Zvada (K, NYG)",
+       "p": "Jake Bates (K, DET)",
        "pts": 0
       },
       {
@@ -969,8 +969,8 @@
      "rid": 5,
      "team": "Prison FC",
      "score": 0,
-     "opp": null,
-     "oppTeam": null,
+     "opp": 10,
+     "oppTeam": "Aaron Hernandez",
      "starters": [
       {
        "p": "Jared Goff (QB, DET)",
@@ -1001,7 +1001,7 @@
        "pts": 0
       },
       {
-       "p": "Will Reichard (K, MIN)",
+       "p": "Matt Gay (K, LV)",
        "pts": 0
       },
       {
@@ -1015,7 +1015,7 @@
        "pts": 0
       },
       {
-       "p": "Spencer Shrader (K, IND)",
+       "p": "Will Reichard (K, MIN)",
        "pts": 0
       },
       {
@@ -1028,11 +1028,11 @@
      "rid": 6,
      "team": "Flops and Robbers",
      "score": 0,
-     "opp": null,
-     "oppTeam": null,
+     "opp": 4,
+     "oppTeam": "Purple Gatorade 5:1",
      "starters": [
       {
-       "p": "Baker Mayfield (QB, TB)",
+       "p": "Fernando Mendoza (QB, LV)",
        "pts": 0
       },
       {
@@ -1048,7 +1048,11 @@
        "pts": 0
       },
       {
-       "p": "Tommy Tremble (TE, CAR)",
+       "p": "Parker Washington (WR, JAX)",
+       "pts": 0
+      },
+      {
+       "p": "Colston Loveland (TE, CHI)",
        "pts": 0
       },
       {
@@ -1066,15 +1070,15 @@
      ],
      "bench": [
       {
-       "p": "Colston Loveland (TE, CHI)",
-       "pts": 0
-      },
-      {
        "p": "Luther Burden III (WR, CHI)",
        "pts": 0
       },
       {
-       "p": "Fernando Mendoza (QB, LV)",
+       "p": "Carnell Tate (WR, TEN)",
+       "pts": 0
+      },
+      {
+       "p": "Tommy Tremble (TE, CAR)",
        "pts": 0
       }
      ]
@@ -1083,8 +1087,8 @@
      "rid": 7,
      "team": "bmurt",
      "score": 0,
-     "opp": null,
-     "oppTeam": null,
+     "opp": 1,
+     "oppTeam": "General Booty Dicker",
      "starters": [
       {
        "p": "Brock Purdy (QB, SF)",
@@ -1111,7 +1115,7 @@
        "pts": 0
       },
       {
-       "p": "Jaylen Waddle (WR, DEN)",
+       "p": "Tre Tucker (WR, LV)",
        "pts": 0
       },
       {
@@ -1125,8 +1129,8 @@
      ],
      "bench": [
       {
-       "p": "Tre Tucker (WR, LV)",
-       "pts": 0
+       "p": "Woody Marks (RB, HOU)",
+       "pts": 9.9
       },
       {
        "p": "Adonai Mitchell (WR, NYJ)",
@@ -1141,9 +1145,9 @@
     {
      "rid": 8,
      "team": "Caolans CTE fun House",
-     "score": 0,
-     "opp": null,
-     "oppTeam": null,
+     "score": 9,
+     "opp": 9,
+     "oppTeam": "white sleeveless vests",
      "starters": [
       {
        "p": "Kirk Cousins (QB, MIN)",
@@ -1179,7 +1183,7 @@
       },
       {
        "p": "Houston Texans (DEF, HOU)",
-       "pts": 0
+       "pts": 9
       }
      ],
      "bench": [
@@ -1200,9 +1204,9 @@
     {
      "rid": 9,
      "team": "white sleeveless vests",
-     "score": 0,
-     "opp": null,
-     "oppTeam": null,
+     "score": 7.4,
+     "opp": 8,
+     "oppTeam": "Caolans CTE fun House",
      "starters": [
       {
        "p": "Cam Ward (QB, TEN)",
@@ -1218,7 +1222,7 @@
       },
       {
        "p": "DeVonta Smith (WR, PHI)",
-       "pts": 0
+       "pts": 7.4
       },
       {
        "p": "Christian Watson (WR, GB)",
@@ -1229,7 +1233,7 @@
        "pts": 0
       },
       {
-       "p": "DJ Moore (WR, BUF)",
+       "p": "Rhamondre Stevenson (RB, NE)",
        "pts": 0
       },
       {
@@ -1243,15 +1247,15 @@
      ],
      "bench": [
       {
+       "p": "C.J. Stroud (QB, HOU)",
+       "pts": 14.06
+      },
+      {
        "p": "Jalen Coker (WR, CAR)",
        "pts": 0
       },
       {
-       "p": "Quinshon Judkins (RB, CLE)",
-       "pts": 0
-      },
-      {
-       "p": "Jacory Croskey-Merritt (RB, WAS)",
+       "p": "Elic Ayomanor (WR, TEN)",
        "pts": 0
       }
      ]
@@ -1260,8 +1264,8 @@
      "rid": 10,
      "team": "Aaron Hernandez",
      "score": 0,
-     "opp": null,
-     "oppTeam": null,
+     "opp": 5,
+     "oppTeam": "Prison FC",
      "starters": [
       {
        "p": "Josh Allen (QB, BUF)",
@@ -1318,12 +1322,6 @@
    ],
    "nfl": [
     {
-     "game": "HOU 0 at PHI 0",
-     "start": "2026-12-25T01:15Z",
-     "final": false,
-     "status": "Scheduled"
-    },
-    {
      "game": "GB 0 at CHI 0",
      "start": "2026-12-25T18:00Z",
      "final": false,
@@ -1340,6 +1338,12 @@
      "start": "2026-12-26T01:15Z",
      "final": false,
      "status": "Scheduled"
+    },
+    {
+     "game": "HOU 17 at PHI 13",
+     "start": "2026-12-25T01:15Z",
+     "final": true,
+     "status": "Final"
     },
     {
      "game": "CIN 0 at IND 0",
@@ -1417,7 +1421,6 @@
   }
  },
  "recentFinals": [
-  "DET 27 at MIN 24",
-  "NE 23 at KC 20"
+  "HOU 17 at PHI 13"
  ]
 }
