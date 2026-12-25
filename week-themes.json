@@ -1687,7 +1687,7 @@
   "16": {
    "name": "Cacace Keeps the Belt",
    "made": "2026-12-21",
-   "title": "{top} keeps the belt on {topScore}; {low} throws in the towel at {lowScore}",
+   "title": "Houston win it late in the Philly rain; {top} keeps the belt, {low} down at {lowScore}",
    "palette": {
     "a": "#0d3d26",
     "b": "#14532f",
@@ -1731,12 +1731,12 @@
      "low": [
       "Out cold in the first round",
       "Threw in the towel before the bell, ya gobshite",
-      "Not even on the undercard"
+      "Seventeen punts in the rain and not one of them landed"
      ],
      "nap": [
       "The knockout punch never left the corner",
       "Left the heavy hitters on the stool, ya muppet",
-      "Best fighters on the bench, a sparring partner in the ring. Shite."
+      "The match-winner sat in the corner in a dry tracksuit. Shite."
      ],
      "ghost": [
       "Sent a fighter out who never threw a punch",
@@ -1745,12 +1745,12 @@
      ],
      "close": [
       "Won it on a split decision, scraped and bleeding",
-      "One judge away from disaster, ya chancer",
-      "Survived like Denver in another one-score game"
+      "Snatched it in the last minute, like Houston in the Philly rain",
+      "One judge away from disaster, ya chancer"
      ],
      "heart": [
       "Went the distance and lost on points",
-      "Lost on the scorecards by a single round. Ah here.",
+      "Ahead going into the last minute and still lost. Very Philly. Ah here.",
       "Dropped the last round and the whole fight with it"
      ],
      "blow": [
@@ -1761,12 +1761,12 @@
      "robbed": [
       "Landed more punches and still lost. Life’s a bastard.",
       "Did enough to win any other fight on the card",
-      "Big performance, wrong judges"
+      "Outgained the other corner and lost anyway. Ask the Eagles."
      ],
      "thief": [
       "Hometown judges, ya chancer",
       "Nicked it on points without landing a clean shot",
-      "Got the decision and the boos"
+      "Outpunched all night and still got the decision, Houston style"
      ],
      "carried": [
       "One fighter in the ring, eight cornermen watching",
@@ -1790,22 +1790,22 @@
      ],
      "low": [
       "Out on the stool",
-      "Towel thrown in early",
+      "Seventeen punts, none landed",
       "Flattened, ya gobshite"
      ],
      "close": [
       "Down to the judges’ scorecards",
-      "Another one-score game, Denver style",
+      "Settled in the last minute, Houston style",
       "Won by a round, ya chancer"
      ],
      "self": [
       "The knockout punches were on the bench. Shite corner work.",
-      "Better fighters sat in the corner the whole fight.",
+      "The match-winner sat in the corner in a dry tracksuit.",
       "Threw the fight from the lineup screen."
      ],
      "bench": [
       "points left on the stool",
-      "points still in the dressing room",
+      "points sheltering from the rain at ringside",
       "points watching from ringside, ya muppet"
      ]
     },
@@ -1818,7 +1818,7 @@
      "close": [
       "Going to the scorecards.",
       "One-score game, Broncos style.",
-      "Too close to call, judges sweating."
+      "Needs a last-minute drive, Texans style."
      ],
      "blow": [
       "Taking a standing count.",
@@ -1832,7 +1832,7 @@
      ],
      "bust": [
       "Out cold on the canvas.",
-      "Swinging at fresh air.",
+      "Off the upright and wide right.",
       "Hasn’t thrown a punch, ya bellend."
      ]
     }
