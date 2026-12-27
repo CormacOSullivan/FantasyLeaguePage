@@ -1,5 +1,5 @@
 {
- "made": "2026-12-26T05:30:56.722Z",
+ "made": "2026-12-27T05:31:30.712Z",
  "season": 2026,
  "sleeperWeek": 16,
  "doneWeek": 15,
@@ -761,7 +761,7 @@
        "pts": 0
       },
       {
-       "p": "Chase Brown (RB, CIN)",
+       "p": "Rico Dowdle (RB, PIT)",
        "pts": 0
       },
       {
@@ -783,15 +783,15 @@
        "pts": 13.2
       },
       {
-       "p": "Gunnar Helm (TE, TEN)",
-       "pts": 0
+       "p": "Stefon Diggs (WR, WAS)",
+       "pts": 1.7
       }
      ]
     },
     {
      "rid": 2,
      "team": "Burrows Before Hoes",
-     "score": 6,
+     "score": 27.1,
      "opp": 3,
      "oppTeam": "Cement Nixer",
      "starters": [
@@ -817,7 +817,7 @@
       },
       {
        "p": "Mike Gesicki (TE, CIN)",
-       "pts": 0
+       "pts": 8.1
       },
       {
        "p": "Keenan Allen (WR, SF)",
@@ -825,7 +825,7 @@
       },
       {
        "p": "Evan McPherson (K, CIN)",
-       "pts": 0
+       "pts": 13
       },
       {
        "p": "Green Bay Packers (DEF, GB)",
@@ -838,19 +838,19 @@
        "pts": 23.3
       },
       {
-       "p": "Matthew Stafford (QB, LAR)",
-       "pts": 5.64
+       "p": "Tyler Warren (TE, IND)",
+       "pts": 21.3
       },
       {
-       "p": "Bucky Irving (RB, TB)",
-       "pts": 0
+       "p": "Matthew Stafford (QB, LAR)",
+       "pts": 5.64
       }
      ]
     },
     {
      "rid": 3,
      "team": "Cement Nixer",
-     "score": 75.9,
+     "score": 82.9,
      "opp": 2,
      "oppTeam": "Burrows Before Hoes",
      "starters": [
@@ -888,7 +888,7 @@
       },
       {
        "p": "Minnesota Vikings (DEF, MIN)",
-       "pts": 0
+       "pts": 7
       }
      ],
      "bench": [
@@ -909,13 +909,13 @@
     {
      "rid": 4,
      "team": "Purple Gatorade 5:1",
-     "score": 12.3,
+     "score": 33.78,
      "opp": 6,
      "oppTeam": "Flops and Robbers",
      "starters": [
       {
        "p": "Joe Burrow (QB, CIN)",
-       "pts": 0
+       "pts": 21.48
       },
       {
        "p": "Christian McCaffrey (RB, SF)",
@@ -956,19 +956,19 @@
        "pts": 17.2
       },
       {
-       "p": "Ryan Flournoy (WR, DAL)",
-       "pts": 0
+       "p": "Aaron Jones Sr. (RB, MIN)",
+       "pts": 12.5
       },
       {
-       "p": "Malachi Fields (WR, NYG)",
-       "pts": 0
+       "p": "Jordan Addison (WR, MIN)",
+       "pts": 7.2
       }
      ]
     },
     {
      "rid": 5,
      "team": "Prison FC",
-     "score": 32,
+     "score": 39.3,
      "opp": 10,
      "oppTeam": "Aaron Hernandez",
      "starters": [
@@ -990,14 +990,14 @@
       },
       {
        "p": "Tee Higgins (WR, CIN)",
-       "pts": 0
+       "pts": 7.3
       },
       {
        "p": "Harold Fannin Jr. (TE, CLE)",
        "pts": 0
       },
       {
-       "p": "Ladd McConkey (WR, LAC)",
+       "p": "Jameson Williams (WR, DET)",
        "pts": 0
       },
       {
@@ -1012,22 +1012,22 @@
      "bench": [
       {
        "p": "Jayden Daniels (QB, WAS)",
-       "pts": 0
+       "pts": 13.42
+      },
+      {
+       "p": "T.J. Hockenson (TE, MIN)",
+       "pts": 9.4
       },
       {
        "p": "Will Reichard (K, MIN)",
-       "pts": 0
-      },
-      {
-       "p": "Emmett Johnson (RB, KC)",
-       "pts": 0
+       "pts": 6
       }
      ]
     },
     {
      "rid": 6,
      "team": "Flops and Robbers",
-     "score": 10.8,
+     "score": 22.7,
      "opp": 4,
      "oppTeam": "Purple Gatorade 5:1",
      "starters": [
@@ -1045,7 +1045,7 @@
       },
       {
        "p": "Justin Jefferson (WR, MIN)",
-       "pts": 0
+       "pts": 11.9
       },
       {
        "p": "Parker Washington (WR, JAX)",
@@ -1070,15 +1070,15 @@
      ],
      "bench": [
       {
+       "p": "Jordan Mason (RB, MIN)",
+       "pts": 8.5
+      },
+      {
        "p": "Luther Burden III (WR, CHI)",
        "pts": 5.2
       },
       {
        "p": "Carnell Tate (WR, TEN)",
-       "pts": 0
-      },
-      {
-       "p": "Tommy Tremble (TE, CAR)",
        "pts": 0
       }
      ]
@@ -1129,23 +1129,23 @@
      ],
      "bench": [
       {
+       "p": "Samaje Perine (RB, CIN)",
+       "pts": 31.6
+      },
+      {
        "p": "Woody Marks (RB, HOU)",
        "pts": 9.9
       },
       {
        "p": "Jaylen Waddle (WR, DEN)",
        "pts": 9.9
-      },
-      {
-       "p": "Adonai Mitchell (WR, NYJ)",
-       "pts": 0
       }
      ]
     },
     {
      "rid": 8,
      "team": "Caolans CTE fun House",
-     "score": 24.5,
+     "score": 38,
      "opp": 9,
      "oppTeam": "white sleeveless vests",
      "starters": [
@@ -1155,7 +1155,7 @@
       },
       {
        "p": "Jonathan Taylor (RB, IND)",
-       "pts": 0
+       "pts": 13.5
       },
       {
        "p": "Blake Corum (RB, LAR)",
@@ -1188,15 +1188,15 @@
      ],
      "bench": [
       {
+       "p": "Kirk Cousins (QB, MIN)",
+       "pts": 14.34
+      },
+      {
        "p": "Kyren Williams (RB, LAR)",
        "pts": 10.6
       },
       {
        "p": "Michael Wilson (WR, ARI)",
-       "pts": 0
-      },
-      {
-       "p": "Kirk Cousins (QB, MIN)",
        "pts": 0
       }
      ]
@@ -1247,23 +1247,23 @@
      ],
      "bench": [
       {
+       "p": "Jacory Croskey-Merritt (RB, WAS)",
+       "pts": 21.2
+      },
+      {
        "p": "C.J. Stroud (QB, HOU)",
        "pts": 14.06
       },
       {
        "p": "DJ Moore (WR, BUF)",
        "pts": 14
-      },
-      {
-       "p": "Jalen Coker (WR, CAR)",
-       "pts": 0
       }
      ]
     },
     {
      "rid": 10,
      "team": "Aaron Hernandez",
-     "score": 26.14,
+     "score": 40.14,
      "opp": 5,
      "oppTeam": "Prison FC",
      "starters": [
@@ -1285,7 +1285,7 @@
       },
       {
        "p": "Ja'Marr Chase (WR, CIN)",
-       "pts": 0
+       "pts": 14
       },
       {
        "p": "George Kittle (TE, SF)",
@@ -1306,57 +1306,21 @@
      ],
      "bench": [
       {
+       "p": "Washington Commanders (DEF, WAS)",
+       "pts": 12
+      },
+      {
        "p": "Drew Stevens (K, WAS)",
        "pts": 0
       },
       {
        "p": "Mike Evans (WR, SF)",
        "pts": 0
-      },
-      {
-       "p": "Dak Prescott (QB, DAL)",
-       "pts": 0
       }
      ]
     }
    ],
    "nfl": [
-    {
-     "game": "CIN 0 at IND 0",
-     "start": "2026-12-26T21:30Z",
-     "final": false,
-     "status": "Scheduled"
-    },
-    {
-     "game": "WSH 0 at MIN 0",
-     "start": "2026-12-27T01:00Z",
-     "final": false,
-     "status": "Scheduled"
-    },
-    {
-     "game": "HOU 17 at PHI 13",
-     "start": "2026-12-25T01:15Z",
-     "final": true,
-     "status": "Final"
-    },
-    {
-     "game": "GB 19 at CHI 21",
-     "start": "2026-12-25T18:00Z",
-     "final": true,
-     "status": "Final"
-    },
-    {
-     "game": "BUF 24 at DEN 20",
-     "start": "2026-12-25T21:30Z",
-     "final": true,
-     "status": "Final"
-    },
-    {
-     "game": "LAR 13 at SEA 20",
-     "start": "2026-12-26T01:15Z",
-     "final": true,
-     "status": "Final"
-    },
     {
      "game": "TB 0 at ATL 0",
      "start": "2026-12-27T18:00Z",
@@ -1412,6 +1376,42 @@
      "status": "Scheduled"
     },
     {
+     "game": "HOU 17 at PHI 13",
+     "start": "2026-12-25T01:15Z",
+     "final": true,
+     "status": "Final"
+    },
+    {
+     "game": "GB 19 at CHI 21",
+     "start": "2026-12-25T18:00Z",
+     "final": true,
+     "status": "Final"
+    },
+    {
+     "game": "BUF 24 at DEN 20",
+     "start": "2026-12-25T21:30Z",
+     "final": true,
+     "status": "Final"
+    },
+    {
+     "game": "LAR 13 at SEA 20",
+     "start": "2026-12-26T01:15Z",
+     "final": true,
+     "status": "Final"
+    },
+    {
+     "game": "CIN 41 at IND 23",
+     "start": "2026-12-26T21:30Z",
+     "final": true,
+     "status": "Final"
+    },
+    {
+     "game": "WSH 17 at MIN 10",
+     "start": "2026-12-27T01:00Z",
+     "final": true,
+     "status": "Final"
+    },
+    {
      "game": "NYG 0 at DET 0",
      "start": "2026-12-29T01:15Z",
      "final": false,
@@ -1421,9 +1421,10 @@
   }
  },
  "recentFinals": [
-  "HOU 17 at PHI 13",
   "GB 19 at CHI 21",
   "BUF 24 at DEN 20",
-  "LAR 13 at SEA 20"
+  "LAR 13 at SEA 20",
+  "CIN 41 at IND 23",
+  "WSH 17 at MIN 10"
  ]
 }
