@@ -1687,7 +1687,7 @@
   "16": {
    "name": "Cacace Keeps the Belt",
    "made": "2026-12-21",
-   "title": "Allen’s late haymaker floors Denver; {top} leads on {topScore}, {low} down at {lowScore}",
+   "title": "Bengals floor Colts with five takeaways; {top} leads on {topScore}, {low} at {lowScore}",
    "palette": {
     "a": "#0d3d26",
     "b": "#14532f",
@@ -1726,17 +1726,17 @@
      "top": [
       "Twelve rounds, unanimous decision, belt stays home",
       "Points win in Belfast, ya smug bastard. Hold the belt up for the cameras.",
-      "Saved the haymaker for the last round, Allen-to-Moore style"
+      "Put the whole card on the canvas, Bengals-in-Indy style"
      ],
      "low": [
       "Out cold in the first round",
       "Threw in the towel before the bell, ya gobshite",
-      "Spent Christmas flat on the canvas while everyone else opened presents"
+      "Five turnovers in Indy looked tidier than this lineup"
      ],
      "nap": [
       "The knockout punch never left the corner",
       "Left the heavy hitters on the stool, ya muppet",
-      "The Christmas hero watched the whole fight from the corner. Shite."
+      "The Stephen’s Day hero watched the whole fight from the corner. Shite."
      ],
      "ghost": [
       "Sent a fighter out who never threw a punch",
@@ -1745,23 +1745,23 @@
      ],
      "close": [
       "Won it on a split decision, scraped and bleeding",
-      "Swatted the two-point try and smothered the onside kick, Bears style",
+      "Won on a tipped ball off two pairs of hands, Commanders style",
       "One judge away from disaster, ya chancer"
      ],
      "heart": [
       "Went the distance and lost on points",
-      "Ahead with ten minutes left and still lost. Very Denver. Ah here.",
+      "Went for it on fourth-and-one and got stuffed. Very Rams. Ah here.",
       "Dropped the last round and the whole fight with it"
      ],
      "blow": [
       "Stopped in the first, towel in the ring",
       "Battered from bell to bell, ya gobshite",
-      "Flattened before the Christmas pudding came out"
+      "Coughed it up five times and got run over, Colts style"
      ],
      "robbed": [
       "Landed more punches and still lost. Life’s a bastard.",
       "Did enough to win any other fight on the card",
-      "Three hundred passing yards and still lost. Ask Denver."
+      "Led by ten, never scored again. Ask Minnesota."
      ],
      "thief": [
       "Hometown judges, ya chancer",
@@ -1775,7 +1775,7 @@
      ],
      "brain": [
       "Perfect game plan, perfect corner, perfect lineup",
-      "Boxed clever from the opening bell",
+      "Read the game like Seattle read that fourth-down sneak",
       "Every punch picked, not one wasted on the bench"
      ],
      "wire": [
@@ -1787,26 +1787,26 @@
      "top": [
       "Belt retained",
       "Unanimous decision",
-      "Late haymaker, Bills style"
+      "Ran riot, Bengals style"
      ],
      "low": [
       "Out on the stool",
-      "Flattened before the Christmas pudding",
+      "Picked off and run over, Colts style",
       "Flattened, ya gobshite"
      ],
      "close": [
       "Down to the judges’ scorecards",
-      "Two-point try swatted, Bears style",
+      "Settled by a tipped ball, Commanders style",
       "Won by a round, ya chancer"
      ],
      "self": [
       "The knockout punches were on the bench. Shite corner work.",
-      "The Christmas hero sat in the corner in a dry tracksuit.",
+      "The Stephen’s Day hero sat in the corner in a dry tracksuit.",
       "Threw the fight from the lineup screen."
      ],
      "bench": [
       "points left on the stool",
-      "points watching the comeback from the corner",
+      "points watching the rout from the corner",
       "points watching from ringside, ya muppet"
      ]
     },
@@ -1818,22 +1818,22 @@
      ],
      "close": [
       "Going to the scorecards.",
-      "One onside kick from disaster.",
-      "Needs a late drive, Bills style."
+      "One tipped ball from disaster.",
+      "Fourth-and-one. Don’t try the sneak."
      ],
      "blow": [
       "Taking a standing count.",
-      "Getting battered round after round.",
+      "Getting run over, Colts style.",
       "Arseways from the opening bell."
      ],
      "boom": [
       "Landed the knockout punch.",
-      "A deep post for the knockout, Moore style.",
+      "Running riot, Bengals style.",
       "Main-event performance."
      ],
      "bust": [
       "Out cold on the canvas.",
-      "Coughed it up with thirty seconds left.",
+      "Threw it straight to the other corner.",
       "Hasn’t thrown a punch, ya bellend."
      ]
     }
