@@ -1687,7 +1687,7 @@
   "16": {
    "name": "Cacace Keeps the Belt",
    "made": "2026-12-21",
-   "title": "Bengals floor Colts with five takeaways; {top} leads on {topScore}, {low} at {lowScore}",
+   "title": "Jets KO the Patriots 34-0; {top} leads on {topScore}, {low} on the canvas at {lowScore}",
    "palette": {
     "a": "#0d3d26",
     "b": "#14532f",
@@ -1725,58 +1725,58 @@
     "prize": {
      "top": [
       "Twelve rounds, unanimous decision, belt stays home",
-      "Points win in Belfast, ya smug bastard. Hold the belt up for the cameras.",
-      "Put the whole card on the canvas, Bengals-in-Indy style"
+      "Shut the other corner out completely, Jets style, ya smug bastard",
+      "Hands raised in Belfast before the scorecards were even read"
      ],
      "low": [
       "Out cold in the first round",
-      "Threw in the towel before the bell, ya gobshite",
-      "Five turnovers in Indy looked tidier than this lineup"
+      "Shut out like the Patriots at MetLife, ya gobshite",
+      "Four picks and hooked for the rookie, Steelers style"
      ],
      "nap": [
       "The knockout punch never left the corner",
-      "Left the heavy hitters on the stool, ya muppet",
-      "The Stephen’s Day hero watched the whole fight from the corner. Shite."
+      "Career days watched the whole fight from the corner, ya muppet",
+      "The haymakers sat ringside in dressing gowns. Shite corner work."
      ],
      "ghost": [
       "Sent a fighter out who never threw a punch",
       "An empty corner when the bell rang, ya bellend",
-      "Zero punches landed. Zero."
+      "Zero punches landed. The Patriots know the feeling."
      ],
      "close": [
       "Won it on a split decision, scraped and bleeding",
-      "Won on a tipped ball off two pairs of hands, Commanders style",
-      "One judge away from disaster, ya chancer"
+      "A tipped pass, a late kick, a win. Chargers style, ya chancer.",
+      "One judge away from disaster"
      ],
      "heart": [
       "Went the distance and lost on points",
-      "Went for it on fourth-and-one and got stuffed. Very Rams. Ah here.",
-      "Dropped the last round and the whole fight with it"
+      "Led late, then a short kick at the death did it. Very Miami. Ah here.",
+      "Dropped the last round and the whole fight with it, ya bellend"
      ],
      "blow": [
       "Stopped in the first, towel in the ring",
-      "Battered from bell to bell, ya gobshite",
-      "Coughed it up five times and got run over, Colts style"
+      "Thirty-two first downs to five. Somebody stop the fight.",
+      "Battered from bell to bell, ya gobshite"
      ],
      "robbed": [
       "Landed more punches and still lost. Life’s a bastard.",
       "Did enough to win any other fight on the card",
-      "Led by ten, never scored again. Ask Minnesota."
+      "Forced overtime with a fumble return and still lost it. Ask Cleveland."
      ],
      "thief": [
       "Hometown judges, ya chancer",
       "Nicked it on points without landing a clean shot",
-      "Outpunched all night and still got the decision, Houston style"
+      "Coughed it up late and still won in overtime, Ravens style"
      ],
      "carried": [
       "One fighter in the ring, eight cornermen watching",
-      "One heavyweight doing the lot, the rest doing bollocks all",
-      "Carried like a belt over the shoulder"
+      "Thirty carries on one set of shoulders, Bucs style",
+      "One heavyweight doing the lot, the rest doing bollocks all"
      ],
      "brain": [
       "Perfect game plan, perfect corner, perfect lineup",
-      "Read the game like Seattle read that fourth-down sneak",
-      "Every punch picked, not one wasted on the bench"
+      "Every punch picked, not one wasted on the bench",
+      "Picked them like Mendoza in Vegas: twenty-nine of thirty-five"
      ],
      "wire": [
       "Signed a late replacement who won the title",
@@ -1787,53 +1787,53 @@
      "top": [
       "Belt retained",
       "Unanimous decision",
-      "Ran riot, Bengals style"
+      "Thirty-two first downs to five, basically"
      ],
      "low": [
       "Out on the stool",
-      "Picked off and run over, Colts style",
+      "Shut out at MetLife, Patriots style",
       "Flattened, ya gobshite"
      ],
      "close": [
       "Down to the judges’ scorecards",
-      "Settled by a tipped ball, Commanders style",
+      "Settled by a late kick, Chargers style",
       "Won by a round, ya chancer"
      ],
      "self": [
       "The knockout punches were on the bench. Shite corner work.",
-      "The Stephen’s Day hero sat in the corner in a dry tracksuit.",
+      "Career days sat in the corner in dry tracksuits.",
       "Threw the fight from the lineup screen."
      ],
      "bench": [
       "points left on the stool",
-      "points watching the rout from the corner",
+      "points stuffed at the one-yard line, 49ers style",
       "points watching from ringside, ya muppet"
      ]
     },
     "live": {
      "lead": [
       "Ahead on all three cards.",
-      "Cruising to a unanimous decision.",
+      "Up big. Jets-at-MetLife big.",
       "Miles ahead on the cards. Don’t bollocks it."
      ],
      "close": [
       "Going to the scorecards.",
-      "One tipped ball from disaster.",
-      "Fourth-and-one. Don’t try the sneak."
+      "Monday night in Detroit decides it.",
+      "Needs a late kick, Chargers style."
      ],
      "blow": [
       "Taking a standing count.",
-      "Getting run over, Colts style.",
+      "Getting the Patriots-at-MetLife treatment.",
       "Arseways from the opening bell."
      ],
      "boom": [
       "Landed the knockout punch.",
-      "Running riot, Bengals style.",
+      "Going off like Caleb Douglas in Miami.",
       "Main-event performance."
      ],
      "bust": [
       "Out cold on the canvas.",
-      "Threw it straight to the other corner.",
+      "Stuffed at the one, 49ers style.",
       "Hasn’t thrown a punch, ya bellend."
      ]
     }
