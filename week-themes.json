@@ -1687,7 +1687,7 @@
   "16": {
    "name": "Cacace Keeps the Belt",
    "made": "2026-12-21",
-   "title": "Jets KO the Patriots 34-0; {top} leads on {topScore}, {low} on the canvas at {lowScore}",
+   "title": "Jaguars survive the late Dallas flurry; {top} leads on {topScore}, {low} at {lowScore}",
    "palette": {
     "a": "#0d3d26",
     "b": "#14532f",
@@ -1726,16 +1726,16 @@
      "top": [
       "Twelve rounds, unanimous decision, belt stays home",
       "Shut the other corner out completely, Jets style, ya smug bastard",
-      "Hands raised in Belfast before the scorecards were even read"
+      "Landed bombs from fifty yards out all night, like Cam Little in Dallas"
      ],
      "low": [
       "Out cold in the first round",
       "Shut out like the Patriots at MetLife, ya gobshite",
-      "Four picks and hooked for the rookie, Steelers style"
+      "Picked off twice and flagged a dozen times. Very Dallas."
      ],
      "nap": [
       "The knockout punch never left the corner",
-      "Career days watched the whole fight from the corner, ya muppet",
+      "Jumped offside on the lineup screen four times, Dallas style, ya muppet",
       "The haymakers sat ringside in dressing gowns. Shite corner work."
      ],
      "ghost": [
@@ -1745,12 +1745,12 @@
      ],
      "close": [
       "Won it on a split decision, scraped and bleeding",
-      "A tipped pass, a late kick, a win. Chargers style, ya chancer.",
+      "Held on at the death with a fourth-down swat, Jaguars style, ya chancer",
       "One judge away from disaster"
      ],
      "heart": [
       "Went the distance and lost on points",
-      "Led late, then a short kick at the death did it. Very Miami. Ah here.",
+      "Drove it to the ten and came up short on fourth down. Very Dallas. Ah here.",
       "Dropped the last round and the whole fight with it, ya bellend"
      ],
      "blow": [
@@ -1761,16 +1761,16 @@
      "robbed": [
       "Landed more punches and still lost. Life’s a bastard.",
       "Did enough to win any other fight on the card",
-      "Forced overtime with a fumble return and still lost it. Ask Cleveland."
+      "Outgained the other corner by fifty-odd yards and lost anyway. Ask Dallas."
      ],
      "thief": [
       "Hometown judges, ya chancer",
       "Nicked it on points without landing a clean shot",
-      "Coughed it up late and still won in overtime, Ravens style"
+      "Threw for barely a hundred and forty yards and won anyway, Jaguars style"
      ],
      "carried": [
       "One fighter in the ring, eight cornermen watching",
-      "Thirty carries on one set of shoulders, Bucs style",
+      "Ten catches, two scores, one fighter doing the lot, Pickens style",
       "One heavyweight doing the lot, the rest doing bollocks all"
      ],
      "brain": [
@@ -1787,26 +1787,26 @@
      "top": [
       "Belt retained",
       "Unanimous decision",
-      "Thirty-two first downs to five, basically"
+      "Two scores before the halftime bell, Pickens style"
      ],
      "low": [
       "Out on the stool",
       "Shut out at MetLife, Patriots style",
-      "Flattened, ya gobshite"
+      "Picked off and flagged all night, Dallas style, ya gobshite"
      ],
      "close": [
       "Down to the judges’ scorecards",
-      "Settled by a late kick, Chargers style",
+      "Settled by a fourth-down swat, Jaguars style",
       "Won by a round, ya chancer"
      ],
      "self": [
       "The knockout punches were on the bench. Shite corner work.",
       "Career days sat in the corner in dry tracksuits.",
-      "Threw the fight from the lineup screen."
+      "Jumped offside on the lineup screen, Dallas style."
      ],
      "bench": [
       "points left on the stool",
-      "points stuffed at the one-yard line, 49ers style",
+      "points flagged offside on the bench, Dallas style",
       "points watching from ringside, ya muppet"
      ]
     },
@@ -1819,7 +1819,7 @@
      "close": [
       "Going to the scorecards.",
       "Monday night in Detroit decides it.",
-      "Needs a late kick, Chargers style."
+      "Needs the kicker to do a Cam Little."
      ],
      "blow": [
       "Taking a standing count.",
@@ -1828,12 +1828,12 @@
      ],
      "boom": [
       "Landed the knockout punch.",
-      "Going off like Caleb Douglas in Miami.",
+      "Going off like Pickens on Sunday night.",
       "Main-event performance."
      ],
      "bust": [
       "Out cold on the canvas.",
-      "Stuffed at the one, 49ers style.",
+      "Short on fourth down, Dallas style.",
       "Hasn’t thrown a punch, ya bellend."
      ]
     }
