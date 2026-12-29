@@ -1687,7 +1687,7 @@
   "16": {
    "name": "Cacace Keeps the Belt",
    "made": "2026-12-21",
-   "title": "Jaguars survive the late Dallas flurry; {top} leads on {topScore}, {low} at {lowScore}",
+   "title": "{top} cruises into the final; the other semi goes by a hair, minus-one kicker and all",
    "palette": {
     "a": "#0d3d26",
     "b": "#14532f",
@@ -1724,90 +1724,88 @@
    "lines": {
     "prize": {
      "top": [
-      "Twelve rounds, unanimous decision, belt stays home",
-      "Shut the other corner out completely, Jets style, ya smug bastard",
-      "Landed bombs from fifty yards out all night, like Cam Little in Dallas"
+      "Unanimous decision, and a title fight booked",
+      "Garrett Wilson and Isaiah Likely threw the haymakers, ya smug bastard",
+      "Even a Giants touchdown on Monday night landed for this corner"
      ],
      "low": [
-      "Out cold in the first round",
-      "Shut out like the Patriots at MetLife, ya gobshite",
-      "Picked off twice and flagged a dozen times. Very Dallas."
+      "Lowest card of the night and still only lost on a split decision",
+      "Parker Washington threw one punch all night, ya gobshite",
+      "Out cold on the canvas with the bell about to save it"
      ],
      "nap": [
-      "The knockout punch never left the corner",
-      "Jumped offside on the lineup screen four times, Dallas style, ya muppet",
-      "The haymakers sat ringside in dressing gowns. Shite corner work."
+      "Samaje Perine landed the knockout from the dressing room, ya muppet",
+      "The heavyweight sat ringside in a dressing gown. Shite corner work.",
+      "Left the best fighter in the locker room and lost the bout"
      ],
      "ghost": [
-      "Sent a fighter out who never threw a punch",
-      "An empty corner when the bell rang, ya bellend",
-      "Zero punches landed. The Patriots know the feeling."
+      "The kicker landed a punch on their own corner",
+      "Boswell went backwards and the decision still came home, ya chancer",
+      "Sent out a fighter who scored less than nothing"
      ],
      "close": [
-      "Won it on a split decision, scraped and bleeding",
-      "Held on at the death with a fourth-down swat, Jaguars style, ya chancer",
-      "One judge away from disaster"
+      "Won a split decision by a hair off the glove",
+      "Got the nod with the kicker barely off the stool, ya chancer",
+      "One judge looked away and the belt stayed put"
      ],
      "heart": [
-      "Went the distance and lost on points",
-      "Drove it to the ten and came up short on fourth down. Very Dallas. Ah here.",
-      "Dropped the last round and the whole fight with it, ya bellend"
+      "Lost a split decision by a hair. Life’s a bastard.",
+      "One more yard from anyone, anywhere, and it was yours, ya bellend",
+      "Beaten on the cards by the width of a mouthguard"
      ],
      "blow": [
-      "Stopped in the first, towel in the ring",
-      "Thirty-two first downs to five. Somebody stop the fight.",
-      "Battered from bell to bell, ya gobshite"
+      "Outpointed in every round and stopped short of the title fight",
+      "Gibbs and Bowers swung hard and the semi went anyway, ya gobshite",
+      "Cam Little kicked eighteen points and it still wasn’t close"
      ],
      "robbed": [
-      "Landed more punches and still lost. Life’s a bastard.",
-      "Did enough to win any other fight on the card",
-      "Outgained the other corner by fifty-odd yards and lost anyway. Ask Dallas."
+      "Third-best card of the night and still sent home. Life’s a bastard.",
+      "Jeanty and Swift threw bombs, and Monday night in Detroit came up a yard short",
+      "Beaten by a team whose kicker went minus one. Ah here."
      ],
      "thief": [
-      "Hometown judges, ya chancer",
-      "Nicked it on points without landing a clean shot",
-      "Threw for barely a hundred and forty yards and won anyway, Jaguars style"
+      "Won with a card that loses most fights in this league, ya chancer",
+      "Burrow and Pollard threw the only clean punches, and the decision came home",
+      "Nicked it on points without landing much at all"
      ],
      "carried": [
       "One fighter in the ring, eight cornermen watching",
-      "Ten catches, two scores, one fighter doing the lot, Pickens style",
       "One heavyweight doing the lot, the rest doing bollocks all"
      ],
      "brain": [
       "Perfect game plan, perfect corner, perfect lineup",
-      "Every punch picked, not one wasted on the bench",
-      "Picked them like Mendoza in Vegas: twenty-nine of thirty-five"
+      "Every punch picked, not one wasted on the bench"
      ],
      "wire": [
-      "Signed a late replacement who won the title",
+      "Signed a late replacement who won the bout",
       "Picked up off the wire and put on the main event, ya chancer"
      ]
     },
     "story": {
      "top": [
-      "Belt retained",
-      "Unanimous decision",
-      "Two scores before the halftime bell, Pickens style"
+      "Title fight booked",
+      "Garrett Wilson and Isaiah Likely threw the bombs",
+      "Unanimous decision, ya smug bastard"
      ],
      "low": [
-      "Out on the stool",
-      "Shut out at MetLife, Patriots style",
-      "Picked off and flagged all night, Dallas style, ya gobshite"
+      "Out cold, and still nearly nicked it on the cards",
+      "Parker Washington threw one punch all night",
+      "Lowest card in the house, ya gobshite"
      ],
      "close": [
-      "Down to the judges’ scorecards",
-      "Settled by a fourth-down swat, Jaguars style",
-      "Won by a round, ya chancer"
+      "Split decision, settled by a hair",
+      "Decided by a single loose jab",
+      "{closeL} wants a recount, ya chancer"
      ],
      "self": [
-      "The knockout punches were on the bench. Shite corner work.",
-      "Career days sat in the corner in dry tracksuits.",
-      "Jumped offside on the lineup screen, Dallas style."
+      "Samaje Perine went off ringside in a dressing gown. Shite corner work.",
+      "The knockout punches were sitting on the bench.",
+      "Caleb Douglas and Croskey-Merritt watched from the dressing room."
      ],
      "bench": [
-      "points left on the stool",
-      "points flagged offside on the bench, Dallas style",
-      "points watching from ringside, ya muppet"
+      "points left in the dressing room",
+      "points watching from ringside, ya muppet",
+      "points in a dressing gown, Perine style"
      ]
     },
     "live": {
@@ -1835,6 +1833,160 @@
       "Out cold on the canvas.",
       "Short on fourth down, Dallas style.",
       "Hasn’t thrown a punch, ya bellend."
+     ]
+    }
+   },
+   "final": true
+  },
+  "17": {
+   "name": "Munster End the Wait",
+   "made": "2026-12-28",
+   "title": "{top} ends the wait on {topScore}; {low} gets the Leinster treatment on {lowScore}",
+   "palette": {
+    "a": "#7a0d16",
+    "b": "#9a1520",
+    "accent": "#ffc857"
+   },
+   "motifs": [
+    "football",
+    "megaphone",
+    "umbrella"
+   ],
+   "bg": [
+    "rain"
+   ],
+   "prop": "football",
+   "jersey": {
+    "N": "#c8102e",
+    "n": "#e4485a",
+    "d": "#8a0a1e",
+    "O": "#13285c",
+    "o": "#2a4a8f"
+   },
+   "news": [
+    {
+     "kind": "general",
+     "line": "Munster beat Leinster 24-7 at a sold-out Thomond Park on Sunday, their first home win over them since 2018. Some droughts do end, so there’s hope for yours.",
+     "url": "https://www.irishexaminer.com/sport/rugby/arid-41954740.html"
+    },
+    {
+     "kind": "nfl",
+     "line": "The 12-3 Lions held off the Giants 17-10 on Monday night, so Sunday’s trip to the 12-3 Bears at Soldier Field is winner-takes-all for the NFC North.",
+     "url": "https://sports.yahoo.com/nfl/articles/lions-down-giants-set-bears-044811524.html"
+    }
+   ],
+   "lines": {
+    "prize": {
+     "top": [
+      "Thomond rocking, the rivals beaten, eight years of hurt over",
+      "Three tries and the visitors kept quiet till the death, ya smug bastard",
+      "Took the lot, like whoever wins at Soldier Field on Sunday"
+     ],
+     "low": [
+      "Scoreless until the last few minutes, Leinster style",
+      "One consolation try at the death and nothing else, ya gobshite",
+      "Booed off a sold-out Thomond. The state of ya."
+     ],
+     "nap": [
+      "The match-winners sat in the stand with a hot whiskey",
+      "Kept the try-scorers on the bench all night, ya muppet",
+      "Left the replacements in the tunnel. Shite selection."
+     ],
+     "ghost": [
+      "Sent out a player who never left the tunnel",
+      "A zero on the team sheet, like Leinster for most of the night",
+      "Nobody home. Even the Thomond rain had more go in it, ya bellend."
+     ],
+     "close": [
+      "Won it with the last kick, Thomond going mental",
+      "Hung on through the final scrum, ya chancer",
+      "Survived a winner-takes-all scrap, Soldier Field style"
+     ],
+     "heart": [
+      "Held out for most of the night and lost it at the death",
+      "A converted try short of the win. Ah here.",
+      "Knocked on over the line, ya bellend"
+     ],
+     "blow": [
+      "Bullied at the breakdown and run over at Thomond",
+      "Three tries to one and booed onto the bus, ya gobshite",
+      "Walloped like a visiting pack in the Limerick rain"
+     ],
+     "robbed": [
+      "Good enough to win any derby but this one. Life’s a bastard.",
+      "Twelve wins and no division, like whoever loses in Chicago on Sunday",
+      "Good score, wrong ground, wrong night"
+     ],
+     "thief": [
+      "Won ugly in the Limerick rain, ya chancer",
+      "Nicked it with one try and a lot of shoving",
+      "Kicked for the corner and got lucky"
+     ],
+     "carried": [
+      "One forward carrying the whole pack up the field",
+      "One player doing the lot while the rest sheltered from the rain, ya muppet"
+     ],
+     "brain": [
+      "Picked the team sheet like a plan eight years in the making",
+      "Every selection right. Thomond would carry you shoulder-high."
+     ],
+     "wire": [
+      "Called up a replacement who scored the clinching try",
+      "Picked up off the wire and straight into the derby, ya chancer"
+     ]
+    },
+    "story": {
+     "top": [
+      "Eight years of hurt over",
+      "Thomond on its feet",
+      "Rivals battered, ya smug bastard"
+     ],
+     "low": [
+      "Scoreless till the death, Leinster style",
+      "Booed off at Thomond",
+      "One consolation try and bollocks all else"
+     ],
+     "close": [
+      "Settled by the last kick at Thomond",
+      "Winner-takes-all, Soldier Field style",
+      "{closeL} knocked on over the line, ya chancer"
+     ],
+     "self": [
+      "The try-scorers sat in the stand with a hot whiskey.",
+      "Left the match-winners on the bench. Shite selection.",
+      "The replacements could have won it from the tunnel."
+     ],
+     "bench": [
+      "points left in the stand",
+      "points sheltering from the Thomond rain",
+      "points sat in the tunnel, ya muppet"
+     ]
+    },
+    "live": {
+     "lead": [
+      "Thomond is rocking.",
+      "Up by three tries. Don’t bollocks it.",
+      "Cruising like the home side in the rain."
+     ],
+     "close": [
+      "Down to the last scrum.",
+      "Winner takes all, Soldier Field style.",
+      "One kick in it."
+     ],
+     "blow": [
+      "Getting the Leinster-at-Thomond treatment.",
+      "Bullied at every breakdown.",
+      "Arseways in the Limerick rain."
+     ],
+     "boom": [
+      "Running in tries from everywhere.",
+      "Thomond is on its feet for this one.",
+      "Going off like a sold-out derby."
+     ],
+     "bust": [
+      "Scoreless till the death, Leinster style.",
+      "Knocked on over the line, ya bellend.",
+      "Sheltering from the rain."
      ]
     }
    }
@@ -2404,6 +2556,148 @@
         "Straight to streaming.",
         "Walked out of the cinema.",
         "Left on the cutting room floor."
+       ]
+      }
+     }
+    },
+    "17": {
+     "name": "Biggest Christmas Day Ever",
+     "made": "2026-12-28",
+     "title": "{top} sets the Christmas record on {topScore}; {low} gets lost in the jungle on {lowScore}",
+     "palette": {
+      "a": "#0c3a20",
+      "b": "#135130",
+      "accent": "#ffad5c"
+     },
+     "motifs": [
+      "present",
+      "coin"
+     ],
+     "prop": "present",
+     "news": [
+      {
+       "kind": "general",
+       "line": "Jumanji: Open World took $25.9 million on Christmas Day, the biggest Christmas Day opening ever, breaking a record Sherlock Holmes had held since 2009.",
+       "url": "https://www.wral.com/news/ap/7b978-avengers-doomsday-fights-off-newcomers-jumanji-and-werwulf-at-the-box-office/"
+      },
+      {
+       "kind": "nfl",
+       "line": "The 12-3 Lions held off the Giants 17-10 on Monday night, so Sunday’s trip to the 12-3 Bears at Soldier Field is winner-takes-all for the NFC North.",
+       "url": "https://sports.yahoo.com/nfl/articles/lions-down-giants-set-bears-044811524.html"
+      }
+     ],
+     "lines": {
+      "prize": {
+       "top": [
+        "Biggest opening in Christmas history",
+        "A seventeen-year record smashed on the big day, ya smug bastard",
+        "Took the lot, like whoever wins at Soldier Field on Sunday"
+       ],
+       "low": [
+        "Lost in the jungle before the opening credits",
+        "Straight to the bargain bin, ya gobshite",
+        "Empty cinema on Christmas Day. The state of ya."
+       ],
+       "nap": [
+        "The blockbusters stayed in the projection booth",
+        "Left the big stars on the poster and played the extras, ya muppet",
+        "Benched the box office draw. Shite casting."
+       ],
+       "ghost": [
+        "A seat sold to nobody",
+        "Started a player who never got past the trailer, ya bellend",
+        "Zero. Not even a cameo."
+       ],
+       "close": [
+        "Escaped the jungle with one roll of the dice left",
+        "Won it in the closing credits, ya chancer",
+        "Survived a winner-takes-all scrap, Soldier Field style"
+       ],
+       "heart": [
+        "One roll short of getting out of the game",
+        "Second at the box office by a whisker. Ah here.",
+        "Cut in the final edit, ya bellend"
+       ],
+       "blow": [
+        "Swallowed whole by the jungle",
+        "Flopped harder than a Christmas turkey sequel, ya gobshite",
+        "Panned by every critic going"
+       ],
+       "robbed": [
+        "A record opening, and still beaten at the box office. Life’s a bastard.",
+        "Good enough to top any other weekend",
+        "Twelve wins and no division, like whoever loses in Chicago on Sunday"
+       ],
+       "thief": [
+        "Snuck in on a cheap ticket, ya chancer",
+        "Won the weekend with a straight-to-video lineup",
+        "Fraud alert at the box office"
+       ],
+       "carried": [
+        "One star selling every ticket in the place",
+        "One headliner and a cast of extras doing bollocks all"
+       ],
+       "brain": [
+        "Cast it perfectly, top to bottom",
+        "Every pick a blockbuster. The studio wants a sequel."
+       ],
+       "wire": [
+        "Plucked an unknown off the street and made a star",
+        "Found a hit in the bargain bin, ya chancer"
+       ]
+      },
+      "story": {
+       "top": [
+        "A record Christmas Day",
+        "Biggest opening in history",
+        "Box office smash, ya smug bastard"
+       ],
+       "low": [
+        "Lost in the jungle",
+        "Straight to the bargain bin",
+        "An empty cinema, ya gobshite"
+       ],
+       "close": [
+        "Decided by the last roll of the dice",
+        "Winner-takes-all, Soldier Field style",
+        "{closeL} got cut in the final edit"
+       ],
+       "self": [
+        "The blockbusters sat in the projection booth.",
+        "Left the stars on the poster. Shite casting.",
+        "A record opening was sitting on the bench."
+       ],
+       "bench": [
+        "points left in the projection booth",
+        "points still stuck in the jungle",
+        "points on the cutting room floor, ya muppet"
+       ]
+      },
+      "live": {
+       "lead": [
+        "Record opening in progress.",
+        "Selling out every screen. Don’t bollocks it.",
+        "Top of the box office."
+       ],
+       "close": [
+        "Down to the last roll of the dice.",
+        "Winner takes all, Soldier Field style.",
+        "Neck and neck at the box office."
+       ],
+       "blow": [
+        "Being eaten alive in the jungle.",
+        "Flopping on opening day.",
+        "Arseways from the opening credits."
+       ],
+       "boom": [
+        "Breaking Christmas records.",
+        "Blockbuster performance.",
+        "Selling out the whole cinema."
+       ],
+       "bust": [
+        "Lost in the jungle.",
+        "Straight to the bargain bin.",
+        "Empty seats everywhere, ya muppet."
        ]
       }
      }
@@ -2996,6 +3290,152 @@
        ]
       }
      }
+    },
+    "17": {
+     "name": "Munster End the Wait",
+     "made": "2026-12-28",
+     "title": "{top} ends the wait on {topScore}; {low} gets the Leinster treatment on {lowScore}",
+     "palette": {
+      "a": "#7a0d16",
+      "b": "#9a1520",
+      "accent": "#ffc857"
+     },
+     "motifs": [
+      "football",
+      "megaphone",
+      "umbrella"
+     ],
+     "bg": [
+      "rain"
+     ],
+     "prop": "football",
+     "news": [
+      {
+       "kind": "general",
+       "line": "Munster beat Leinster 24-7 at a sold-out Thomond Park on Sunday, their first home win over them since 2018. Some droughts do end, so there’s hope for yours.",
+       "url": "https://www.irishexaminer.com/sport/rugby/arid-41954740.html"
+      },
+      {
+       "kind": "nfl",
+       "line": "The 12-3 Lions held off the Giants 17-10 on Monday night, so Sunday’s trip to the 12-3 Bears at Soldier Field is winner-takes-all for the NFC North.",
+       "url": "https://sports.yahoo.com/nfl/articles/lions-down-giants-set-bears-044811524.html"
+      }
+     ],
+     "lines": {
+      "prize": {
+       "top": [
+        "Thomond rocking, the rivals beaten, eight years of hurt over",
+        "Three tries and the visitors kept quiet till the death, ya smug bastard",
+        "Took the lot, like whoever wins at Soldier Field on Sunday"
+       ],
+       "low": [
+        "Scoreless until the last few minutes, Leinster style",
+        "One consolation try at the death and nothing else, ya gobshite",
+        "Booed off a sold-out Thomond. The state of ya."
+       ],
+       "nap": [
+        "The match-winners sat in the stand with a hot whiskey",
+        "Kept the try-scorers on the bench all night, ya muppet",
+        "Left the replacements in the tunnel. Shite selection."
+       ],
+       "ghost": [
+        "Sent out a player who never left the tunnel",
+        "A zero on the team sheet, like Leinster for most of the night",
+        "Nobody home. Even the Thomond rain had more go in it, ya bellend."
+       ],
+       "close": [
+        "Won it with the last kick, Thomond going mental",
+        "Hung on through the final scrum, ya chancer",
+        "Survived a winner-takes-all scrap, Soldier Field style"
+       ],
+       "heart": [
+        "Held out for most of the night and lost it at the death",
+        "A converted try short of the win. Ah here.",
+        "Knocked on over the line, ya bellend"
+       ],
+       "blow": [
+        "Bullied at the breakdown and run over at Thomond",
+        "Three tries to one and booed onto the bus, ya gobshite",
+        "Walloped like a visiting pack in the Limerick rain"
+       ],
+       "robbed": [
+        "Good enough to win any derby but this one. Life’s a bastard.",
+        "Twelve wins and no division, like whoever loses in Chicago on Sunday",
+        "Good score, wrong ground, wrong night"
+       ],
+       "thief": [
+        "Won ugly in the Limerick rain, ya chancer",
+        "Nicked it with one try and a lot of shoving",
+        "Kicked for the corner and got lucky"
+       ],
+       "carried": [
+        "One forward carrying the whole pack up the field",
+        "One player doing the lot while the rest sheltered from the rain, ya muppet"
+       ],
+       "brain": [
+        "Picked the team sheet like a plan eight years in the making",
+        "Every selection right. Thomond would carry you shoulder-high."
+       ],
+       "wire": [
+        "Called up a replacement who scored the clinching try",
+        "Picked up off the wire and straight into the derby, ya chancer"
+       ]
+      },
+      "story": {
+       "top": [
+        "Eight years of hurt over",
+        "Thomond on its feet",
+        "Rivals battered, ya smug bastard"
+       ],
+       "low": [
+        "Scoreless till the death, Leinster style",
+        "Booed off at Thomond",
+        "One consolation try and bollocks all else"
+       ],
+       "close": [
+        "Settled by the last kick at Thomond",
+        "Winner-takes-all, Soldier Field style",
+        "{closeL} knocked on over the line, ya chancer"
+       ],
+       "self": [
+        "The try-scorers sat in the stand with a hot whiskey.",
+        "Left the match-winners on the bench. Shite selection.",
+        "The replacements could have won it from the tunnel."
+       ],
+       "bench": [
+        "points left in the stand",
+        "points sheltering from the Thomond rain",
+        "points sat in the tunnel, ya muppet"
+       ]
+      },
+      "live": {
+       "lead": [
+        "Thomond is rocking.",
+        "Up by three tries. Don’t bollocks it.",
+        "Cruising like the home side in the rain."
+       ],
+       "close": [
+        "Down to the last scrum.",
+        "Winner takes all, Soldier Field style.",
+        "One kick in it."
+       ],
+       "blow": [
+        "Getting the Leinster-at-Thomond treatment.",
+        "Bullied at every breakdown.",
+        "Arseways in the Limerick rain."
+       ],
+       "boom": [
+        "Running in tries from everywhere.",
+        "Thomond is on its feet for this one.",
+        "Going off like a sold-out derby."
+       ],
+       "bust": [
+        "Scoreless till the death, Leinster style.",
+        "Knocked on over the line, ya bellend.",
+        "Sheltering from the rain."
+       ]
+      }
+     }
     }
    },
    "uk": {
@@ -3565,6 +4005,149 @@
        ]
       }
      }
+    },
+    "17": {
+     "name": "Greaves Makes Ally Pally History",
+     "made": "2026-12-28",
+     "title": "{top} makes Ally Pally history on {topScore}; {low} busts out on {lowScore}",
+     "palette": {
+      "a": "#06393f",
+      "b": "#0a4f57",
+      "accent": "#ffd166"
+     },
+     "motifs": [
+      "pint",
+      "mic",
+      "firework"
+     ],
+     "prop": "mic",
+     "news": [
+      {
+       "kind": "general",
+       "line": "Beau Greaves beat Jack Drayton 4-2 at Ally Pally to become the first woman to reach the last 16 of the World Darts Championship, with Rob Cross up next.",
+       "url": "https://www.skysports.com/darts/news/12288/13627845/world-darts-championship-beau-greaves-continues-historic-run-and-becomes-first-woman-to-reach-fourth-round-at-alexandra-palace"
+      },
+      {
+       "kind": "nfl",
+       "line": "The 12-3 Lions held off the Giants 17-10 on Monday night, so Sunday’s trip to the 12-3 Bears at Soldier Field is winner-takes-all for the NFC North.",
+       "url": "https://sports.yahoo.com/nfl/articles/lions-down-giants-set-bears-044811524.html"
+      }
+     ],
+     "lines": {
+      "prize": {
+       "top": [
+        "History made at Ally Pally",
+        "Double top every time, ya smug bastard",
+        "Took the lot, like whoever wins at Soldier Field on Sunday"
+       ],
+       "low": [
+        "Stuck in the bed of nails all night",
+        "Couldn’t hit a double to save the set, ya gobshite",
+        "Bounced out on the walk-on. The state of ya."
+       ],
+       "nap": [
+        "The maximums were sat in the practice room",
+        "Left the best arrows in the case, ya muppet",
+        "Threw the spare set all night. Shite."
+       ],
+       "ghost": [
+        "Stepped up to the oche and never threw",
+        "Missed the board entirely, ya bellend",
+        "Zero. Not even a bed of nails."
+       ],
+       "close": [
+        "Took it in a last-leg decider",
+        "Pinned the double on the final dart, ya chancer",
+        "Survived a winner-takes-all scrap, Soldier Field style"
+       ],
+       "heart": [
+        "Missed match darts and lost the decider",
+        "One double away from the next round. Ah here.",
+        "Bust on double one, ya bellend"
+       ],
+       "blow": [
+        "Whitewashed off the stage",
+        "Battered set after set, ya gobshite",
+        "Booed off by a crowd in fancy dress"
+       ],
+       "robbed": [
+        "Averaged a hundred and still went home. Life’s a bastard.",
+        "Good enough to win any other session",
+        "Twelve wins and no division, like whoever loses in Chicago on Sunday"
+       ],
+       "thief": [
+        "Won it averaging pub league numbers, ya chancer",
+        "Scraped through on bed-of-nails darts",
+        "Fraud alert on the oche"
+       ],
+       "carried": [
+        "One player hitting every treble while the rest sank pints",
+        "One arrow doing all the work, the rest doing bollocks all"
+       ],
+       "brain": [
+        "A perfect leg. Every dart where it was meant to go.",
+        "Nine-darter of a lineup"
+       ],
+       "wire": [
+        "Came through the qualifiers and made the stage",
+        "Picked up off the wire and straight onto the oche, ya chancer"
+       ]
+      },
+      "story": {
+       "top": [
+        "History at Ally Pally",
+        "Double top, game shot",
+        "A maximum, ya smug bastard"
+       ],
+       "low": [
+        "Stuck in the bed of nails",
+        "Bounced out on the walk-on",
+        "Missed every double, ya gobshite"
+       ],
+       "close": [
+        "Settled in a last-leg decider",
+        "Winner-takes-all, Soldier Field style",
+        "{closeL} missed match darts"
+       ],
+       "self": [
+        "The maximums were still in the dart case.",
+        "Threw the spare arrows all night. Shite selection.",
+        "The match-winners sat at the bar."
+       ],
+       "bench": [
+        "points left in the practice room",
+        "points still in the dart case",
+        "points propping up the bar, ya muppet"
+       ]
+      },
+      "live": {
+       "lead": [
+        "Throwing for the match.",
+        "Two sets up. Don’t bollocks it.",
+        "The crowd are singing the name."
+       ],
+       "close": [
+        "Last-leg decider.",
+        "Winner takes all, Soldier Field style.",
+        "Down to the bull."
+       ],
+       "blow": [
+        "Getting whitewashed.",
+        "Battered set after set.",
+        "Arseways from the walk-on."
+       ],
+       "boom": [
+        "One hundred and eighty!",
+        "Treble twenty after treble twenty.",
+        "Making history on the oche."
+       ],
+       "bust": [
+        "Stuck in the bed of nails.",
+        "Bust on double one.",
+        "Missing the board, ya muppet."
+       ]
+      }
+     }
     }
    },
    "us": {
@@ -4123,6 +4706,148 @@
         "Fumbled it away.",
         "Ruled down by contact.",
         "Benched at halftime, surely."
+       ]
+      }
+     }
+    },
+    "17": {
+     "name": "Wemby Spoils the Champs’ Christmas",
+     "made": "2026-12-28",
+     "title": "{top} drops a Christmas forty on {topScore}; {low} fouls out on {lowScore}",
+     "palette": {
+      "a": "#0d1f47",
+      "b": "#15306a",
+      "accent": "#ff9a3c"
+     },
+     "motifs": [
+      "trophy",
+      "tree"
+     ],
+     "prop": "trophy",
+     "news": [
+      {
+       "kind": "general",
+       "line": "Victor Wembanyama had 41 points and 13 rebounds as the Spurs beat the champion Knicks 93-91 at Madison Square Garden on Christmas Day in the Finals rematch.",
+       "url": "https://abc7ny.com/post/wembanyama-has-41-points-13-rebounds-lead-spurs-past-knicks-christmas-nba-finals-rematch/20195885/"
+      },
+      {
+       "kind": "nfl",
+       "line": "The 12-3 Lions held off the Giants 17-10 on Monday night, so Sunday’s trip to the 12-3 Bears at Soldier Field is winner-takes-all for the NFC North.",
+       "url": "https://sports.yahoo.com/nfl/articles/lions-down-giants-set-bears-044811524.html"
+      }
+     ],
+     "lines": {
+      "prize": {
+       "top": [
+        "Forty-one on Christmas Day and the champs sent home",
+        "Dropped a forty-piece on the Garden, ya smug bastard",
+        "Took the lot, like whoever wins at Soldier Field on Sunday"
+       ],
+       "low": [
+        "Bricked every shot on Christmas Day",
+        "Fouled out before halftime, ya gobshite",
+        "Airball after airball. The state of ya."
+       ],
+       "nap": [
+        "The forty-point scorer sat on the bench in a Santa hat",
+        "Kept the closers in their warmups all night, ya muppet",
+        "The best player never checked in. Shite coaching."
+       ],
+       "ghost": [
+        "Checked in and never touched the ball",
+        "A starter who never left the tunnel, ya bellend",
+        "Zero. Not even a free throw."
+       ],
+       "close": [
+        "Iced it at the line in the final minute",
+        "Won it on free throws, ya chancer",
+        "Survived a winner-takes-all scrap, Soldier Field style"
+       ],
+       "heart": [
+        "Lost it on the last possession",
+        "One bucket short at the Garden. Ah here.",
+        "Fouled out with the game on the line, ya bellend"
+       ],
+       "blow": [
+        "Run off their own floor on Christmas Day",
+        "Blown out by halftime, ya gobshite",
+        "Garbage time from the opening tip"
+       ],
+       "robbed": [
+        "Played like champions and lost anyway. Life’s a bastard.",
+        "Good enough to win any other night of the season",
+        "Twelve wins and no division, like whoever loses in Chicago on Sunday"
+       ],
+       "thief": [
+        "Won it shooting bricks, ya chancer",
+        "Got the whistle and nicked it at the line",
+        "Fraud alert at the Garden"
+       ],
+       "carried": [
+        "One star scoring forty while the rest watched",
+        "One player doing the lot, the rest doing bollocks all"
+       ],
+       "brain": [
+        "Drew it up perfectly, every substitution right",
+        "Coach of the Year stuff, start to finish"
+       ],
+       "wire": [
+        "Signed off the waiver wire and dropped a double-double",
+        "A ten-day contract that won the game, ya chancer"
+       ]
+      },
+      "story": {
+       "top": [
+        "A Christmas forty",
+        "Champs sent home",
+        "Dropped forty on the Garden, ya smug bastard"
+       ],
+       "low": [
+        "Bricked every shot",
+        "Fouled out on Christmas Day",
+        "Airball after airball, ya gobshite"
+       ],
+       "close": [
+        "Settled at the free-throw line",
+        "Winner-takes-all, Soldier Field style",
+        "{closeL} fouled out at the worst time"
+       ],
+       "self": [
+        "The closers never got off the bench.",
+        "Left the forty-point scorer in warmups. Shite coaching.",
+        "The game-winners were watching from the bench in Santa hats."
+       ],
+       "bench": [
+        "points left in warmups",
+        "points watching from the bench in Santa hats",
+        "points that never checked in, ya muppet"
+       ]
+      },
+      "live": {
+       "lead": [
+        "Up big at the Garden.",
+        "Running away with it. Don’t bollocks it.",
+        "Already in garbage time."
+       ],
+       "close": [
+        "Down to the last possession.",
+        "Winner takes all, Soldier Field style.",
+        "It comes down to free throws."
+       ],
+       "blow": [
+        "Getting run off the floor.",
+        "Blown out by halftime.",
+        "Arseways from the opening tip."
+       ],
+       "boom": [
+        "Dropping forty on Christmas.",
+        "Can’t miss from anywhere.",
+        "Taking over the Garden."
+       ],
+       "bust": [
+        "Bricking everything.",
+        "In foul trouble.",
+        "Hasn’t touched the ball, ya muppet."
        ]
       }
      }
@@ -4694,6 +5419,152 @@
         "Missed the bus.",
         "Hit the post.",
         "Not even on the team sheet."
+       ]
+      }
+     }
+    },
+    "17": {
+     "name": "Hat Trick in Edmonton",
+     "made": "2026-12-28",
+     "title": "{top} bags the hat trick on {topScore}; {low} heads to the penalty box on {lowScore}",
+     "palette": {
+      "a": "#2a1358",
+      "b": "#3b1c79",
+      "accent": "#a8ecff"
+     },
+     "motifs": [
+      "snowflake",
+      "star",
+      "bell"
+     ],
+     "bg": [
+      "snow"
+     ],
+     "prop": "snowflake",
+     "news": [
+      {
+       "kind": "general",
+       "line": "Braeden Cootes scored a hat trick as Canada opened the World Juniors in Edmonton with a 7-3 win over Switzerland, three more goals than most lineups manage.",
+       "url": "https://www.ctvnews.ca/sports/article/cootes-nets-hat-trick-to-help-lead-canada-to-win-over-switzerland-in-world-juniors-opener/"
+      },
+      {
+       "kind": "nfl",
+       "line": "The 12-3 Lions held off the Giants 17-10 on Monday night, so Sunday’s trip to the 12-3 Bears at Soldier Field is winner-takes-all for the NFC North.",
+       "url": "https://sports.yahoo.com/nfl/articles/lions-down-giants-set-bears-044811524.html"
+      }
+     ],
+     "lines": {
+      "prize": {
+       "top": [
+        "Hat trick on home ice, and the hats came raining down",
+        "Seven goals in the opener, ya smug bastard",
+        "Took the lot, like whoever wins at Soldier Field on Sunday"
+       ],
+       "low": [
+        "Couldn’t hit the net from the crease",
+        "Shut out in front of the home crowd, ya gobshite",
+        "Pulled the goalie and still got nothing. The state of ya."
+       ],
+       "nap": [
+        "The hat-trick scorer sat in the press box",
+        "Scratched the top line and dressed the fourth, ya muppet",
+        "Left the snipers in the stands. Shite line-up."
+       ],
+       "ghost": [
+        "Took a shift and never touched the puck",
+        "An empty net where a starter should be, ya bellend",
+        "Zero shots. Zero goals. Zero."
+       ],
+       "close": [
+        "Won it in overtime with the crowd on its feet",
+        "Survived a late barrage, ya chancer",
+        "Survived a winner-takes-all scrap, Soldier Field style"
+       ],
+       "heart": [
+        "Hit the post in overtime",
+        "Lost it in the shootout. Ah here.",
+        "Pulled the goalie, hit the crossbar, ya bellend"
+       ],
+       "blow": [
+        "Buried by seven on home ice",
+        "Chased out of the rink by the second period, ya gobshite",
+        "Every shift a disaster"
+       ],
+       "robbed": [
+        "Outshot them two to one and lost. Life’s a bastard.",
+        "Played well enough to win any other night",
+        "Twelve wins and no division, like whoever loses in Chicago on Sunday"
+       ],
+       "thief": [
+        "Won it on an empty-netter, ya chancer",
+        "Stole it with a hot goalie and no shots",
+        "Fraud alert on the ice"
+       ],
+       "carried": [
+        "One player scoring three while the rest skated around",
+        "One sniper doing the lot, the rest doing bollocks all"
+       ],
+       "brain": [
+        "Every line matched perfectly, every change on time",
+        "Coached like a gold medal run"
+       ],
+       "wire": [
+        "Called up from junior and scored the winner",
+        "Picked up off the wire and straight onto the top line, ya chancer"
+       ]
+      },
+      "story": {
+       "top": [
+        "Hat trick on home ice",
+        "Hats on the ice",
+        "Seven in the opener, ya smug bastard"
+       ],
+       "low": [
+        "Couldn’t hit the net",
+        "Shut out at home",
+        "Sent to the penalty box, ya gobshite"
+       ],
+       "close": [
+        "Settled in overtime",
+        "Winner-takes-all, Soldier Field style",
+        "{closeL} hit the post in overtime"
+       ],
+       "self": [
+        "The hat-trick scorer sat in the press box.",
+        "Scratched the top line. Shite coaching.",
+        "The snipers watched from the stands with a double-double."
+       ],
+       "bench": [
+        "points left in the press box",
+        "points watching from the stands",
+        "points stuck in the penalty box, ya muppet"
+       ]
+      },
+      "live": {
+       "lead": [
+        "Up three in the third.",
+        "Cruising on home ice. Don’t bollocks it.",
+        "The hats are ready to fly."
+       ],
+       "close": [
+        "Heading for overtime.",
+        "Winner takes all, Soldier Field style.",
+        "One shot in it."
+       ],
+       "blow": [
+        "Getting buried on home ice.",
+        "Chased out of the rink.",
+        "Arseways from the opening faceoff."
+       ],
+       "boom": [
+        "Going for the hat trick.",
+        "Can’t stop scoring.",
+        "Lighting the lamp all night."
+       ],
+       "bust": [
+        "Can’t hit the net.",
+        "Stuck in the penalty box.",
+        "Hasn’t touched the puck, ya muppet."
        ]
       }
      }
