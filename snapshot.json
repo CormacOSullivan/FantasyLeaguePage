@@ -1,5 +1,5 @@
 {
- "made": "2026-12-29T13:53:46.075Z",
+ "made": "2027-01-01T05:31:21.723Z",
  "season": 2026,
  "sleeperWeek": 17,
  "doneWeek": 16,
@@ -812,15 +812,15 @@
      ],
      "bench": [
       {
+       "p": "Chase Brown (RB, CIN)",
+       "pts": 9.2
+      },
+      {
        "p": "Emanuel Wilson (RB, SEA)",
        "pts": 0
       },
       {
        "p": "RJ Harvey (RB, DEN)",
-       "pts": 0
-      },
-      {
-       "p": "Shedeur Sanders (QB, CLE)",
        "pts": 0
       }
      ]
@@ -828,7 +828,7 @@
     {
      "rid": 2,
      "team": "Burrows Before Hoes",
-     "score": 0,
+     "score": 47.2,
      "opp": null,
      "oppTeam": null,
      "starters": [
@@ -838,7 +838,7 @@
       },
       {
        "p": "Derrick Henry (RB, BAL)",
-       "pts": 0
+       "pts": 24.7
       },
       {
        "p": "Dylan Sampson (RB, CLE)",
@@ -854,7 +854,7 @@
       },
       {
        "p": "Mike Gesicki (TE, CIN)",
-       "pts": 0
+       "pts": 5.5
       },
       {
        "p": "Keenan Allen (WR, SF)",
@@ -862,7 +862,7 @@
       },
       {
        "p": "Evan McPherson (K, CIN)",
-       "pts": 0
+       "pts": 17
       },
       {
        "p": "Green Bay Packers (DEF, GB)",
@@ -946,13 +946,13 @@
     {
      "rid": 4,
      "team": "Purple Gatorade 5:1",
-     "score": 0,
+     "score": 32.6,
      "opp": null,
      "oppTeam": null,
      "starters": [
       {
        "p": "Joe Burrow (QB, CIN)",
-       "pts": 0
+       "pts": 32.6
       },
       {
        "p": "Christian McCaffrey (RB, SF)",
@@ -989,15 +989,15 @@
      ],
      "bench": [
       {
+       "p": "Zay Flowers (WR, BAL)",
+       "pts": 22.9
+      },
+      {
        "p": "Ryan Flournoy (WR, DAL)",
        "pts": 0
       },
       {
        "p": "Malachi Fields (WR, NYG)",
-       "pts": 0
-      },
-      {
-       "p": "Aaron Jones Sr. (RB, MIN)",
        "pts": 0
       }
      ]
@@ -1005,12 +1005,12 @@
     {
      "rid": 5,
      "team": "Prison FC",
-     "score": 0,
-     "opp": null,
-     "oppTeam": null,
+     "score": 17.6,
+     "opp": 9,
+     "oppTeam": "white sleeveless vests",
      "starters": [
       {
-       "p": "Jared Goff (QB, DET)",
+       "p": "Jayden Daniels (QB, WAS)",
        "pts": 0
       },
       {
@@ -1027,7 +1027,7 @@
       },
       {
        "p": "Tee Higgins (WR, CIN)",
-       "pts": 0
+       "pts": 17.6
       },
       {
        "p": "Harold Fannin Jr. (TE, CLE)",
@@ -1048,15 +1048,15 @@
      ],
      "bench": [
       {
-       "p": "Jayden Daniels (QB, WAS)",
-       "pts": 0
-      },
-      {
        "p": "Ladd McConkey (WR, LAC)",
        "pts": 0
       },
       {
        "p": "Will Reichard (K, MIN)",
+       "pts": 0
+      },
+      {
+       "p": "Emmett Johnson (RB, KC)",
        "pts": 0
       }
      ]
@@ -1077,7 +1077,7 @@
        "pts": 0
       },
       {
-       "p": "Breece Hall (RB, NYJ)",
+       "p": "Bijan Robinson (RB, ATL)",
        "pts": 0
       },
       {
@@ -1085,7 +1085,7 @@
        "pts": 0
       },
       {
-       "p": "Parker Washington (WR, JAX)",
+       "p": "Carnell Tate (WR, TEN)",
        "pts": 0
       },
       {
@@ -1111,11 +1111,11 @@
        "pts": 0
       },
       {
-       "p": "Carnell Tate (WR, TEN)",
+       "p": "Tommy Tremble (TE, CAR)",
        "pts": 0
       },
       {
-       "p": "Tommy Tremble (TE, CAR)",
+       "p": "Breece Hall (RB, NYJ)",
        "pts": 0
       }
      ]
@@ -1166,15 +1166,15 @@
      ],
      "bench": [
       {
+       "p": "Samaje Perine (RB, CIN)",
+       "pts": 6.5
+      },
+      {
        "p": "Adonai Mitchell (WR, NYJ)",
        "pts": 0
       },
       {
        "p": "Sione Vaki (RB, DET)",
-       "pts": 0
-      },
-      {
-       "p": "Woody Marks (RB, HOU)",
        "pts": 0
       }
      ]
@@ -1183,8 +1183,8 @@
      "rid": 8,
      "team": "Caolans CTE fun House",
      "score": 0,
-     "opp": null,
-     "oppTeam": null,
+     "opp": 10,
+     "oppTeam": "Aaron Hernandez",
      "starters": [
       {
        "p": "Trevor Lawrence (QB, JAX)",
@@ -1211,7 +1211,7 @@
        "pts": 0
       },
       {
-       "p": "Tyler Allgeier (RB, ARI)",
+       "p": "Audric Estime (RB, NO)",
        "pts": 0
       },
       {
@@ -1242,8 +1242,8 @@
      "rid": 9,
      "team": "white sleeveless vests",
      "score": 0,
-     "opp": null,
-     "oppTeam": null,
+     "opp": 5,
+     "oppTeam": "Prison FC",
      "starters": [
       {
        "p": "Cam Ward (QB, TEN)",
@@ -1258,7 +1258,7 @@
        "pts": 0
       },
       {
-       "p": "DeVonta Smith (WR, PHI)",
+       "p": "DJ Moore (WR, BUF)",
        "pts": 0
       },
       {
@@ -1270,7 +1270,7 @@
        "pts": 0
       },
       {
-       "p": "Rhamondre Stevenson (RB, NE)",
+       "p": "Antonio Williams (WR, WAS)",
        "pts": 0
       },
       {
@@ -1284,15 +1284,15 @@
      ],
      "bench": [
       {
-       "p": "Jalen Coker (WR, CAR)",
-       "pts": 0
-      },
-      {
-       "p": "Elic Ayomanor (WR, TEN)",
-       "pts": 0
-      },
-      {
        "p": "Jacory Croskey-Merritt (RB, WAS)",
+       "pts": 0
+      },
+      {
+       "p": "Tom Brady (QB, FA)",
+       "pts": 0
+      },
+      {
+       "p": "Antonio Brown (WR, FA)",
        "pts": 0
       }
      ]
@@ -1300,9 +1300,9 @@
     {
      "rid": 10,
      "team": "Aaron Hernandez",
-     "score": 0,
-     "opp": null,
-     "oppTeam": null,
+     "score": 47.5,
+     "opp": 8,
+     "oppTeam": "Caolans CTE fun House",
      "starters": [
       {
        "p": "Josh Allen (QB, BUF)",
@@ -1322,7 +1322,7 @@
       },
       {
        "p": "Ja'Marr Chase (WR, CIN)",
-       "pts": 0
+       "pts": 48.5
       },
       {
        "p": "George Kittle (TE, SF)",
@@ -1338,10 +1338,14 @@
       },
       {
        "p": "Baltimore Ravens (DEF, BAL)",
-       "pts": 0
+       "pts": -1
       }
      ],
      "bench": [
+      {
+       "p": "Justice Hill (RB, BAL)",
+       "pts": 15
+      },
       {
        "p": "Drew Stevens (K, WAS)",
        "pts": 0
@@ -1349,20 +1353,16 @@
       {
        "p": "Mike Evans (WR, SF)",
        "pts": 0
-      },
-      {
-       "p": "Dak Prescott (QB, DAL)",
-       "pts": 0
       }
      ]
     }
    ],
    "nfl": [
     {
-     "game": "BAL 0 at CIN 0",
+     "game": "BAL 30 at CIN 37",
      "start": "2027-01-01T01:15Z",
-     "final": false,
-     "status": "Scheduled"
+     "final": true,
+     "status": "Final"
     },
     {
      "game": "WSH 0 at JAX 0",
@@ -1458,6 +1458,6 @@
   }
  },
  "recentFinals": [
-  "NYG 10 at DET 17"
+  "BAL 30 at CIN 37"
  ]
 }
