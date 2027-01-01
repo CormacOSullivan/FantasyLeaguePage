@@ -1841,7 +1841,7 @@
   "17": {
    "name": "Munster End the Wait",
    "made": "2026-12-28",
-   "title": "{top} ends the wait on {topScore}; {low} gets the Leinster treatment on {lowScore}",
+   "title": "Bengals win it in overtime; {top} ends the wait on {topScore}, {low} fumbles at {lowScore}",
    "palette": {
     "a": "#7a0d16",
     "b": "#9a1520",
@@ -1879,33 +1879,33 @@
     "prize": {
      "top": [
       "Thomond rocking, the rivals beaten, eight years of hurt over",
-      "Three tries and the visitors kept quiet till the death, ya smug bastard",
-      "Took the lot, like whoever wins at Soldier Field on Sunday"
+      "Four touchdowns and a division on New Year’s Eve, Burrow style, ya smug bastard",
+      "Ran in tries like Chase ran in touchdowns on Thursday"
      ],
      "low": [
       "Scoreless until the last few minutes, Leinster style",
-      "One consolation try at the death and nothing else, ya gobshite",
+      "Fumbled it with the winning kick in range, ya gobshite",
       "Booed off a sold-out Thomond. The state of ya."
      ],
      "nap": [
       "The match-winners sat in the stand with a hot whiskey",
       "Kept the try-scorers on the bench all night, ya muppet",
-      "Left the replacements in the tunnel. Shite selection."
+      "Left the hat trick on the bench and rang in the new year with nothing. Shite."
      ],
      "ghost": [
       "Sent out a player who never left the tunnel",
-      "A zero on the team sheet, like Leinster for most of the night",
-      "Nobody home. Even the Thomond rain had more go in it, ya bellend."
+      "Started a defence that gave up thirty-seven and went backwards, ya bellend",
+      "A zero on the team sheet, like Leinster for most of the night"
      ],
      "close": [
       "Won it with the last kick, Thomond going mental",
-      "Hung on through the final scrum, ya chancer",
-      "Survived a winner-takes-all scrap, Soldier Field style"
+      "Won it in overtime off a fourth-down prayer, ya chancer",
+      "Sealed it with a sack on the last play, Dexter Lawrence style"
      ],
      "heart": [
       "Held out for most of the night and lost it at the death",
-      "A converted try short of the win. Ah here.",
-      "Knocked on over the line, ya bellend"
+      "Driving for the winning kick and coughed it up. Ah here.",
+      "A converted try short of the win, ya bellend"
      ],
      "blow": [
       "Bullied at the breakdown and run over at Thomond",
@@ -1913,52 +1913,55 @@
       "Walloped like a visiting pack in the Limerick rain"
      ],
      "robbed": [
+      "Henry ran in two and it still wasn’t enough. Ask Baltimore.",
       "Good enough to win any derby but this one. Life’s a bastard.",
-      "Twelve wins and no division, like whoever loses in Chicago on Sunday",
       "Good score, wrong ground, wrong night"
      ],
      "thief": [
       "Won ugly in the Limerick rain, ya chancer",
-      "Nicked it with one try and a lot of shoving",
+      "Outgained and still took it, Cincinnati style",
       "Kicked for the corner and got lucky"
      ],
      "carried": [
       "One forward carrying the whole pack up the field",
-      "One player doing the lot while the rest sheltered from the rain, ya muppet"
+      "One player did the lot, Chase-on-New-Year’s-Eve style, ya muppet",
+      "A hat trick from one, a hot whiskey for the rest"
      ],
      "brain": [
       "Picked the team sheet like a plan eight years in the making",
-      "Every selection right. Thomond would carry you shoulder-high."
+      "Every selection right. Thomond would carry you shoulder-high.",
+      "Called it like a fourth-down throw to Chase in overtime"
      ],
      "wire": [
       "Called up a replacement who scored the clinching try",
-      "Picked up off the wire and straight into the derby, ya chancer"
+      "Picked up off the wire and straight into the derby, ya chancer",
+      "Off the wire and into the end zone in overtime, Iosivas style"
      ]
     },
     "story": {
      "top": [
       "Eight years of hurt over",
-      "Thomond on its feet",
-      "Rivals battered, ya smug bastard"
+      "A hat trick, Chase style",
+      "Thomond on its feet, ya smug bastard"
      ],
      "low": [
       "Scoreless till the death, Leinster style",
-      "Booed off at Thomond",
+      "Fumbled away with a minute left",
       "One consolation try and bollocks all else"
      ],
      "close": [
-      "Settled by the last kick at Thomond",
-      "Winner-takes-all, Soldier Field style",
+      "Settled in overtime, Bengals style",
+      "Sealed by a sack on the last play",
       "{closeL} knocked on over the line, ya chancer"
      ],
      "self": [
       "The try-scorers sat in the stand with a hot whiskey.",
-      "Left the match-winners on the bench. Shite selection.",
+      "Left the hat trick on the bench. Shite selection.",
       "The replacements could have won it from the tunnel."
      ],
      "bench": [
       "points left in the stand",
-      "points sheltering from the Thomond rain",
+      "points still at the New Year’s Eve party",
       "points sat in the tunnel, ya muppet"
      ]
     },
@@ -1970,23 +1973,23 @@
      ],
      "close": [
       "Down to the last scrum.",
-      "Winner takes all, Soldier Field style.",
-      "One kick in it."
+      "Heading for overtime, Cincinnati style.",
+      "One fumble from disaster."
      ],
      "blow": [
       "Getting the Leinster-at-Thomond treatment.",
-      "Bullied at every breakdown.",
+      "Outgained and still losing, Baltimore style.",
       "Arseways in the Limerick rain."
      ],
      "boom": [
-      "Running in tries from everywhere.",
+      "A hat trick and counting, Chase style.",
       "Thomond is on its feet for this one.",
-      "Going off like a sold-out derby."
+      "Going off like a New Year’s Eve firework."
      ],
      "bust": [
       "Scoreless till the death, Leinster style.",
-      "Knocked on over the line, ya bellend.",
-      "Sheltering from the rain."
+      "Coughed it up in range of the winning kick, ya bellend.",
+      "Sacked on the last play."
      ]
     }
    }
